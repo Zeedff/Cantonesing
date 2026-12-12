@@ -1,6 +1,6 @@
 # CantoneSing Status
 
-- 当前里程碑：**v0.5 跟唱录音 + 双轨回放已实现，等待真实浏览器验收**
+- 当前里程碑：**v0.5.0 已发布** — 跟唱录音、双轨回放、标准读音与录音管理通过用户验收
 - 已完成：
   - v0.1.0 歌曲库、逐字粤拼、按句录音/回放、本地持久化、Apple HIG 打磨
   - v0.2.0 jyutnet 离线标准发音 + 可选 Azure 自然语音 + 语速设置
@@ -21,16 +21,14 @@
   - 所有音频继续只存本机；界面提示戴耳机，避免外放串音
 - 验证：
   - `pnpm verify` 通过：typecheck + lint + **122 tests** + dependency-cruiser + build
-  - `pnpm check:spec` 通过（活动 change：`reference-singing-takes`）
-  - 尚未完成：真实浏览器耳机录音/双轨对齐/外放串音/320 与 375 布局验收
+  - `pnpm check:spec` 通过（无活动 change；10 个主 specs）
 - 下一步：
-  - 用户用 Firefox + 耳机实测：整段从中间录、逐句重录、跟唱、静音、拖动、刷新持久化
-  - 确认后归档 `reference-singing-takes`、更新 CHANGELOG/README、发布 v0.5.0
-  - 若发现同步或布局摩擦，按契约开 `polish-*` change
+  - 用户继续真实使用；如有间距/录音/滚动摩擦，按契约开 `polish-*` change
+  - 下一阶段可选：音准比对（复用 `LineTiming`）或移动端准备
+  - Azure key + region 可在以后再实测
 - 阻塞/需要用户：
-  - 真实浏览器录音与视觉验收
-  - Azure key + region（可选，仍延后）
-- 最近验证：`pnpm verify`（122 tests）与 `pnpm check:spec` 通过，2026-12-12
-- 活动 OpenSpec change：`reference-singing-takes`
-- 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`
-- 已知限制：双 HTMLAudio 有毫秒级偏差；外放会把原声收进麦克风（建议耳机）；不做音准比对、不导出跟唱混音；Safari/iOS 的 Ogg Opus 待适配
+  - Azure key + region（可选）
+- 最近验证：`pnpm verify`（122 tests）与 `pnpm check:spec` 通过，2026-12-13
+- 活动 OpenSpec change：无
+- 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`
+- 已知限制：双 HTMLAudio 有毫秒级偏差；外放会把原声收进麦克风（建议耳机）；不做音准比对、不导出跟唱混音；旧独立整段录音/导出已退役但旧数据保留；Safari/iOS 的 Ogg Opus 待适配

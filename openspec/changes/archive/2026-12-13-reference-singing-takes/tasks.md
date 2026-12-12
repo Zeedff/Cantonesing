@@ -33,4 +33,4 @@
 ## 5. Close-out (M5)
 
 - [x] 5.1 Run `pnpm verify` and `pnpm check:spec`.
-- [ ] 5.2 User browser acceptance; update docs, archive this change, release v0.5.0.
+- [x] 5.2 User browser acceptance; update docs, archive this change, release v0.5.0.

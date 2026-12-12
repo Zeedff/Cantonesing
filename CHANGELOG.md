@@ -4,6 +4,8 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
 ### Added
 
 - Per-line standard reading on the follow-along page, independent of the original/take timeline.
