@@ -20,7 +20,7 @@
   margin: 0 auto;
   padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-5) var(--space-3);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(140px, 220px);
+  grid-template-columns: auto minmax(0, 1fr) minmax(140px, 220px) auto;
   align-items: center;
   gap: var(--space-4);
 }
@@ -63,6 +63,11 @@
 
 .headerProgress {
   width: 100%;
+}
+
+.menuSlot {
+  grid-column: 4;
+  justify-self: end;
 }
 
 .modeRow {
@@ -154,58 +159,6 @@
   font-size: 0.84rem;
 }
 
-.recordingTools {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-top: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--color-outline);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
-}
-
-.recordingToolsCopy {
-  display: grid;
-  gap: var(--space-1);
-  color: var(--color-muted);
-  font-family: var(--font-hanzi);
-  font-size: 0.8rem;
-  line-height: 1.7;
-}
-
-.recordingToolsTitle {
-  color: var(--color-on-surface);
-  font-size: 0.9rem;
-}
-
-.clearButton {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--color-error) 40%, var(--color-outline));
-  border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-error);
-  font-family: var(--font-hanzi);
-  font-size: 0.8rem;
-  font-weight: 600;
-  flex: none;
-}
-
-.clearButton:hover:not(:disabled) {
-  border-color: var(--color-error);
-  background: color-mix(in srgb, var(--color-error) 7%, var(--color-surface));
-}
-
-.clearButton:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
 .about {
   display: grid;
   gap: var(--space-2);
@@ -221,26 +174,6 @@
   color: var(--color-on-surface);
   font-family: var(--font-hanzi);
   font-size: 0.9rem;
-}
-
-.settingsButton {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: var(--space-2);
-  min-height: 44px;
-  margin-top: var(--space-2);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-outline);
-  border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-primary);
-  font-size: 0.84rem;
-  font-weight: 600;
-}
-
-.settingsButton:hover {
-  border-color: var(--color-primary);
 }
 
 .loading {
@@ -280,12 +213,22 @@
 
 @media (max-width: 720px) {
   .headerInner {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: var(--space-2);
+  }
+
+  .menuSlot {
+    grid-column: 3;
+    grid-row: 1;
   }
 
   .headerProgress {
     grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .modeRow {
+    grid-row: 3;
   }
 
   .micNotice {
@@ -295,14 +238,5 @@
 
   .micNoticeDismiss {
     margin-left: 48px;
-  }
-
-  .recordingTools {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .clearButton {
-    justify-content: center;
   }
 }

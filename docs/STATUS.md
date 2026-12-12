@@ -1,6 +1,6 @@
 # CantoneSing Status
 
-- 当前里程碑：**v0.5.1 已发布** — 跟唱录音、双轨回放、标准读音与录音管理通过用户验收；页面更名与歌曲工作区 tabs 已发布
+- 当前里程碑：**v0.5.1 已发布** — 跟唱录音、双轨回放、标准读音与录音管理通过用户验收；页面命名、歌曲工作区 tabs 与 workspace chrome 已归档（chrome 未打新 tag）
 - 约束：代码/UI/行为改动必须在同一提交更新相关文档（`AGENTS.md` 的 “Documentation follows code”）。
 - UI/动效 skills：用户级插件 `emil@emilkowalski` 1.0.0（MIT，22 skills，`/emil:*`；无 hooks/MCP/agents）。新会话重启后可用。
 - 页面与叫法基准：`docs/UI_MAP.md`（歌曲库页 → “进入练习” → 歌曲工作区顶部“逐句跟读 / 原曲跟唱” tabs；避免“学习页”“跟原曲页”“整段录制页”等旧叫法）
@@ -18,6 +18,9 @@
   - 移除旧独立“整段录制”入口/路由/页面/导出 UI；已有 `scope=full` 录音保留但不展示，整段改由原曲跟唱页的跟唱 take 承担
   - 页面命名统一为“逐句跟读 / 原曲跟唱”，入口、返回、标题、文案与测试已同步
   - 歌曲库每张卡只有一个“进入练习”；进入后顶部用“逐句跟读｜原曲跟唱”tabs 切换，两种模式共享歌曲标题并返回歌曲库
+  - 工作区顶栏瘦身：tabs + 歌名 + 更多菜单；原曲播放器/跟唱控制移到页面底部 dock
+  - “更多”菜单统一提供发音设置和清除本歌录音；录音/保存/导入时 tabs 锁定
+  - 声调图例移到页面底部；移动端 viewport/theme-color/touch/range 基线补齐
   - 逐句跟读页与原曲跟唱页顶部新增“清除本歌全部录音”（确认后原子删除逐句/整段/跟唱及分析，保留歌曲/歌词/原声/LRC）
   - 逐句跟读页“播放整行标准读音”移到歌词同一行、歌词前方；录音/重录/停止按钮作为歌词下方功能按钮区第一个
   - 原声/LRC 更换后保留旧录音并提示可能失步；录音中离开需确认
@@ -35,5 +38,5 @@
   - Azure key + region（可选）
 - 最近验证：`pnpm verify`（123 tests）与 `pnpm check:spec` 通过，2026-12-13
 - 活动 OpenSpec change：无
-- 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`、`rename-practice-pages`、`peer-practice-pages`、`song-workspace-tabs`
+- 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`、`rename-practice-pages`、`peer-practice-pages`、`song-workspace-tabs`、`workspace-chrome`
 - 已知限制：双 HTMLAudio 有毫秒级偏差；外放会把原声收进麦克风（建议耳机）；不做音准比对、不导出跟唱混音；旧独立整段录音/导出已退役但旧数据保留；Safari/iOS 的 Ogg Opus 待适配

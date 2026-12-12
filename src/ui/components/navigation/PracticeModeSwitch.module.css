@@ -32,6 +32,11 @@
   color: var(--color-primary);
 }
 
+.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 .active {
   background: var(--color-surface-raised);
   color: var(--color-primary);

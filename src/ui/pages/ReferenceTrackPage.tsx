@@ -16,7 +16,10 @@ import {
   type ActiveTakeSummary,
 } from '../components/audio/ReferenceTakeBar'
 import { JyutpingText } from '../components/lyrics/JyutpingText'
+import { ToneLegend } from '../components/lyrics/ToneLegend'
+import { PronunciationSettingsDialog } from '../components/settings/PronunciationSettingsDialog'
 import { PracticeModeSwitch } from '../components/navigation/PracticeModeSwitch'
+import { WorkspaceMenu } from '../components/navigation/WorkspaceMenu'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { ErrorBanner } from '../components/ui/ErrorBanner'
 import { Icon } from '../components/ui/Icon'
@@ -116,6 +119,8 @@ export function ReferenceTrackPage() {
   const [deleteFullOpen, setDeleteFullOpen] = useState(false)
   const [deletingFull, setDeletingFull] = useState(false)
   const [leaveOpen, setLeaveOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [dockHeight, setDockHeight] = useState(0)
   const [clearOpen, setClearOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
   const [clearNotice, setClearNotice] = useState<string | null>(null)
@@ -148,11 +153,12 @@ export function ReferenceTrackPage() {
   const recordingContextRef = useRef<RecordingContext | null>(null)
   const takeSyncRef = useRef<ReferenceSync | null>(null)
   const finishingRef = useRef(false)
+  const dockRef = useRef<HTMLDivElement | null>(null)
 
   const fullTake = view?.recordings.find(
     (recording) => recording.kind === 'user' && recording.scope.kind === 'reference-full',
   )
-  const busy = recorder.status !== 'idle' || savingTake || deletingFull || clearing
+  const busy = recorder.status !== 'idle' || savingTake || deletingFull || clearing || importing || removing
   const hasStaleSync = Boolean(
     track &&
       view?.recordings.some(
@@ -240,6 +246,20 @@ export function ReferenceTrackPage() {
       reduceMotion ? 50 : 800,
     )
   }, [activeLineId])
+
+  useEffect(() => {
+    const node = dockRef.current
+    if (!node) return
+    const update = () => setDockHeight(node.offsetHeight)
+    update()
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', update)
+      return () => window.removeEventListener('resize', update)
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [track])
 
   useEffect(() => {
     const end = segmentEndRef.current
@@ -801,136 +821,30 @@ export function ReferenceTrackPage() {
             <div className={styles.titleBlock}>
               <h1 className={styles.title}>{view?.song.title ?? '原曲跟唱'}</h1>
             </div>
+            {!backOnly && view ? (
+              <div className={styles.menuSlot}>
+                <WorkspaceMenu
+                  recordingCount={view.recordings.length}
+                  clearDisabled={busy}
+                  onOpenSettings={() => setSettingsOpen(true)}
+                  onClearRecordings={() => {
+                    setClearNotice(null)
+                    setClearOpen(true)
+                  }}
+                />
+              </div>
+            ) : null}
           </div>
 
           {!backOnly && view ? (
             <div className={styles.modeRow}>
-              <PracticeModeSwitch songId={view.song.id} />
+              <PracticeModeSwitch
+                songId={view.song.id}
+                disabled={recorder.status !== 'idle' || savingTake || importing || clearing}
+              />
             </div>
           ) : null}
 
-          {!backOnly && track ? (
-            <>
-              <div className={styles.player} role="group" aria-label="原曲播放控制">
-                <div className={styles.playerMain}>
-                  <span
-                    className={[styles.disc, playback.isPlaying ? styles.discPlaying : '']
-                      .filter(Boolean)
-                      .join(' ')}
-                    aria-hidden="true"
-                  >
-                    <Icon name="disc" size={24} />
-                  </span>
-
-                  <button
-                    type="button"
-                    className={styles.playButton}
-                    aria-label={playback.isPlaying ? '暂停原曲' : '播放原曲'}
-                    disabled={busy}
-                    onClick={() => {
-                      void togglePlayback()
-                    }}
-                  >
-                    <Icon name={playback.isPlaying ? 'pause' : 'play'} size={22} />
-                  </button>
-
-                  <div className={styles.trackInfo}>
-                    <p className={styles.fileName} title={track.fileName}>
-                      {track.fileName}
-                    </p>
-                    <p className={styles.trackMeta}>
-                      {track.lrcText
-                        ? `LRC ${track.lineTimings.length} / ${view?.lines.length ?? 0} 句可高亮`
-                        : '仅音频，未导入 LRC'}
-                    </p>
-                  </div>
-
-                  <p className={styles.time} aria-live="off">
-                    {formatDuration(playback.currentTimeMs)}
-                    <span aria-hidden="true"> / </span>
-                    <span className="sr-only">总时长 </span>
-                    {playback.durationMs ? formatDuration(playback.durationMs) : '--:--'}
-                  </p>
-
-                  <div className={styles.playerActions}>
-                    <button
-                      type="button"
-                      className={styles.quietButton}
-                      aria-label="替换音频"
-                      disabled={busy}
-                      onClick={() => {
-                        setActionError(null)
-                        setSaveNotice(null)
-                        resetImportDraft()
-                        setImportOpen(true)
-                      }}
-                    >
-                      替换
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.quietButton}
-                      aria-label="移除参考音"
-                      disabled={busy}
-                      onClick={() => setRemoveOpen(true)}
-                    >
-                      移除
-                    </button>
-                  </div>
-                </div>
-
-                <input
-                  className={styles.seek}
-                  style={seekStyle}
-                  type="range"
-                  min={0}
-                  max={originalDurationMs > 0 ? originalDurationMs : 1}
-                  step={100}
-                  value={Math.min(playback.currentTimeMs, originalDurationMs > 0 ? originalDurationMs : 1)}
-                  disabled={originalDurationMs <= 0 || busy}
-                  aria-label="原曲播放进度"
-                  aria-valuetext={`${formatDuration(playback.currentTimeMs)}${
-                    playback.durationMs ? `，共 ${formatDuration(playback.durationMs)}` : ''
-                  }`}
-                  onChange={(event) => seekTo(Number(event.target.value))}
-                />
-              </div>
-
-              <ReferenceTakeBar
-                fullTake={fullTake}
-                activeTake={activeSummary}
-                recorderStatus={recorder.status}
-                recordingLabel={recordingLabel}
-                recordingReady={recordingReady}
-                elapsedMs={recorder.elapsedMs}
-                level={recorder.level}
-                isSaving={savingTake}
-                busy={busy}
-                state={layered.state}
-                currentTimeMs={layered.currentTimeMs}
-                durationMs={takeDurationMs}
-                backingEnabled={layered.backingEnabled}
-                backingVolume={layered.backingVolume}
-                onRecordFull={requestFullRecording}
-                onPlayFull={playFullTake}
-                onStop={() => {
-                  void stopRecording()
-                }}
-                onToggle={() => {
-                  void toggleTake()
-                }}
-                onSeek={(timeMs) => {
-                  manualScrollRef.current = false
-                  layered.seek(timeMs)
-                }}
-                onMute={() => layered.setBackingEnabled(!layered.backingEnabled)}
-                onVolume={(volume) => layered.setBackingVolume(volume)}
-                onClose={closeTake}
-                onReRecordFull={requestFullRecording}
-                onDeleteFull={() => setDeleteFullOpen(true)}
-              />
-            </>
-          ) : null}
         </div>
       </header>
     )
@@ -976,8 +890,12 @@ export function ReferenceTrackPage() {
   const showImportPanel = !track || importOpen
   const canSaveImport = Boolean(pendingAudio || (track && pendingLrc))
 
+  const pageStyle = {
+    ...(track && dockHeight > 0 ? { '--dock-height': `${dockHeight}px` } : {}),
+  } as CSSProperties
+
   return (
-    <div className={styles.page}>
+    <div className={styles.page} style={pageStyle}>
       {header()}
 
       <main className={styles.main}>
@@ -1011,27 +929,6 @@ export function ReferenceTrackPage() {
             </p>
           ) : null}
         </div>
-
-        <section className={styles.recordingTools} aria-labelledby="recording-tools-title">
-          <div className={styles.recordingToolsCopy}>
-            <h2 id="recording-tools-title" className={styles.recordingToolsTitle}>
-              录音管理
-            </h2>
-            <p>本歌共有 {view.recordings.length} 条录音；清除会删除录音与分析，保留歌曲、歌词、原声和 LRC。</p>
-          </div>
-          <button
-            type="button"
-            className={styles.clearButton}
-            disabled={busy || !view.recordings.length}
-            onClick={() => {
-              setClearNotice(null)
-              setClearOpen(true)
-            }}
-          >
-            <Icon name="trash" size={16} />
-            清除本歌全部录音
-          </button>
-        </section>
 
         {showImportPanel ? (
           <section className={styles.importPanel} aria-labelledby="import-heading">
@@ -1304,6 +1201,8 @@ export function ReferenceTrackPage() {
           })}
         </section>
 
+        <ToneLegend />
+
         <footer className={styles.about}>
           <h2 className={styles.aboutTitle}>关于原曲、录音与版权</h2>
           <p>参考音频、LRC 和你的跟唱录音都只保存在这台设备的浏览器里，不会上传。</p>
@@ -1311,6 +1210,135 @@ export function ReferenceTrackPage() {
           <p>请仅导入你拥有使用授权的内容。CantoneSing 不分发歌曲、歌词或音频，也不提供流媒体、DRM 或下载来源。</p>
         </footer>
       </main>
+
+      {track ? (
+        <div ref={dockRef} className={styles.dock}>
+          <div className={styles.dockInner}>
+              <div className={styles.player} role="group" aria-label="原曲播放控制">
+                <div className={styles.playerMain}>
+                  <span
+                    className={[styles.disc, playback.isPlaying ? styles.discPlaying : '']
+                      .filter(Boolean)
+                      .join(' ')}
+                    aria-hidden="true"
+                  >
+                    <Icon name="disc" size={24} />
+                  </span>
+
+                  <button
+                    type="button"
+                    className={styles.playButton}
+                    aria-label={playback.isPlaying ? '暂停原曲' : '播放原曲'}
+                    disabled={busy}
+                    onClick={() => {
+                      void togglePlayback()
+                    }}
+                  >
+                    <Icon name={playback.isPlaying ? 'pause' : 'play'} size={22} />
+                  </button>
+
+                  <div className={styles.trackInfo}>
+                    <p className={styles.fileName} title={track.fileName}>
+                      {track.fileName}
+                    </p>
+                    <p className={styles.trackMeta}>
+                      {track.lrcText
+                        ? `LRC ${track.lineTimings.length} / ${view?.lines.length ?? 0} 句可高亮`
+                        : '仅音频，未导入 LRC'}
+                    </p>
+                  </div>
+
+                  <p className={styles.time} aria-live="off">
+                    {formatDuration(playback.currentTimeMs)}
+                    <span aria-hidden="true"> / </span>
+                    <span className="sr-only">总时长 </span>
+                    {playback.durationMs ? formatDuration(playback.durationMs) : '--:--'}
+                  </p>
+
+                  <div className={styles.playerActions}>
+                    <button
+                      type="button"
+                      className={styles.quietButton}
+                      aria-label="替换音频"
+                      disabled={busy}
+                      onClick={() => {
+                        setActionError(null)
+                        setSaveNotice(null)
+                        resetImportDraft()
+                        setImportOpen(true)
+                      }}
+                    >
+                      替换
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.quietButton}
+                      aria-label="移除参考音"
+                      disabled={busy}
+                      onClick={() => setRemoveOpen(true)}
+                    >
+                      移除
+                    </button>
+                  </div>
+                </div>
+
+                <input
+                  className={styles.seek}
+                  style={seekStyle}
+                  type="range"
+                  min={0}
+                  max={originalDurationMs > 0 ? originalDurationMs : 1}
+                  step={100}
+                  value={Math.min(playback.currentTimeMs, originalDurationMs > 0 ? originalDurationMs : 1)}
+                  disabled={originalDurationMs <= 0 || busy}
+                  aria-label="原曲播放进度"
+                  aria-valuetext={`${formatDuration(playback.currentTimeMs)}${
+                    playback.durationMs ? `，共 ${formatDuration(playback.durationMs)}` : ''
+                  }`}
+                  onChange={(event) => seekTo(Number(event.target.value))}
+                />
+              </div>
+
+              <ReferenceTakeBar
+                fullTake={fullTake}
+                activeTake={activeSummary}
+                recorderStatus={recorder.status}
+                recordingLabel={recordingLabel}
+                recordingReady={recordingReady}
+                elapsedMs={recorder.elapsedMs}
+                level={recorder.level}
+                isSaving={savingTake}
+                busy={busy}
+                state={layered.state}
+                currentTimeMs={layered.currentTimeMs}
+                durationMs={takeDurationMs}
+                backingEnabled={layered.backingEnabled}
+                backingVolume={layered.backingVolume}
+                onRecordFull={requestFullRecording}
+                onPlayFull={playFullTake}
+                onStop={() => {
+                  void stopRecording()
+                }}
+                onToggle={() => {
+                  void toggleTake()
+                }}
+                onSeek={(timeMs) => {
+                  manualScrollRef.current = false
+                  layered.seek(timeMs)
+                }}
+                onMute={() => layered.setBackingEnabled(!layered.backingEnabled)}
+                onVolume={(volume) => layered.setBackingVolume(volume)}
+                onClose={closeTake}
+                onReRecordFull={requestFullRecording}
+                onDeleteFull={() => setDeleteFullOpen(true)}
+              />
+          </div>
+        </div>
+      ) : null}
+
+      {settingsOpen ? (
+        <PronunciationSettingsDialog open onClose={() => setSettingsOpen(false)} />
+      ) : null}
 
       <ConfirmDialog
         open={clearOpen}

@@ -4,6 +4,11 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+### Changed
+
+- Slim the song-workspace sticky header, move 原曲跟唱 playback/take controls into a bottom dock, add a shared more menu for pronunciation settings and clearing recordings, and lock mode tabs while recording.
+- Add mobile viewport/theme-color/touch basics and larger range/error hit areas.
+
 ## [0.5.1] - 2026-12-13
 
 ### Changed

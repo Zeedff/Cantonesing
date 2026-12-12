@@ -58,7 +58,7 @@ The page SHALL provide a collapsible six-tone legend using LSHK tone numbers and
 
 ### Requirement: All recordings can be cleared for the current song
 
-At the top of the page, before the lyrics, the study page SHALL offer one confirmed bulk action that deletes all recordings and analyses for the current song, SHALL preserve the song, lyrics, and reference track, and SHALL reset recording progress.
+The workspace more menu SHALL offer one confirmed bulk action that deletes all recordings and analyses for the current song, SHALL preserve the song, lyrics, and reference track, and SHALL reset recording progress.
 
 #### Scenario: Clear a song with line and full takes
 

@@ -78,7 +78,11 @@ describe('ReferenceTrackPage', () => {
 
     expect(await screen.findByText(/未导入 LRC，不做逐句高亮/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '录制第 1 句' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '清除本歌全部录音' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: '更多操作' }))
+    expect(
+      screen.getByRole('button', { name: /清除本歌全部录音/ }),
+    ).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: '更多操作' }))
     const standard = screen.getByRole('button', { name: '播放第 1 句标准读音' })
     await user.click(standard)
     expect(services.pronunciationPlayer.lastPlayed).not.toBeNull()
@@ -129,7 +133,8 @@ describe('ReferenceTrackPage', () => {
 
     renderPage(services, songId)
     await screen.findByRole('heading', { name: '测试歌曲' })
-    const clear = screen.getByRole('button', { name: '清除本歌全部录音' })
+    await user.click(screen.getByRole('button', { name: '更多操作' }))
+    const clear = screen.getByRole('button', { name: /清除本歌全部录音/ })
     expect(clear).toBeEnabled()
     await user.click(clear)
     const dialog = await screen.findByRole('dialog')
@@ -141,7 +146,10 @@ describe('ReferenceTrackPage', () => {
       expect(updated.recordings).toEqual([])
     })
     await expect(services.getReferenceTrack(songId)).resolves.not.toBeNull()
-    expect(screen.getByRole('button', { name: '清除本歌全部录音' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: '更多操作' }))
+    expect(
+      screen.getByRole('button', { name: /清除本歌全部录音/ }),
+    ).toBeDisabled()
   })
 
   it('plays a line in standard pronunciation without requiring a reference track', async () => {
@@ -268,6 +276,10 @@ describe('ReferenceTrackPage', () => {
 
     await importAudioOnly(services, songId, user, '[00:01.00]銀行\n[00:03.00]行走')
     await user.click(screen.getByRole('button', { name: '录制第 1 句' }))
+    expect(screen.getByRole('link', { name: '逐句跟读' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
     await user.click(await screen.findByRole('button', { name: '停止跟唱录音' }))
     expect(await screen.findByText('这一句的跟唱已保存，并同步到逐句跟读页。')).toBeInTheDocument()
 

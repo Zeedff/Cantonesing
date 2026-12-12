@@ -97,11 +97,11 @@ Only one of reference playback, line-segment playback, layered take playback, or
 
 ### Requirement: Recordings can be cleared from the follow-along page
 
-At the top of the follow-along page, the system SHALL offer the same confirmed per-song clear action as the study page, SHALL delete all line and take recordings plus analyses, and SHALL preserve the song, lyrics, reference audio, and LRC.
+The workspace more menu SHALL offer the same confirmed per-song clear action as the 逐句跟读 mode, SHALL delete all line and take recordings plus analyses, and SHALL preserve the song, lyrics, reference audio, and LRC.
 
 #### Scenario: Clear from the follow-along page
 
-- **WHEN** the user confirms the top clear action on the reference page
+- **WHEN** the user confirms the clear action from the 原曲跟唱 workspace menu
 - **THEN** all line/full/reference takes are removed, the reference track remains, and the take bar returns to its empty state
 
 ### Requirement: Standard pronunciation is available while following

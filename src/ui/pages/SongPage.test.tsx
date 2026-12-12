@@ -62,7 +62,11 @@ describe('SongPage', () => {
     expect(screen.getByText('已录 0 / 2 句')).toBeInTheDocument()
     expect(screen.getByText('第一次录音前')).toBeInTheDocument()
     expect(screen.queryByText('整段录制')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '清除本歌全部录音' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: '更多操作' }))
+    expect(
+      screen.getByRole('button', { name: /清除本歌全部录音/ }),
+    ).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: '更多操作' }))
 
     const lineButtons = await screen.findAllByRole('button', { name: '播放整行标准读音' })
     await user.click(lineButtons[0])
@@ -81,13 +85,18 @@ describe('SongPage', () => {
 
     const recordButtons = await screen.findAllByRole('button', { name: '录音' })
     await user.click(recordButtons[0])
+    expect(screen.getByRole('link', { name: '原曲跟唱' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
     await user.click(await screen.findByRole('button', { name: '停止' }))
 
     expect(await screen.findByText('已录 1 / 2 句')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '回放录音' })).toBeInTheDocument()
     expect(screen.queryByText('第一次录音前')).not.toBeInTheDocument()
 
-    const clear = screen.getByRole('button', { name: '清除本歌全部录音' })
+    await user.click(screen.getByRole('button', { name: '更多操作' }))
+    const clear = screen.getByRole('button', { name: /清除本歌全部录音/ })
     expect(clear).toBeEnabled()
     await user.click(clear)
     const dialog = await screen.findByRole('dialog')
@@ -96,7 +105,10 @@ describe('SongPage', () => {
 
     expect(await screen.findByText('已录 0 / 2 句')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '回放录音' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '清除本歌全部录音' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: '更多操作' }))
+    expect(
+      screen.getByRole('button', { name: /清除本歌全部录音/ }),
+    ).toBeDisabled()
     expect(await screen.findByText(/已清除本歌全部录音/)).toBeInTheDocument()
   })
 
@@ -134,6 +146,7 @@ describe('SongPage', () => {
     renderSong(services, songId)
     await screen.findByRole('heading', { name: '测试歌曲' })
 
+    await user.click(screen.getByRole('button', { name: '更多操作' }))
     await user.click(screen.getByRole('button', { name: '发音设置' }))
     await user.type(screen.getByLabelText('Azure Speech key'), 'test-key')
     await user.selectOptions(screen.getByLabelText(/整行自然语音音色/), 'zh-HK-WanLungNeural')

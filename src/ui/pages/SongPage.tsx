@@ -9,6 +9,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { ErrorBanner } from '../components/ui/ErrorBanner'
 import { Icon } from '../components/ui/Icon'
 import { PracticeModeSwitch } from '../components/navigation/PracticeModeSwitch'
+import { WorkspaceMenu } from '../components/navigation/WorkspaceMenu'
 import { ProgressBar } from '../components/ui/ProgressBar'
 import { actionErrorMessage } from '../lib/messages'
 import { usePlayback } from '../hooks/usePlayback'
@@ -296,8 +297,23 @@ export function SongPage() {
             />
           </div>
 
+          <div className={styles.menuSlot}>
+            <WorkspaceMenu
+              recordingCount={view.recordings.length}
+              clearDisabled={clearDisabled}
+              onOpenSettings={() => setSettingsOpen(true)}
+              onClearRecordings={() => {
+                setClearNotice(null)
+                setClearOpen(true)
+              }}
+            />
+          </div>
+
           <div className={styles.modeRow}>
-            <PracticeModeSwitch songId={view.song.id} />
+            <PracticeModeSwitch
+              songId={view.song.id}
+              disabled={recorderBusy || clearing}
+            />
           </div>
         </div>
       </header>
@@ -340,27 +356,6 @@ export function SongPage() {
           ) : null}
         </div>
 
-        <section className={styles.recordingTools} aria-labelledby="recording-tools-title">
-          <div className={styles.recordingToolsCopy}>
-            <h2 id="recording-tools-title" className={styles.recordingToolsTitle}>
-              录音管理
-            </h2>
-            <p>本歌共有 {view.recordings.length} 条录音；清除会删除录音与分析，保留歌曲、歌词、原声和 LRC。</p>
-          </div>
-          <button
-            type="button"
-            className={styles.clearButton}
-            disabled={clearDisabled}
-            onClick={() => {
-              setClearNotice(null)
-              setClearOpen(true)
-            }}
-          >
-            <Icon name="trash" size={16} />
-            清除本歌全部录音
-          </button>
-        </section>
-
         {view.recordedLineCount === 0 && !micNoticeDismissed ? (
           <aside className={styles.micNotice} aria-label="录音权限说明">
             <span className={styles.micNoticeIcon} aria-hidden="true">
@@ -379,8 +374,6 @@ export function SongPage() {
             </button>
           </aside>
         ) : null}
-
-        <ToneLegend />
 
         <section className={styles.lines} aria-label="歌词与录音">
           {view.lines.map((line) => {
@@ -462,6 +455,8 @@ export function SongPage() {
           })}
         </section>
 
+        <ToneLegend />
+
         <footer className={styles.about}>
           <h2 className={styles.aboutTitle}>关于数据</h2>
           <p>录音只保存在这台设备的浏览器里，不会上传到任何服务器。</p>
@@ -470,14 +465,6 @@ export function SongPage() {
             4.0）。单字标准发音来自粵音資料集叢（CC BY 4.0）；整行可选用 Azure 神经语音。
             标注为词典本调，不处理连读变调。
           </p>
-          <button
-            type="button"
-            className={styles.settingsButton}
-            onClick={() => setSettingsOpen(true)}
-          >
-            <Icon name="speaker" size={16} />
-            发音设置
-          </button>
         </footer>
       </main>
 
