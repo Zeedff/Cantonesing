@@ -56,16 +56,16 @@ If loading or deleting songs fails, the library SHALL show an error banner with 
 - **WHEN** the song list cannot be read
 - **THEN** an error banner offers a retry action
 
-### Requirement: Song cards expose peer practice entries
+### Requirement: Song cards expose one workspace entry
 
-Each song card SHALL offer two direct, peer-level practice links for that song: “逐句跟读” and “原曲跟唱”. Neither SHALL require entering the other first.
+Each song card SHALL offer one primary “进入练习” action that opens the song workspace in 逐句跟读 mode. The song title SHALL remain a heading, not a second entry link.
 
-#### Scenario: Open practice modes from the library
+#### Scenario: Open a song workspace
 
 - **WHEN** the user views a song card
-- **THEN** “逐句跟读” and “原曲跟唱” are both available and navigate to their respective pages
+- **THEN** one “进入练习” action opens the song at 逐句跟读, where the 原曲跟唱 tab is also available
 
 #### Scenario: No reference imported yet
 
-- **WHEN** the song has no reference track and the user chooses “原曲跟唱”
+- **WHEN** the song has no reference track and the user switches to 原曲跟唱
 - **THEN** the 原曲跟唱 page opens its import panel

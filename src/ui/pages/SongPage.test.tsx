@@ -47,7 +47,14 @@ describe('SongPage', () => {
     renderSong(services, songId)
 
     expect(await screen.findByRole('heading', { name: '测试歌曲' })).toBeInTheDocument()
-    expect(screen.getByText('逐句跟读')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '逐句跟读' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(screen.getByRole('link', { name: '原曲跟唱' })).toHaveAttribute(
+      'href',
+      `/songs/${songId}/reference`,
+    )
     await waitFor(() => expect(document.title).toContain('逐句跟读'))
     expect(
       await screen.findByRole('button', { name: '播放「銀」的读音 ngan4' }),
@@ -56,7 +63,6 @@ describe('SongPage', () => {
     expect(screen.getByText('第一次录音前')).toBeInTheDocument()
     expect(screen.queryByText('整段录制')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: '清除本歌全部录音' })).toBeDisabled()
-    expect(screen.queryByRole('link', { name: /原曲跟唱/ })).not.toBeInTheDocument()
 
     const lineButtons = await screen.findAllByRole('button', { name: '播放整行标准读音' })
     await user.click(lineButtons[0])

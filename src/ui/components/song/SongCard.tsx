@@ -18,11 +18,7 @@ export function SongCard({
         <p className={styles.meta}>
           {song.lineCount} 句 · 更新于 {formatDate(song.updatedAt)}
         </p>
-        <h2 className={styles.title}>
-          <Link to={`/songs/${song.id}`} className={styles.titleLink}>
-            {song.title}
-          </Link>
-        </h2>
+        <h2 className={styles.title}>{song.title}</h2>
         <div className={styles.progress}>
           <ProgressBar
             value={song.recordedLineCount}
@@ -36,24 +32,13 @@ export function SongCard({
       </div>
 
       <div className={styles.actions}>
-        <div className={styles.practiceActions}>
-          <Link
-            to={`/songs/${song.id}`}
-            className={styles.open}
-            aria-label={`逐句跟读：${song.title}`}
-          >
-            <Icon name="mic" size={16} />
-            逐句跟读
-          </Link>
-          <Link
-            to={`/songs/${song.id}/reference`}
-            className={styles.peer}
-            aria-label={`原曲跟唱：${song.title}`}
-          >
-            <Icon name="disc" size={16} />
-            原曲跟唱
-          </Link>
-        </div>
+        <Link
+          to={`/songs/${song.id}`}
+          className={styles.open}
+          aria-label={`进入练习：${song.title}`}
+        >
+          进入练习
+        </Link>
         <button
           type="button"
           className={styles.delete}

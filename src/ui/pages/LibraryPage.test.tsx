@@ -21,15 +21,15 @@ function renderLibrary(services = createTestServices()) {
 }
 
 describe('LibraryPage', () => {
-  it('offers 逐句跟读 and 原曲跟唱 as peer entries on each song card', async () => {
+  it('offers one 进入练习 entry per song card', async () => {
     const services = createTestServices()
     const song = await services.createSong({ title: '测试歌曲', lyricsText: '第一句' })
     renderLibrary(services)
 
-    const study = await screen.findByRole('link', { name: '逐句跟读：测试歌曲' })
-    const reference = screen.getByRole('link', { name: '原曲跟唱：测试歌曲' })
-    expect(study).toHaveAttribute('href', `/songs/${song.id}`)
-    expect(reference).toHaveAttribute('href', `/songs/${song.id}/reference`)
+    const entry = await screen.findByRole('link', { name: '进入练习：测试歌曲' })
+    expect(entry).toHaveAttribute('href', `/songs/${song.id}`)
+    expect(screen.queryByRole('link', { name: /逐句跟读/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /原曲跟唱/ })).not.toBeInTheDocument()
   })
 
   it('shows the empty state and creates a sample song', async () => {

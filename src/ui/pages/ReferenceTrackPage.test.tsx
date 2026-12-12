@@ -60,7 +60,7 @@ async function importAudioOnly(
     services.filePickerFake.lrc = { fileName: 'reference.lrc', text: lrcText }
   }
   renderPage(services, songId)
-  await screen.findByRole('heading', { name: '原曲跟唱' })
+  await screen.findByRole('heading', { name: '测试歌曲' })
   await user.click(screen.getByRole('button', { name: '选择音频文件' }))
   expect(await screen.findByText('reference.mp3')).toBeInTheDocument()
   if (lrcText) await user.click(screen.getByRole('button', { name: '选择 LRC 文件' }))
@@ -128,7 +128,7 @@ describe('ReferenceTrackPage', () => {
     const user = userEvent.setup()
 
     renderPage(services, songId)
-    await screen.findByRole('heading', { name: '原曲跟唱' })
+    await screen.findByRole('heading', { name: '测试歌曲' })
     const clear = screen.getByRole('button', { name: '清除本歌全部录音' })
     expect(clear).toBeEnabled()
     await user.click(clear)
@@ -150,7 +150,7 @@ describe('ReferenceTrackPage', () => {
     const user = userEvent.setup()
 
     renderPage(services, songId)
-    await screen.findByRole('heading', { name: '原曲跟唱' })
+    await screen.findByRole('heading', { name: '测试歌曲' })
     await user.click(await screen.findByRole('button', { name: '播放第 1 句标准读音' }))
 
     expect(services.pronunciationPlayer.lastPlayed).not.toBeNull()
@@ -169,7 +169,7 @@ describe('ReferenceTrackPage', () => {
     const user = userEvent.setup()
 
     renderPage(services, songId)
-    await screen.findByRole('heading', { name: '原曲跟唱' })
+    await screen.findByRole('heading', { name: '测试歌曲' })
     await user.click(screen.getByRole('button', { name: '选择音频文件' }))
     await user.click(screen.getByRole('button', { name: '选择 LRC 文件' }))
     expect(await screen.findByText('reference.lrc')).toBeInTheDocument()
@@ -177,6 +177,11 @@ describe('ReferenceTrackPage', () => {
 
     const player = await screen.findByRole('group', { name: '原曲播放控制' })
     expect(within(player).getByText('LRC 2 / 2 句可高亮')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '原曲跟唱' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(screen.getByRole('link', { name: '逐句跟读' })).toBeInTheDocument()
     expect(document.title).toContain('原曲跟唱')
 
     const firstLine = screen.getByRole('button', { name: '跳到 0:01：銀行' })
@@ -417,7 +422,7 @@ describe('ReferenceTrackPage', () => {
     const user = userEvent.setup()
 
     renderPage(services, songId)
-    await screen.findByRole('heading', { name: '原曲跟唱' })
+    await screen.findByRole('heading', { name: '测试歌曲' })
     await user.click(screen.getByRole('button', { name: '选择音频文件' }))
     await user.click(screen.getByRole('button', { name: '选择 LRC 文件' }))
     await user.click(screen.getByRole('button', { name: '保存参考音' }))
@@ -498,7 +503,7 @@ describe('ReferenceTrackPage', () => {
     const user = userEvent.setup()
 
     renderPage(services, songId)
-    await screen.findByRole('heading', { name: '原曲跟唱' })
+    await screen.findByRole('heading', { name: '测试歌曲' })
     await user.click(screen.getByRole('button', { name: '选择音频文件' }))
     await user.click(screen.getByRole('button', { name: '选择 LRC 文件' }))
     await user.click(screen.getByRole('button', { name: '保存参考音' }))

@@ -8,6 +8,7 @@ import { PronunciationSettingsDialog } from '../components/settings/Pronunciatio
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { ErrorBanner } from '../components/ui/ErrorBanner'
 import { Icon } from '../components/ui/Icon'
+import { PracticeModeSwitch } from '../components/navigation/PracticeModeSwitch'
 import { ProgressBar } from '../components/ui/ProgressBar'
 import { actionErrorMessage } from '../lib/messages'
 import { usePlayback } from '../hooks/usePlayback'
@@ -281,7 +282,6 @@ export function SongPage() {
           </button>
 
           <div className={styles.titleBlock}>
-            <p className={styles.pageName}>逐句跟读</p>
             <h1 className={styles.title}>{view.song.title}</h1>
             <p className={styles.progressText}>
               已录 {view.recordedLineCount} / {view.totalLineCount} 句
@@ -294,6 +294,10 @@ export function SongPage() {
               total={view.totalLineCount}
               label={`${view.song.title}：已录 ${view.recordedLineCount} / ${view.totalLineCount} 句`}
             />
+          </div>
+
+          <div className={styles.modeRow}>
+            <PracticeModeSwitch songId={view.song.id} />
           </div>
         </div>
       </header>

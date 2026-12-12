@@ -95,9 +95,14 @@ Below each lyric line, the record/re-record/stop control SHALL be the first (lef
 
 ### Requirement: Study page is named 逐句跟读
 
-The study page SHALL display “逐句跟读” as its page label and SHALL include it in the document title while preserving the song title as the primary heading.
+The song workspace SHALL use the song title as its heading and SHALL select 逐句跟读 mode through a visible mode tab. The document title SHALL include 逐句跟读 while in this mode.
 
 #### Scenario: Open the study page
 
-- **WHEN** the user opens a song from the library
-- **THEN** the header shows “逐句跟读” with the song title and the page title includes both
+- **WHEN** the user enters a song with “进入练习”
+- **THEN** the workspace heading is the song title, the 逐句跟读 tab is active, and 原曲跟唱 is available beside it
+
+#### Scenario: Return from 原曲跟唱
+
+- **WHEN** the user switches from 原曲跟唱 to 逐句跟读
+- **THEN** the same song workspace shows the study view without re-entering the song

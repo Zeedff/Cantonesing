@@ -16,6 +16,7 @@ import {
   type ActiveTakeSummary,
 } from '../components/audio/ReferenceTakeBar'
 import { JyutpingText } from '../components/lyrics/JyutpingText'
+import { PracticeModeSwitch } from '../components/navigation/PracticeModeSwitch'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { ErrorBanner } from '../components/ui/ErrorBanner'
 import { Icon } from '../components/ui/Icon'
@@ -798,10 +799,15 @@ export function ReferenceTrackPage() {
               歌曲库
             </button>
             <div className={styles.titleBlock}>
-              <h1 className={styles.title}>原曲跟唱</h1>
-              {view ? <p className={styles.songTitle}>{view.song.title}</p> : null}
+              <h1 className={styles.title}>{view?.song.title ?? '原曲跟唱'}</h1>
             </div>
           </div>
+
+          {!backOnly && view ? (
+            <div className={styles.modeRow}>
+              <PracticeModeSwitch songId={view.song.id} />
+            </div>
+          ) : null}
 
           {!backOnly && track ? (
             <>
