@@ -755,7 +755,7 @@ export function ReferenceTrackPage() {
       setLeaveOpen(true)
       return
     }
-    navigate(songId ? `/songs/${songId}` : '/')
+    navigate('/')
   }
 
   function confirmLeave(): void {
@@ -764,7 +764,7 @@ export function ReferenceTrackPage() {
     playback.stop()
     layered.stop()
     setLeaveOpen(false)
-    navigate(songId ? `/songs/${songId}` : '/')
+    navigate('/')
   }
 
   const originalDurationMs = playback.durationMs ?? 0
@@ -790,12 +790,12 @@ export function ReferenceTrackPage() {
               type="button"
               className={styles.back}
               onClick={() => {
-                if (backOnly) navigate(songId ? `/songs/${songId}` : '/')
+                if (backOnly) navigate('/')
                 else requestBack()
               }}
             >
               <Icon name="back" size={18} />
-              返回逐句跟读
+              歌曲库
             </button>
             <div className={styles.titleBlock}>
               <h1 className={styles.title}>原曲跟唱</h1>

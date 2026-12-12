@@ -42,6 +42,7 @@ function renderPage(services: AppServices, songId: string) {
         <Routes>
           <Route path="/songs/:songId/reference" element={<ReferenceTrackPage />} />
           <Route path="/songs/:songId" element={<div>Song page stub</div>} />
+          <Route path="/" element={<div>Library page stub</div>} />
         </Routes>
       </MemoryRouter>
     </ServicesProvider>,
@@ -394,13 +395,13 @@ describe('ReferenceTrackPage', () => {
     await importAudioOnly(services, songId, user)
     await user.click(screen.getByRole('button', { name: '录制整段' }))
     await screen.findByRole('button', { name: '停止跟唱录音' })
-    await user.click(screen.getByRole('button', { name: '返回逐句跟读' }))
+    await user.click(screen.getByRole('button', { name: '歌曲库' }))
 
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText(/离开会丢弃这段未保存的录音/)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: '放弃并离开' }))
 
-    expect(await screen.findByText('Song page stub')).toBeInTheDocument()
+    expect(await screen.findByText('Library page stub')).toBeInTheDocument()
     const study = await services.getStudyView(songId)
     expect(study.recordings).toHaveLength(0)
   })

@@ -2,7 +2,7 @@
 
 - 当前里程碑：**v0.5.0 已发布** — 跟唱录音、双轨回放、标准读音与录音管理通过用户验收；页面更名已归档（未打新 tag）
 - 约束：代码/UI/行为改动必须在同一提交更新相关文档（`AGENTS.md` 的 “Documentation follows code”）。
-- 页面与叫法基准：`docs/UI_MAP.md`（歌曲库页 / 逐句跟读页 / 原曲跟唱页；避免“学习页”“跟原曲页”“整段录制页”等旧叫法）
+- 页面与叫法基准：`docs/UI_MAP.md`（歌曲库页 → 并列的逐句跟读页 / 原曲跟唱页；避免“学习页”“跟原曲页”“整段录制页”等旧叫法）
 - 已完成：
   - v0.1.0 歌曲库、逐字粤拼、按句录音/回放、本地持久化、Apple HIG 打磨
   - v0.2.0 jyutnet 离线标准发音 + 可选 Azure 自然语音 + 语速设置
@@ -16,6 +16,7 @@
   - 修复首次“播放整段跟唱”误报“播放已取消”（初始媒体加载事件不再被当成取消）
   - 移除旧独立“整段录制”入口/路由/页面/导出 UI；已有 `scope=full` 录音保留但不展示，整段改由原曲跟唱页的跟唱 take 承担
   - 页面命名统一为“逐句跟读 / 原曲跟唱”，入口、返回、标题、文案与测试已同步
+  - 逐句跟读与原曲跟唱改为歌曲库卡片上的同级入口；逐句跟读页移除页内入口，原曲跟唱返回歌曲库
   - 逐句跟读页与原曲跟唱页顶部新增“清除本歌全部录音”（确认后原子删除逐句/整段/跟唱及分析，保留歌曲/歌词/原声/LRC）
   - 逐句跟读页“播放整行标准读音”移到歌词同一行、歌词前方；录音/重录/停止按钮作为歌词下方功能按钮区第一个
   - 原声/LRC 更换后保留旧录音并提示可能失步；录音中离开需确认
@@ -23,16 +24,15 @@
   - 新端口 `LayeredPlayback` + 双 HTMLAudio 适配器；单活动播放由 UI 协调
   - 所有音频继续只存本机；界面提示戴耳机，避免外放串音
 - 验证：
-  - `pnpm verify` 通过：typecheck + lint + **122 tests** + dependency-cruiser + build
+  - `pnpm verify` 通过：typecheck + lint + **123 tests** + dependency-cruiser + build
   - `pnpm check:spec` 通过（无活动 change；10 个主 specs）
 - 下一步：
   - 用户继续真实使用；如有间距/录音/滚动摩擦，按契约开 `polish-*` change
-  - 如需把“逐句跟读 / 原曲跟唱”做成歌曲库下的并列入口，再单独调整导航
   - 下一阶段可选：音准比对（复用 `LineTiming`）或移动端准备
   - Azure key + region 可在以后再实测
 - 阻塞/需要用户：
   - Azure key + region（可选）
-- 最近验证：`pnpm verify`（122 tests）与 `pnpm check:spec` 通过，2026-12-13
+- 最近验证：`pnpm verify`（123 tests）与 `pnpm check:spec` 通过，2026-12-13
 - 活动 OpenSpec change：无
-- 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`、`rename-practice-pages`
+- 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`、`rename-practice-pages`、`peer-practice-pages`
 - 已知限制：双 HTMLAudio 有毫秒级偏差；外放会把原声收进麦克风（建议耳机）；不做音准比对、不导出跟唱混音；旧独立整段录音/导出已退役但旧数据保留；Safari/iOS 的 Ogg Opus 待适配

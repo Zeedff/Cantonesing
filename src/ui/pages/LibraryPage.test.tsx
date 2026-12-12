@@ -13,6 +13,7 @@ function renderLibrary(services = createTestServices()) {
         <Routes>
           <Route path="/" element={<LibraryPage />} />
           <Route path="/songs/:songId" element={<div>Song page stub</div>} />
+          <Route path="/songs/:songId/reference" element={<div>Reference page stub</div>} />
         </Routes>
       </MemoryRouter>
     </ServicesProvider>,
@@ -20,6 +21,17 @@ function renderLibrary(services = createTestServices()) {
 }
 
 describe('LibraryPage', () => {
+  it('offers 逐句跟读 and 原曲跟唱 as peer entries on each song card', async () => {
+    const services = createTestServices()
+    const song = await services.createSong({ title: '测试歌曲', lyricsText: '第一句' })
+    renderLibrary(services)
+
+    const study = await screen.findByRole('link', { name: '逐句跟读：测试歌曲' })
+    const reference = screen.getByRole('link', { name: '原曲跟唱：测试歌曲' })
+    expect(study).toHaveAttribute('href', `/songs/${song.id}`)
+    expect(reference).toHaveAttribute('href', `/songs/${song.id}/reference`)
+  })
+
   it('shows the empty state and creates a sample song', async () => {
     const user = userEvent.setup()
     renderLibrary()

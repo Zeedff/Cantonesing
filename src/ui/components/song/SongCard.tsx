@@ -36,9 +36,24 @@ export function SongCard({
       </div>
 
       <div className={styles.actions}>
-        <Link to={`/songs/${song.id}`} className={styles.open}>
-          开始练习
-        </Link>
+        <div className={styles.practiceActions}>
+          <Link
+            to={`/songs/${song.id}`}
+            className={styles.open}
+            aria-label={`逐句跟读：${song.title}`}
+          >
+            <Icon name="mic" size={16} />
+            逐句跟读
+          </Link>
+          <Link
+            to={`/songs/${song.id}/reference`}
+            className={styles.peer}
+            aria-label={`原曲跟唱：${song.title}`}
+          >
+            <Icon name="disc" size={16} />
+            原曲跟唱
+          </Link>
+        </div>
         <button
           type="button"
           className={styles.delete}

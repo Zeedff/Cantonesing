@@ -7,6 +7,7 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 ### Changed
 
 - Rename the study page to “逐句跟读” and the local-reference page to “原曲跟唱”; update entries, back links, copy, and tests.
+- Make 逐句跟读 and 原曲跟唱 peer actions on each song card; remove the reference entry from the 逐句跟读 page and return from 原曲跟唱 to the library.
 
 ## [0.5.0] - 2026-12-13
 

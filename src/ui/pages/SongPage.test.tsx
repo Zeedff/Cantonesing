@@ -56,7 +56,7 @@ describe('SongPage', () => {
     expect(screen.getByText('第一次录音前')).toBeInTheDocument()
     expect(screen.queryByText('整段录制')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: '清除本歌全部录音' })).toBeDisabled()
-    expect(screen.getByRole('link', { name: '进入原曲跟唱' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /原曲跟唱/ })).not.toBeInTheDocument()
 
     const lineButtons = await screen.findAllByRole('button', { name: '播放整行标准读音' })
     await user.click(lineButtons[0])
