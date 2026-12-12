@@ -35,21 +35,26 @@ Replacing a recording SHALL write the new recording and delete the previous reco
 
 ### Requirement: Deleting a song cascades
 
-Deleting a song SHALL remove all of that song's line recordings, full recordings, and analyses in one transaction.
+Deleting a song SHALL remove all of that song's line recordings, full recordings, analyses, and reference track in one transaction.
 
 #### Scenario: Delete a song with recordings
 
-- **WHEN** a song with two line recordings and one analysis is deleted
-- **THEN** the song and all related recordings and analyses are gone
+- **WHEN** a song with two line recordings, one analysis, and a reference track is deleted
+- **THEN** the song, all related recordings and analyses, and the reference track are gone
 
 ### Requirement: The v1 schema reserves analysis and metadata stores
 
-The database SHALL create `analyses` and `meta` stores at version 1 even though pitch analysis is not implemented, so later analysis work does not require a migration merely to add them.
+The database SHALL keep the v1 `songs`, `recordings`, `analyses`, and `meta` stores, SHALL add a `referenceTracks` store keyed by `songId` at version 2, and SHALL apply upgrade steps by the previous version so existing data survives.
 
 #### Scenario: Inspect the initial schema
 
 - **WHEN** the database is opened for the first time
-- **THEN** it contains `songs`, `recordings`, `analyses`, and `meta` stores and a stored schema version
+- **THEN** it contains `songs`, `recordings`, `analyses`, `referenceTracks`, and `meta` stores and stores schema version 2
+
+#### Scenario: Upgrade a v1 database
+
+- **WHEN** a database created at version 1 with songs and recordings is reopened
+- **THEN** the v2 upgrade adds `referenceTracks` without recreating the v1 stores or losing data
 
 ### Requirement: Storage failures are explicit
 

@@ -4,6 +4,8 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-12
+
 ### Added
 
 - Local reference track per song: choose an original/backing audio file from this device, optionally add an LRC timeline, and open a dedicated “跟原曲” page. Audio and LRC stay in IndexedDB and are never uploaded; no URL, streaming, DRM, or bundled songs.

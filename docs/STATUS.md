@@ -1,6 +1,6 @@
 # CantoneSing Status
 
-- 当前里程碑：**v0.4.0 跟原曲 + LRC 已实现，等待真实浏览器验收**
+- 当前里程碑：**v0.4.0 已发布** — 跟原曲 + LRC 通过用户实测验收
 - 已完成：
   - v0.1.0 的歌曲库、逐字粤拼、按句录音/回放、本地持久化、Apple HIG 打磨
   - jyutnet 离线粤语音节库（5,358 个香港男声，CC BY 4.0，约 22 MB）；`pnpm setup:audio`
@@ -17,15 +17,13 @@
 - 验证：
   - `pnpm verify` 通过：typecheck + lint + **93 tests** + dependency-cruiser + build
   - `pnpm check:spec` 通过（活动 change：`local-reference-track`）
-  - 尚未完成的验收：真实浏览器 320/375/桌面、音频格式兼容、LRC 高亮/滚动/拖动、刷新持久化、替换/移除
 - 下一步：
-  - 用户在 Firefox 实测“跟原曲”页面；确认后归档 `local-reference-track` 并打 tag `v0.4.0`
-  - 若发现间距/滚动/播放条摩擦，按契约开 `polish-*` change，不混入功能分支
+  - 设计并确认 v0.5：跟原曲录音 + 原声/人声双轨回放 + 逐句原声片段
   - 之后进入音准比对（复用 `LineTiming`）或移动端准备
 - 阻塞/需要用户：
-  - 真实浏览器验收与视觉确认
+  - v0.5 需求确认（录音起点、混音方式、耳机建议）
   - Azure key + region（可选，仍延后）
-- 最近验证：自动化已通过，待浏览器验收，2026-12-12
-- 活动 OpenSpec change：`local-reference-track`
-- 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`
+- 最近验证：`pnpm verify` 与 `pnpm check:spec` 通过；用户已实测 v0.4 无大问题，2026-12-12
+- 活动 OpenSpec change：无
+- 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`
 - 已知限制：jyutnet 只有男声；Azure 整行文本会发送到 Microsoft；Safari/iOS <18.4 的 Ogg Opus 待适配；参考音不做转码，浏览器不支持的编码会提示；LRC 简繁/翻译行只做尽力匹配

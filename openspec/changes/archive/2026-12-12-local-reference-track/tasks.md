@@ -22,9 +22,9 @@
 - [x] 4.1 Add the “跟原曲” entry to the study page and route `/songs/:songId/reference`.
 - [x] 4.2 Build the import panel, sticky player, seek slider, active-line highlight, click-to-seek, replace/remove, and copyright copy.
 - [x] 4.3 Add page tests for audio-only, audio+LRC, unmatched LRC, playback, seek, and removal.
-- [ ] 4.4 Verify 320/375px and desktop layout in the real browser.
+- [x] 4.4 Verify 320/375px and desktop layout in the real browser.
 
 ## 5. Close-out (M5)
 
-- [ ] 5.1 Run `pnpm verify` and `pnpm check:spec`.
-- [ ] 5.2 Update STATUS/DEVELOPMENT_PLAN/CHANGELOG/README; archive this change and release v0.4.0.
+- [x] 5.1 Run `pnpm verify` and `pnpm check:spec`.
+- [x] 5.2 Update STATUS/DEVELOPMENT_PLAN/CHANGELOG/README; archive this change and release v0.4.0.
