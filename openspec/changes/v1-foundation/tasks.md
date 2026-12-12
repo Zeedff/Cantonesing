@@ -2,10 +2,10 @@
 
 ## 1. M1 — Domain model, ports, and parsing
 
-- [ ] 1.1 Add `src/domain/model/{song,audio,jyutping,errors}.ts` and verify `pnpm typecheck` passes with the domain types exported from `src/domain/index.ts`.
-- [ ] 1.2 Add the port interfaces (`SongRepository`, `PronunciationDictionary`, `AudioRecorder`, `AudioPlayback`, `PitchAnalyzer`, `IdGenerator`, `Clock`) and verify `pnpm check:arch` reports domain has no outside imports.
-- [ ] 1.3 Implement `parseLyrics` with CRLF normalization, trimming, blank-line removal, stable IDs/indexes, and verify unit tests cover CRLF, empty input, blank stanzas, and mixed content.
-- [ ] 1.4 Implement pure `annotateLine` (tone splitting and extraction) with a mock reading source, and verify unit tests cover punctuation, multi-syllable readings, and unknown characters.
+- [x] 1.1 Add `src/domain/model/{song,audio,jyutping,errors}.ts` and verify `pnpm typecheck` passes with the domain types exported from `src/domain/index.ts`.
+- [x] 1.2 Add the port interfaces (`SongRepository`, `PronunciationDictionary`, `AudioRecorder`, `AudioPlayback`, `PitchAnalyzer`, `IdGenerator`, `Clock`) and verify `pnpm check:arch` reports domain has no outside imports.
+- [x] 1.3 Implement `parseLyrics` with CRLF normalization, trimming, blank-line removal, stable IDs/indexes, and verify unit tests cover CRLF, empty input, blank stanzas, and mixed content.
+- [x] 1.4 Implement pure `annotateLine` (tone splitting and extraction) with a mock reading source, and verify unit tests cover punctuation, multi-syllable readings, and unknown characters.
 
 ## 2. M2 — Jyutping adapter and study view
 

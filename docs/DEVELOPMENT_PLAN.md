@@ -33,7 +33,7 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | 5 | 脚手架与依赖 | Vite + React + TS、TS 5.9.3、`to-jyutping`/`idb`/router、测试/边界工具、提交锁文件 | 完成 |
 | 6 | 工程约束 | 路径别名、Vitest、ESLint、dependency-cruiser、`package.json` scripts、Git hooks | 完成 |
 | 7 | 项目记忆与联动 | `docs/STATUS.md`、SessionStart hook、Claude 项目 memory、会话启动清单 | 完成 |
-| 8 | M1 领域层 | model/ports/parseLyrics/annotate + 单测；`check:arch` 通过 | 待办 |
+| 8 | M1 领域层 | model/ports/parseLyrics/annotate + 单测；`check:arch` 通过 | 完成 |
 | 9 | M2 粤拼 | to-jyutping adapter + getStudyView + 真实词典集成测试；chunk ≤300 KB gzip | 待办 |
 | 10 | M3 存储与用例 | IndexedDB 四 store、用例、fake、级联/替换测试 | 待办 |
 | 11 | M4 歌曲库 UI | 创建/列表/删除、持久化、主题与键盘可用 | 待办 |

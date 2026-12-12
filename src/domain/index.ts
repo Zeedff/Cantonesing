@@ -1,0 +1,15 @@
+export * from './model/song'
+export * from './model/audio'
+export * from './model/jyutping'
+export * from './model/errors'
+
+export type { IdGenerator } from './ports/IdGenerator'
+export type { Clock } from './ports/Clock'
+export type { SongRepository } from './ports/SongRepository'
+export type { PronunciationDictionary, DictionaryReading } from './ports/PronunciationDictionary'
+export type { AudioRecorder, RecordingOptions } from './ports/AudioRecorder'
+export type { AudioPlayback } from './ports/AudioPlayback'
+export type { PitchAnalyzer } from './ports/PitchAnalyzer'
+
+export { parseLyrics } from './lyrics/parseLyrics'
+export { annotateLine, splitReading } from './jyutping/annotate'
