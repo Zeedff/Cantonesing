@@ -1,6 +1,6 @@
 # CantoneSing Status
 
-- 当前里程碑：**v0.1.0 发布**（v1 功能与验收完成；tag 在本提交后创建）
+- 当前里程碑：**v0.1.0 已发布**（v1 功能与验收完成）
 - 已完成：
   - M0：脚手架、分层约束、文档、Git hooks、OpenSpec、SessionStart hook、项目 memory
   - M1：domain model、端口、歌词解析、纯粤拼标注
@@ -10,7 +10,7 @@
   - M5：学习页、逐字 Ruby、声调数字着色、六声调图例、响应式、读屏文本、整段录制占位
   - M6：录音/回放/重录/删除、60s 自动停止、电平表、权限错误、单录音/单播放协调
   - 用户已完成真实浏览器与麦克风验收（录音、回放、刷新持久化）
-  - OpenSpec：7 个主规格；`v1-foundation` 与 `v1-ui-recording` 已归档；`v1-release` 正在收口
+  - OpenSpec：7 个主规格；`v1-foundation`、`v1-ui-recording`、`v1-release` 均已归档
   - `pnpm verify` 通过：typecheck + lint + 36 tests + dependency-cruiser + build
   - `pnpm check:spec` 通过：7 specs strict validation
 - 下一步（后续版本）：
@@ -24,6 +24,6 @@
   - Git 提交身份仍为仓库本地临时 `CantoneSing Dev <dev@cantonesing.local>`；如要改为个人身份，可后续设置（旧提交不改）
   - OpenSpec `/openspec-*` 与 SessionStart hook 已在当前会话生效；新克隆需 `git config core.hooksPath .githooks`
 - 最近验证：`pnpm verify` 通过（36 tests，2026-12-12）；`pnpm check:spec` 通过（7 specs）
-- 活动 OpenSpec change：无（`v1-release` 待归档）
-- 已归档 OpenSpec change：`2026-12-12-v1-foundation`、`2026-12-12-v1-ui-recording`
+- 活动 OpenSpec change：无
+- 已归档 OpenSpec change：`2026-12-12-v1-foundation`、`2026-12-12-v1-ui-recording`、`2026-12-12-v1-release`
 - 已知风险：Safari/iOS 尚未实测；标注为词典本调、不处理变调；清除站点数据会删除本地歌曲与录音
