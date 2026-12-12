@@ -27,7 +27,7 @@ module.exports = {
       severity: 'error',
       comment: 'adapters may depend only on domain (and their third-party libraries).',
       from: { path: '^src/adapters' },
-      to: { pathNot: '^(src/adapters|src/domain)' },
+      to: { pathNot: '^(src/adapters|src/domain|node_modules)' },
     },
     {
       name: 'ui-inward-only',

@@ -1,6 +1,6 @@
 # CantoneSing Status
 
-- 当前里程碑：M1 — 完成；下一步 M2（粤拼适配器 + 学习视图用例）
+- 当前里程碑：M3 — 完成；M2 仅剩构建 chunk 实测（待 UI 接入后测）；下一步 M4（组合根 + 歌曲库 UI）
 - 已完成：
   - Vite + React + TypeScript 5.9.3 脚手架；运行时/开发依赖安装；`pnpm-lock.yaml` 生成
   - `AGENTS.md`（唯一权威契约）、`CLAUDE.md`（导入 AGENTS + Claude 专属）、`docs/adr/0001-layered-architecture.md`
@@ -11,9 +11,12 @@
   - frontend-design 插件 1.1.1（user scope，已启用）
   - SessionStart hook（`scripts/session-context-hook.sh`）与 Claude 项目 memory
   - M1：domain model、7 个端口、`parseLyrics`、纯 `annotateLine`；12 个单测通过
+  - M2：`ToJyutpingDictionary`、`getStudyView`、词典失败重试与未知字处理；真实词典集成测试通过
+  - M3：IndexedDB 四 store、`IdbSongRepository`、ID/时钟适配器、5 个用例、内存 fake；共 32 个测试通过
+  - `pnpm verify` 通过（含 build）
 - 下一步：
-  - M2：`to-jyutping` 适配器 + `getStudyView` 用例 + 真实词典集成测试
-  - 读取 `openspec/changes/v1-foundation/{proposal,design,tasks}.md`
+  - M4：`src/app/createServices.ts` 组合根 + ServicesProvider + 歌曲库 UI
+  - 实现录音/播放适配器后补 M2 的 chunk 实测
   - （可选）把 Git 身份改为你的个人 `user.name` / `user.email`
 - 阻塞/需要用户：
   - OpenSpec `/openspec-*` skills 需要重启 Claude Code 或新开会话后生效

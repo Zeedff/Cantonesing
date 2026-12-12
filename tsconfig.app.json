@@ -19,7 +19,9 @@
     /* Path aliases */
     "baseUrl": ".",
     "paths": {
+      "@domain": ["src/domain/index.ts"],
       "@domain/*": ["src/domain/*"],
+      "@application": ["src/application/index.ts"],
       "@application/*": ["src/application/*"],
       "@adapters/*": ["src/adapters/*"],
       "@ui/*": ["src/ui/*"],

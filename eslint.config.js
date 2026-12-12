@@ -47,7 +47,7 @@ export default defineConfig([
   {
     files: ['src/adapters/**/*.{ts,tsx}'],
     rules: layerRule(
-      ['@application/*', '@ui/*', '@app/*'],
+      ['react', 'react-dom', 'react/*', 'react-dom/*', '@application/*', '@ui/*', '@app/*'],
       'adapters may depend only on domain and their own third-party libraries.',
     ),
   },
