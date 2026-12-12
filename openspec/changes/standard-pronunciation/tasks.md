@@ -3,7 +3,7 @@
 ## 1. Offline assets and syllable source
 
 - [x] 1.1 Add `scripts/fetch-jyutnet.mjs`, `pnpm setup:audio`, gitignore the downloaded bank, and add CC BY 4.0 attribution.
-- [x] 1.2 Implement `JyutnetPronunciationSource` with single-syllable Opus passthrough, multi-syllable WAV concatenation, typed missing-syllable/network errors; verify with `JyutnetPronunciationSource.test.ts` and `wav.test.ts`.
+- [x] 1.2 Implement `JyutnetPronunciationSource` with silence trimming and WAV concatenation, typed missing-syllable/network errors; verify with `JyutnetPronunciationSource.test.ts` and `wav.test.ts`.
 
 ## 2. Ports, settings, and application service
 
@@ -12,14 +12,15 @@
 
 ## 3. Playback coordination and UI
 
-- [x] 3.1 Generalize `usePlayback` to `toggle(key, clip)` / `activeKey`; update user recording playback and add `usePronunciation` with loading/error/fallback notice.
+- [x] 3.1 Generalize `usePlayback` to `toggle(key, clip, playbackRate?)` / `activeKey`; update user recording playback and add `usePronunciation` with loading/error/fallback notice.
 - [x] 3.2 Add line-level speaker, per-character buttons with roving tabindex/accessible names, active/loading states, and shared-player conflict handling; verify `SongPage.test.tsx` line/char targets and recording flow.
 
 ## 4. Azure natural line and settings
 
 - [x] 4.1 Add `microsoft-cognitiveservices-speech-sdk` (MIT) and `AzureSpeechPronunciationSource` with lazy import, default `zh-HK-HiuMaanNeural`, MP3 output, and typed errors; verify with the adapter test using an injected fake SDK.
 - [x] 4.2 Add the pronunciation settings dialog (key, region, voice, prefer-natural-line, clear key) and wire it to local settings + cache invalidation.
-- [x] 4.3 Run `pnpm verify` and `pnpm check:spec`; confirm 53 tests pass and the Azure SDK stays in a lazy chunk.
+- [x] 4.3 Run `pnpm verify` and `pnpm check:spec`; confirm 55 tests pass and the Azure SDK stays in a lazy chunk.
+- [x] 4.4 Add fixed standard-playback speed settings (0.75/0.9/1.0/1.15/1.3, default 1.0×) with user recordings unaffected; verify the settings test and `usePlayback` rate wiring.
 
 ## 5. Browser verification
 

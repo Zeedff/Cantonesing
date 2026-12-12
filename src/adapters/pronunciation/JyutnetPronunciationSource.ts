@@ -7,6 +7,22 @@ import {
 } from '@domain'
 import { encodeMonoWav } from './wav'
 
+
+const SILENCE_THRESHOLD = 0.008
+const EDGE_PADDING_MS = 12
+
+/** Removes leading/trailing near-silence so concatenated syllables do not drag. */
+function trimSilence(samples: Float32Array, sampleRate: number, threshold = SILENCE_THRESHOLD): Float32Array {
+  let start = 0
+  let end = samples.length - 1
+  while (start < samples.length && Math.abs(samples[start]) < threshold) start += 1
+  while (end > start && Math.abs(samples[end]) < threshold) end -= 1
+  if (start >= end) return samples
+
+  const padding = Math.max(0, Math.round((sampleRate * EDGE_PADDING_MS) / 1000))
+  return samples.slice(Math.max(0, start - padding), Math.min(samples.length, end + padding + 1))
+}
+
 export interface JyutnetOptions {
   baseUrl?: string
   fetchImpl?: typeof fetch
@@ -30,7 +46,7 @@ export class JyutnetPronunciationSource implements PronunciationSource {
     // otherwise pass the adapter as `this` and can throw "Illegal invocation".
     this.fetchImpl = (options.fetchImpl ?? globalThis.fetch).bind(globalThis)
     this.createAudioContext = options.audioContextFactory ?? (() => new AudioContext())
-    this.gapMs = options.gapMs ?? 45
+    this.gapMs = options.gapMs ?? 15
   }
 
   async synthesize(target: PronunciationTarget): Promise<RecordedClip> {
@@ -75,17 +91,7 @@ export class JyutnetPronunciationSource implements PronunciationSource {
       }),
     )
 
-    if (syllables.length === 1) {
-      return {
-        bytes: bytesBySyllable.get(syllables[0])!,
-        mimeType: 'audio/ogg;codecs=opus',
-        durationMs: 0,
-        sampleRate: 48000,
-        channelCount: 1,
-      }
-    }
-
-    return await this.concatenate(syllables, bytesBySyllable)
+    return await this.render(syllables, bytesBySyllable)
   }
 
   dispose(): void {
@@ -100,17 +106,21 @@ export class JyutnetPronunciationSource implements PronunciationSource {
     return this.audioContext
   }
 
-  private async concatenate(
+  private async render(
     syllables: string[],
     bytesBySyllable: Map<string, ArrayBuffer>,
   ): Promise<RecordedClip> {
     const context = this.getAudioContext()
-    const buffers: AudioBuffer[] = []
+    const decoded = new Map<string, { samples: Float32Array; sampleRate: number }>()
 
-    for (const syllable of syllables) {
+    for (const syllable of new Set(syllables)) {
       const bytes = bytesBySyllable.get(syllable)!.slice(0)
       try {
-        buffers.push(await context.decodeAudioData(bytes))
+        const buffer = await context.decodeAudioData(bytes)
+        decoded.set(syllable, {
+          samples: trimSilence(buffer.getChannelData(0), buffer.sampleRate),
+          sampleRate: buffer.sampleRate,
+        })
       } catch (error) {
         throw new PronunciationError(
           'unsupported',
@@ -120,17 +130,19 @@ export class JyutnetPronunciationSource implements PronunciationSource {
       }
     }
 
-    const sampleRate = buffers[0].sampleRate
+    const first = decoded.get(syllables[0])!
+    const sampleRate = first.sampleRate
     const gapFrames = Math.max(0, Math.round((sampleRate * this.gapMs) / 1000))
     const totalFrames =
-      buffers.reduce((sum, buffer) => sum + buffer.length, 0) +
-      gapFrames * Math.max(0, buffers.length - 1)
+      syllables.reduce((sum, syllable) => sum + decoded.get(syllable)!.samples.length, 0) +
+      gapFrames * Math.max(0, syllables.length - 1)
 
     const pcm = new Float32Array(totalFrames)
     let offset = 0
-    for (const buffer of buffers) {
-      pcm.set(buffer.getChannelData(0), offset)
-      offset += buffer.length + gapFrames
+    for (const syllable of syllables) {
+      const { samples } = decoded.get(syllable)!
+      pcm.set(samples, offset)
+      offset += samples.length + gapFrames
     }
 
     return {

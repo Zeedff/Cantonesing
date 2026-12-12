@@ -20,8 +20,9 @@ Use a hybrid, port-based design:
 2. **Lines prefer Azure natural speech when configured** (key, region, voice, `preferNaturalLine`), with automatic fallback to the jyutnet syllable sequence and a visible notice on failure.
 3. Expose `PronunciationSource` and `SpeechSettingsStore` ports. Adapters are `JyutnetPronunciationSource`, `AzureSpeechPronunciationSource`, and `LocalStorageSpeechSettingsStore`. A future Google/Edge/offline adapter can be added without changing UI or application logic.
 4. Default voice is `zh-HK-HiuMaanNeural`; the settings dialog can switch to `WanLungNeural` or `HiuGaaiNeural`.
-5. Cache synthesized clips in memory only for now. No IndexedDB schema change; persistent caching can be added later with a migration and ADR.
-6. Download the jyutnet bank with `pnpm setup:audio`; the 22 MB asset set is gitignored and attributed in `NOTICE.md`.
+5. Offer fixed standard-playback speeds (0.75/0.9/1.0/1.15/1.3, default 1.0×). Trim leading/trailing silence from jyutnet syllables and use a ~15 ms gap to avoid a draggy line. User recordings always play at 1.0×.
+6. Cache synthesized clips in memory only for now. No IndexedDB schema change; persistent caching can be added later with a migration and ADR.
+7. Download the jyutnet bank with `pnpm setup:audio`; the 22 MB asset set is gitignored and attributed in `NOTICE.md`.
 
 ## Privacy and permissions
 

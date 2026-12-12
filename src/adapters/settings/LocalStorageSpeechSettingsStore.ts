@@ -1,6 +1,7 @@
 import {
   AZURE_CANTONESE_VOICES,
   DEFAULT_SPEECH_SETTINGS,
+  PRONUNCIATION_RATES,
   type SpeechSettings,
   type SpeechSettingsStore,
 } from '@domain'
@@ -27,6 +28,11 @@ function sanitize(value: unknown): SpeechSettings {
       typeof record.preferNaturalLine === 'boolean'
         ? record.preferNaturalLine
         : DEFAULT_SPEECH_SETTINGS.preferNaturalLine,
+    pronunciationRate: PRONUNCIATION_RATES.some(
+      (rate) => rate.value === record.pronunciationRate,
+    )
+      ? (record.pronunciationRate as number)
+      : DEFAULT_SPEECH_SETTINGS.pronunciationRate,
   }
 }
 

@@ -11,7 +11,7 @@ export class HtmlAudioPlayback implements AudioPlayback {
   private state: PlaybackState = 'idle'
   private readonly listeners = new Set<(state: PlaybackState) => void>()
 
-  async play(clip: RecordedClip): Promise<void> {
+  async play(clip: RecordedClip, options: { playbackRate?: number } = {}): Promise<void> {
     this.stop()
 
     this.setState('loading')
@@ -21,6 +21,8 @@ export class HtmlAudioPlayback implements AudioPlayback {
 
     const audio = new Audio(url)
     this.audio = audio
+    audio.preservesPitch = true
+    audio.playbackRate = Math.max(0.5, Math.min(2, options.playbackRate ?? 1))
 
     audio.addEventListener('playing', () => this.setState('playing'))
     audio.addEventListener('pause', () => {

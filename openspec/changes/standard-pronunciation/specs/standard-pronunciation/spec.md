@@ -94,3 +94,13 @@ If the jyutnet bank is not installed, a syllable is missing, or the browser cann
 
 - **WHEN** the requested syllable has no file in the bank
 - **THEN** the user sees an error naming the missing syllable and can try the natural line or another source
+
+
+### Requirement: Standard playback speed is adjustable
+
+The system SHALL offer fixed standard-pronunciation speeds (0.75×, 0.9×, 1.0×, 1.15×, 1.3×), default to 1.0× natural speed, and SHALL keep user-recording playback at 1.0×.
+
+#### Scenario: Choose a slower learning speed
+
+- **WHEN** the user selects 0.9× in pronunciation settings
+- **THEN** subsequent standard pronunciation plays at 0.9× while user recordings still play at their recorded speed

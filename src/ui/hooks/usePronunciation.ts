@@ -23,6 +23,7 @@ export interface PronunciationController {
 export function usePronunciation(
   service: PronunciationService,
   playback: PlaybackController,
+  getRate: () => number = () => 1,
 ): PronunciationController {
   const [loadingKey, setLoadingKey] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -46,7 +47,7 @@ export function usePronunciation(
         if (requestRef.current !== requestId) return
 
         if (result.fallbackNotice) setNotice(result.fallbackNotice)
-        await playback.toggle(key, result.clip)
+        await playback.toggle(key, result.clip, getRate())
       } catch (loadError) {
         if (requestRef.current !== requestId) return
         setError(actionErrorMessage(loadError))
@@ -54,7 +55,7 @@ export function usePronunciation(
         if (requestRef.current === requestId) setLoadingKey(null)
       }
     },
-    [playback],
+    [getRate, playback],
   )
 
   const playLine = useCallback(

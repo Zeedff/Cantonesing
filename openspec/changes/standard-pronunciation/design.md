@@ -13,10 +13,10 @@ See `proposal.md`. The app already has contextual Jyutping (`AnnotatedChar.sylla
 ## Decisions
 
 - **jyutnet bank for characters.** 5,358 native Hong Kong male syllable clips named by Jyutping (CC BY 4.0, 22.3 MB). Character audio is keyed by the already-annotated syllable(s), so polyphonic characters get the context reading. Missing syllables are explicit errors.
-- **Line playback is layered.** Default: concatenate syllable clips with a ~45 ms gap into a WAV clip. If Azure is configured and natural lines are preferred: call Azure; on any failure, fall back to the local sequence and raise a notice.
+- **Line playback is layered.** Default: trim leading/trailing silence from each syllable, concatenate with a ~15 ms gap into a WAV clip. If Azure is configured and natural lines are preferred: call Azure; on any failure, fall back to the local sequence and raise a notice.
 - **Ports.** `PronunciationSource { id, synthesize(target) }` returns a `RecordedClip`; jyutnet and Azure are interchangeable adapters. `SpeechSettingsStore` abstracts local key/region/voice settings.
 - **Application service.** `createPronunciationService` owns an in-memory cache and in-flight dedupe, keys by source/voice/target, and chooses Azure only for lines. `clearCache()` is called after settings changes.
-- **Playback.** `usePlayback` is generalized to `toggle(key, clip)` so user recordings and standard pronunciation share one `HtmlAudioPlayback`. Recording start calls `pronunciation.stop()`.
+- **Playback.** `usePlayback` is generalized to `toggle(key, clip, playbackRate?)` so user recordings and standard pronunciation share one `HtmlAudioPlayback`; standard audio uses the configured 0.75–1.3× rate while user recordings stay at 1.0×. Recording start calls `pronunciation.stop()`.
 - **Assets.** `scripts/fetch-jyutnet.mjs` downloads a codeload tarball, extracts `sound/kt`, flattens the Opus files into `public/audio/jyutnet`, and verifies count. Assets are gitignored; `pnpm setup:audio` is a one-time setup. The attribution is in `NOTICE.md` and the About UI.
 - **Azure.** Official browser SDK (MIT), lazy dynamic import, default `zh-HK-HiuMaanNeural`, MP3 24 kHz mono. Key/region/voice come from settings; no key is compiled into the bundle.
 

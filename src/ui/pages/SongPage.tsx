@@ -43,7 +43,11 @@ export function SongPage() {
   const [settingsOpen, setSettingsOpen] = useState(false)
 
   const playback = usePlayback(services.playback)
-  const pronunciation = usePronunciation(services.pronunciation, playback)
+  const pronunciation = usePronunciation(
+    services.pronunciation,
+    playback,
+    () => services.speechSettings.load().pronunciationRate,
+  )
 
   useEffect(() => {
     let cancelled = false

@@ -88,16 +88,19 @@ describe('SongPage', () => {
     await user.click(screen.getByRole('button', { name: '发音设置' }))
     await user.type(screen.getByLabelText('Azure Speech key'), 'test-key')
     await user.selectOptions(screen.getByLabelText('音色'), 'zh-HK-WanLungNeural')
+    await user.selectOptions(screen.getByLabelText('标准发音语速'), '1.15')
     await user.click(screen.getByRole('button', { name: '保存设置' }))
 
     expect(services.speechSettingsStore.settings).toMatchObject({
       azureKey: 'test-key',
       azureVoiceId: 'zh-HK-WanLungNeural',
+      pronunciationRate: 1.15,
     })
 
     const lineButtons = await screen.findAllByRole('button', { name: '播放整行标准读音' })
     await user.click(lineButtons[0])
 
     expect(services.naturalPronunciationSource.targets).toHaveLength(1)
+    expect(services.player.lastRate).toBe(1.15)
   })
 })

@@ -10,12 +10,28 @@ function fakeFetch() {
   })
 }
 
+
+function fakeContext(sampleRate = 24000) {
+  return {
+    decodeAudioData: vi.fn(async (bytes: ArrayBuffer) => {
+      const length = bytes.byteLength
+      return {
+        length,
+        sampleRate,
+        getChannelData: () => new Float32Array(length),
+      } as unknown as AudioBuffer
+    }),
+    state: 'running',
+  } as unknown as AudioContext
+}
+
 describe('JyutnetPronunciationSource', () => {
-  it('returns the original Opus clip for a single syllable', async () => {
+  it('renders a trimmed single-syllable WAV and fetches the right file', async () => {
     const fetchImpl = fakeFetch()
     const source = new JyutnetPronunciationSource({
       baseUrl: 'http://test/audio/jyutnet/',
       fetchImpl: fetchImpl as unknown as typeof fetch,
+      audioContextFactory: () => fakeContext(1000),
     })
 
     const clip = await source.synthesize({
@@ -24,8 +40,9 @@ describe('JyutnetPronunciationSource', () => {
       reading: 'nei5',
     })
 
-    expect(clip.mimeType).toBe('audio/ogg;codecs=opus')
-    expect([...new Uint8Array(clip.bytes)]).toEqual([1, 2, 3, 4])
+    expect(clip.mimeType).toBe('audio/wav')
+    expect(String.fromCharCode(...new Uint8Array(clip.bytes, 0, 4))).toBe('RIFF')
+    expect(clip.bytes.byteLength).toBeGreaterThan(44)
     expect(fetchImpl).toHaveBeenCalledTimes(1)
     expect(fetchImpl.mock.calls[0][0].toString()).toContain('nei5.opus')
   })
@@ -41,6 +58,7 @@ describe('JyutnetPronunciationSource', () => {
     const source = new JyutnetPronunciationSource({
       baseUrl: 'http://test/audio/jyutnet/',
       fetchImpl: strictFetch as unknown as typeof fetch,
+      audioContextFactory: () => fakeContext(1000),
     })
 
     await expect(

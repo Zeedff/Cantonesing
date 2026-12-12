@@ -20,6 +20,7 @@ export interface TestServices extends AppServices {
   pronunciationSource: FakePronunciationSource
   naturalPronunciationSource: FakePronunciationSource
   speechSettingsStore: FakeSpeechSettingsStore
+  player: FakePlayer
 }
 
 export function createTestServices(
@@ -31,6 +32,7 @@ export function createTestServices(
   const pronunciationSource = new FakePronunciationSource()
   const naturalPronunciationSource = new FakePronunciationSource('azure-test')
   const speechSettings = new FakeSpeechSettingsStore()
+  const player = new FakePlayer()
 
   return {
     listSongSummaries: createListSongSummaries({ repo }),
@@ -46,9 +48,10 @@ export function createTestServices(
     }),
     speechSettings,
     recorder: new FakeRecorder(),
-    playback: new FakePlayer(),
+    playback: player,
     pronunciationSource,
     naturalPronunciationSource,
     speechSettingsStore: speechSettings,
+    player,
   }
 }

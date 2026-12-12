@@ -1,4 +1,4 @@
-import { AZURE_CANTONESE_VOICES, type SpeechSettings } from '@domain'
+import { AZURE_CANTONESE_VOICES, PRONUNCIATION_RATES, type SpeechSettings } from '@domain'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useServices } from '../../providers/useServices'
 import styles from './PronunciationSettingsDialog.module.css'
@@ -18,6 +18,7 @@ export function PronunciationSettingsDialog({
   const [region, setRegion] = useState(stored.azureRegion)
   const [voiceId, setVoiceId] = useState(stored.azureVoiceId)
   const [preferNaturalLine, setPreferNaturalLine] = useState(stored.preferNaturalLine)
+  const [rate, setRate] = useState(stored.pronunciationRate)
   const [saved, setSaved] = useState(false)
 
   useEffect(() => {
@@ -42,6 +43,7 @@ export function PronunciationSettingsDialog({
       azureRegion: region.trim() || stored.azureRegion,
       azureVoiceId: voiceId,
       preferNaturalLine,
+      pronunciationRate: rate,
     }
     services.speechSettings.save(next)
     services.pronunciation.clearCache()
@@ -128,6 +130,22 @@ export function PronunciationSettingsDialog({
             </select>
           </label>
         </div>
+
+        <label className={styles.field}>
+          <span className={styles.label}>标准发音语速</span>
+          <select
+            className={styles.input}
+            value={rate}
+            onChange={(event) => setRate(Number(event.target.value))}
+          >
+            {PRONUNCIATION_RATES.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className={styles.status}>只影响标准发音；你的录音回放始终是 1.0×。</p>
 
         <label className={styles.checkbox}>
           <input

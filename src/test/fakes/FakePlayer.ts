@@ -4,9 +4,11 @@ export class FakePlayer implements AudioPlayback {
   private state: PlaybackState = 'idle'
   private readonly listeners = new Set<(state: PlaybackState) => void>()
   lastPlayed: RecordedClip | null = null
+  lastRate = 1
 
-  async play(clip: RecordedClip): Promise<void> {
+  async play(clip: RecordedClip, options: { playbackRate?: number } = {}): Promise<void> {
     this.lastPlayed = clip
+    this.lastRate = options.playbackRate ?? 1
     this.setState('playing')
   }
 
