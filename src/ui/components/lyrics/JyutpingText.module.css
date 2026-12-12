@@ -22,7 +22,7 @@
 .reading {
   color: var(--color-muted);
   font-family: var(--font-latin);
-  font-size: 0.53em;
+  font-size: max(0.53em, 12px);
   font-weight: 500;
   letter-spacing: 0;
   line-height: 1.25;
@@ -82,7 +82,7 @@
 @media (max-width: 640px) {
   .text {
     font-size: 1.15rem;
-    line-height: 2.3;
+    line-height: 2.4;
     letter-spacing: 0.07em;
   }
 

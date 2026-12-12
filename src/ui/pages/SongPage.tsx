@@ -33,6 +33,7 @@ export function SongPage() {
   const [reloadKey, setReloadKey] = useState(0)
 
   const [actionError, setActionError] = useState<string | null>(null)
+  const [micNoticeDismissed, setMicNoticeDismissed] = useState(false)
   const [savingLineId, setSavingLineId] = useState<string | null>(null)
   const [pendingRecordLineId, setPendingRecordLineId] = useState<string | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null)
@@ -282,6 +283,25 @@ export function SongPage() {
             <ErrorBanner message={actionError} onDismiss={() => setActionError(null)} />
           ) : null}
         </div>
+
+        {view.recordedLineCount === 0 && !micNoticeDismissed ? (
+          <aside className={styles.micNotice} aria-label="录音权限说明">
+            <span className={styles.micNoticeIcon} aria-hidden="true">
+              <Icon name="mic" size={18} />
+            </span>
+            <div className={styles.micNoticeCopy}>
+              <strong>第一次录音前</strong>
+              <p>浏览器会请求麦克风权限。录音只保存在本机，不会上传。</p>
+            </div>
+            <button
+              type="button"
+              className={styles.micNoticeDismiss}
+              onClick={() => setMicNoticeDismissed(true)}
+            >
+              知道了
+            </button>
+          </aside>
+        ) : null}
 
         <ToneLegend />
 

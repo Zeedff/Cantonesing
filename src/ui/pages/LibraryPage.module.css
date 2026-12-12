@@ -69,6 +69,20 @@
   max-width: 760px;
 }
 
+/* Once the library has content, bring the songs up near the top. */
+.heroCompact .heroCopy {
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.heroCompact .headline {
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+}
+
+.heroCompact .lede {
+  display: none;
+}
+
 .eyebrow {
   color: var(--color-muted);
   font-size: 0.72rem;
@@ -122,7 +136,7 @@
 
 .count {
   color: var(--color-muted);
-  font-size: 0.8rem;
+  font-size: 0.84rem;
 }
 
 .list {
@@ -181,10 +195,11 @@
 
 .footer {
   margin-top: auto;
-  padding: var(--space-6) var(--space-5);
+  padding: var(--space-6) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom));
   border-top: 1px solid var(--color-outline);
   color: var(--color-muted);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
+  line-height: 1.7;
   text-align: center;
 }
 

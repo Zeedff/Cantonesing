@@ -48,6 +48,7 @@ describe('SongPage', () => {
     expect(await screen.findByRole('heading', { name: '测试歌曲' })).toBeInTheDocument()
     expect(await screen.findByText(/粤拼：ngan4 hong4/)).toBeInTheDocument()
     expect(screen.getByText('已录 0 / 2 句')).toBeInTheDocument()
+    expect(screen.getByText('第一次录音前')).toBeInTheDocument()
     expect(screen.getByText('整段录制')).toBeInTheDocument()
 
     const recordButtons = await screen.findAllByRole('button', { name: '录音' })
@@ -56,5 +57,6 @@ describe('SongPage', () => {
 
     expect(await screen.findByText('已录 1 / 2 句')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '回放录音' })).toBeInTheDocument()
+    expect(screen.queryByText('第一次录音前')).not.toBeInTheDocument()
   })
 })

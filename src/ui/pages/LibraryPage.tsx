@@ -92,9 +92,11 @@ export function LibraryPage() {
     }
   }
 
+  const hasSongs = status === 'ready' && songs.length > 0
+
   return (
     <div className={styles.page}>
-      <header className={styles.hero}>
+      <header className={`${styles.hero} ${hasSongs ? styles.heroCompact : ''}`.trim()}>
         <div className={styles.heroTop}>
           <div className={styles.brand}>
             <span className={styles.brandMark} aria-hidden="true">
@@ -102,10 +104,12 @@ export function LibraryPage() {
             </span>
             <span className={styles.brandName}>CantoneSing</span>
           </div>
-          <button type="button" className={styles.newButton} onClick={openBlankDialog}>
-            <Icon name="plus" size={18} />
-            新建歌曲
-          </button>
+          {hasSongs ? (
+            <button type="button" className={styles.newButton} onClick={openBlankDialog}>
+              <Icon name="plus" size={18} />
+              新建歌曲
+            </button>
+          ) : null}
         </div>
 
         <div className={styles.heroCopy}>

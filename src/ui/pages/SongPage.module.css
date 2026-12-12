@@ -12,12 +12,13 @@
   border-bottom: 1px solid var(--color-outline);
   background: color-mix(in srgb, var(--color-surface) 86%, transparent);
   backdrop-filter: blur(14px);
+  box-shadow: 0 12px 28px -30px rgba(20, 16, 12, 0.55);
 }
 
 .headerInner {
   width: min(880px, 100%);
   margin: 0 auto;
-  padding: var(--space-3) var(--space-5);
+  padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-5) var(--space-3);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) minmax(140px, 220px);
   align-items: center;
@@ -52,14 +53,12 @@
   font-family: var(--font-hanzi);
   font-size: clamp(1.1rem, 2.4vw, 1.35rem);
   line-height: 1.3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .progressText {
   color: var(--color-muted);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .headerProgress {
@@ -69,9 +68,63 @@
 .main {
   width: min(880px, 100%);
   margin: 0 auto;
-  padding: var(--space-5) var(--space-5) var(--space-7);
+  padding: var(--space-5) var(--space-5) calc(var(--space-7) + env(safe-area-inset-bottom));
   display: grid;
   gap: var(--space-4);
+}
+
+.micNotice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, var(--color-outline));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface-raised));
+}
+
+.micNoticeIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  flex: none;
+}
+
+.micNoticeCopy {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  font-family: var(--font-hanzi);
+}
+
+.micNoticeCopy strong {
+  font-size: 0.86rem;
+}
+
+.micNoticeCopy p {
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.micNoticeDismiss {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-outline);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.micNoticeDismiss:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .notices:empty {
@@ -102,7 +155,7 @@
 
 .eyebrow {
   color: var(--color-muted);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -140,7 +193,7 @@
   padding-top: var(--space-5);
   border-top: 1px solid var(--color-outline);
   color: var(--color-muted);
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   line-height: 1.8;
 }
 
@@ -198,5 +251,14 @@
   .fullRecording {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .micNotice {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .micNoticeDismiss {
+    margin-left: 48px;
   }
 }

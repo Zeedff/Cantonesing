@@ -34,7 +34,7 @@
 .note {
   margin-left: auto;
   color: var(--color-muted);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 400;
 }
 
@@ -108,14 +108,14 @@
   margin-left: auto;
   color: var(--color-muted);
   font-family: var(--font-latin);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   white-space: nowrap;
 }
 
 .disclaimer {
   padding: 0 0 var(--space-3);
   color: var(--color-muted);
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   line-height: 1.6;
 }
 

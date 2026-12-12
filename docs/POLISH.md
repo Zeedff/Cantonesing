@@ -10,8 +10,19 @@ Real-use feedback rounds. Every round becomes a small `polish-*` OpenSpec change
 - Change: `rt` 0.56em → 0.5em; `ruby` inline margins 0.12em; lyric `letter-spacing` 0.01em → 0.09em; explicit 0.32em gap between syllables; line-height 2.35 → 2.45; mobile values adjusted.
 - Follow-up: 用户确认间距“可以了”，并要求粤拼字号再大一点点 → `rt` 0.5em → 0.53em，Ruby 边距 0.12em → 0.13em（移动端 0.11em）。
 - Verification: `pnpm verify` + component tests; 320/375/desktop layout; final user visual confirmation pending.
-- Status: awaiting final visual confirmation of the slightly larger labels.
+- Status: 完成（用户随后继续要求整体页面优化，视为确认；本轮已归档）。
 - Next: archive `polish-jyutping-spacing`, then start the next feature phase.
+
+## Round P2 — Apple HIG pass
+
+- Date: 2026-12-12
+- Feedback/directive (user): 安装 `tzzs/apple-design-skill`，并用它优化页面。
+- Intent: Apply the Apple HIG review lens (adapted to web) without losing the record-sleeve/lyric-notebook identity.
+- HIG review: all eight principles have verdicts in `openspec/changes/polish-apple-design/design.md`; the main fixes are content-first library hero, inline mic-permission rationale, button press states, 12px control gaps, 12px Jyutping floor, larger secondary labels, safe-area insets, and wrapping song titles.
+- Change: `LibraryPage` compact hero + empty-state CTA dedupe; `SongPage` mic notice; global press states; type/spacing/safe-area updates; project-scoped `apple-design` skill installed (MIT, Markdown only).
+- Verification: `pnpm verify` + tests; `pnpm check:spec`; 320/375/desktop layout; user visual confirmation pending.
+- Status: awaiting user confirmation in the real app.
+- Next: archive `polish-apple-design`, then start the next feature phase.
 
 ## Round template
 
