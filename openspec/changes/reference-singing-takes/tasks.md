@@ -27,6 +27,7 @@
 - [x] 4.5 Add per-line standard pronunciation on the reference page with a dedicated playback adapter; stop it when original/take/recording starts and test without a reference track.
 - [x] 4.6 Retire the standalone full-recording entry, route, page/components, and export UI; keep legacy `scope=full` data; update tests/specs.
 - [x] 4.7 Add the per-song clear-all-recordings action with atomic storage deletion, confirmation, tests, and disabled state; move the standard-line button before the lyrics on the same row.
+- [x] 4.8 Move the clear action to the top of both study and follow-along pages and cover the reference-page clear flow.
 
 ## 5. Close-out (M5)
 

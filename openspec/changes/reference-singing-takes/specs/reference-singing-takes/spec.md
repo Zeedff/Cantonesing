@@ -95,6 +95,15 @@ Only one of reference playback, line-segment playback, layered take playback, or
 - **WHEN** the user navigates back while recording
 - **THEN** a confirmation appears and confirming discards the take
 
+### Requirement: Recordings can be cleared from the follow-along page
+
+At the top of the follow-along page, the system SHALL offer the same confirmed per-song clear action as the study page, SHALL delete all line and take recordings plus analyses, and SHALL preserve the song, lyrics, reference audio, and LRC.
+
+#### Scenario: Clear from the follow-along page
+
+- **WHEN** the user confirms the top clear action on the reference page
+- **THEN** all line/full/reference takes are removed, the reference track remains, and the take bar returns to its empty state
+
 ### Requirement: Standard pronunciation is available while following
 
 For every lyric line, the system SHALL offer standard pronunciation playback using the current pronunciation settings, SHALL allow it without a reference track or LRC, and SHALL stop it when reference playback, a take, or recording starts.

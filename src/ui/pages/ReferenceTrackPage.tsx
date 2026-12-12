@@ -115,6 +115,9 @@ export function ReferenceTrackPage() {
   const [deleteFullOpen, setDeleteFullOpen] = useState(false)
   const [deletingFull, setDeletingFull] = useState(false)
   const [leaveOpen, setLeaveOpen] = useState(false)
+  const [clearOpen, setClearOpen] = useState(false)
+  const [clearing, setClearing] = useState(false)
+  const [clearNotice, setClearNotice] = useState<string | null>(null)
 
   const playback = useReferencePlayback(services.playback, track)
   const layered = useLayeredPlayback(services.layeredPlayback)
@@ -148,7 +151,7 @@ export function ReferenceTrackPage() {
   const fullTake = view?.recordings.find(
     (recording) => recording.kind === 'user' && recording.scope.kind === 'reference-full',
   )
-  const busy = recorder.status !== 'idle' || savingTake || deletingFull
+  const busy = recorder.status !== 'idle' || savingTake || deletingFull || clearing
   const hasStaleSync = Boolean(
     track &&
       view?.recordings.some(
@@ -711,6 +714,25 @@ export function ReferenceTrackPage() {
     await pronunciation.playLine(line.line.id, line.line.text, syllables)
   }
 
+  async function confirmClearRecordings(): Promise<void> {
+    if (!songId || !view || clearing || !view.recordings.length) return
+
+    setClearing(true)
+    setActionError(null)
+    setClearNotice(null)
+    stopAllPlayback()
+    try {
+      await services.clearSongRecordings(songId)
+      setClearOpen(false)
+      setClearNotice('已清除本歌全部录音。歌曲、歌词、原声与 LRC 都保留。')
+      reloadData()
+    } catch (error) {
+      setActionError(actionErrorMessage(error))
+    } finally {
+      setClearing(false)
+    }
+  }
+
   async function confirmDeleteFull(): Promise<void> {
     if (!fullTake) return
     setDeletingFull(true)
@@ -977,7 +999,33 @@ export function ReferenceTrackPage() {
               {saveNotice}
             </p>
           ) : null}
+          {clearNotice ? (
+            <p className={styles.successNotice} role="status">
+              {clearNotice}
+            </p>
+          ) : null}
         </div>
+
+        <section className={styles.recordingTools} aria-labelledby="recording-tools-title">
+          <div className={styles.recordingToolsCopy}>
+            <h2 id="recording-tools-title" className={styles.recordingToolsTitle}>
+              录音管理
+            </h2>
+            <p>本歌共有 {view.recordings.length} 条录音；清除会删除录音与分析，保留歌曲、歌词、原声和 LRC。</p>
+          </div>
+          <button
+            type="button"
+            className={styles.clearButton}
+            disabled={busy || !view.recordings.length}
+            onClick={() => {
+              setClearNotice(null)
+              setClearOpen(true)
+            }}
+          >
+            <Icon name="trash" size={16} />
+            清除本歌全部录音
+          </button>
+        </section>
 
         {showImportPanel ? (
           <section className={styles.importPanel} aria-labelledby="import-heading">
@@ -1257,6 +1305,19 @@ export function ReferenceTrackPage() {
           <p>请仅导入你拥有使用授权的内容。CantoneSing 不分发歌曲、歌词或音频，也不提供流媒体、DRM 或下载来源。</p>
         </footer>
       </main>
+
+      <ConfirmDialog
+        open={clearOpen}
+        title="清除本歌全部录音？"
+        description={`将永久删除本歌的 ${view.recordings.length} 条录音及其分析，包括逐句录音、整段跟唱和旧版整段录音。歌曲、歌词、原声与 LRC 会保留，此操作不可恢复。`}
+        confirmLabel="清除全部录音"
+        danger
+        busy={clearing}
+        onCancel={() => setClearOpen(false)}
+        onConfirm={() => {
+          void confirmClearRecordings()
+        }}
+      />
 
       <ConfirmDialog
         open={pendingRecord !== null}

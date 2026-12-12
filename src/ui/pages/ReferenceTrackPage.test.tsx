@@ -77,6 +77,7 @@ describe('ReferenceTrackPage', () => {
 
     expect(await screen.findByText(/未导入 LRC，不做逐句高亮/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '录制第 1 句' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '清除本歌全部录音' })).toBeDisabled()
     const standard = screen.getByRole('button', { name: '播放第 1 句标准读音' })
     await user.click(standard)
     expect(services.pronunciationPlayer.lastPlayed).not.toBeNull()
@@ -100,6 +101,46 @@ describe('ReferenceTrackPage', () => {
 
     expect(await screen.findByRole('heading', { name: '从本机选择音频' })).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: '原曲播放控制' })).not.toBeInTheDocument()
+  })
+
+  it('clears all recordings from the top without deleting the reference track', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const study = await services.getStudyView(songId)
+    await services.importReferenceTrack({
+      songId,
+      audio: audioFile(),
+      lrcText: '[00:01.00]銀行\n[00:03.00]行走',
+    })
+    await services.saveLineRecording({
+      songId,
+      lineId: study.song.lines[0].id,
+      clip: {
+        bytes: new Uint8Array([1, 2, 3]).buffer,
+        mimeType: 'audio/webm;codecs=opus',
+        durationMs: 5_000,
+        sampleRate: 48000,
+        channelCount: 1,
+      },
+      referenceSync: { startMs: 1_000, vocalSkipMs: 1_800, referenceTrackUpdatedAt: 1 },
+    })
+    const user = userEvent.setup()
+
+    renderPage(services, songId)
+    await screen.findByRole('heading', { name: '跟原曲' })
+    const clear = screen.getByRole('button', { name: '清除本歌全部录音' })
+    expect(clear).toBeEnabled()
+    await user.click(clear)
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: '清除全部录音' }))
+
+    expect(await screen.findByText(/已清除本歌全部录音/)).toBeInTheDocument()
+    await waitFor(async () => {
+      const updated = await services.getStudyView(songId)
+      expect(updated.recordings).toEqual([])
+    })
+    await expect(services.getReferenceTrack(songId)).resolves.not.toBeNull()
+    expect(screen.getByRole('button', { name: '清除本歌全部录音' })).toBeDisabled()
   })
 
   it('plays a line in standard pronunciation without requiring a reference track', async () => {

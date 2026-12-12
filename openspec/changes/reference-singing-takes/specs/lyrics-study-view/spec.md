@@ -33,7 +33,7 @@ The study page SHALL show the “跟原曲” entry as the single whole-passage 
 
 ### Requirement: All recordings can be cleared for the current song
 
-The study page SHALL offer one confirmed bulk action that deletes all recordings and analyses for the current song, SHALL preserve the song, lyrics, and reference track, and SHALL reset recording progress.
+At the top of the page, before the lyrics, the study page SHALL offer one confirmed bulk action that deletes all recordings and analyses for the current song, SHALL preserve the song, lyrics, and reference track, and SHALL reset recording progress.
 
 #### Scenario: Clear a song with line and full takes
 

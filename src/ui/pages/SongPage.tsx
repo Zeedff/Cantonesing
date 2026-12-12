@@ -336,6 +336,27 @@ export function SongPage() {
           ) : null}
         </div>
 
+        <section className={styles.recordingTools} aria-labelledby="recording-tools-title">
+          <div className={styles.recordingToolsCopy}>
+            <h2 id="recording-tools-title" className={styles.recordingToolsTitle}>
+              录音管理
+            </h2>
+            <p>本歌共有 {view.recordings.length} 条录音；清除会删除录音与分析，保留歌曲、歌词、原声和 LRC。</p>
+          </div>
+          <button
+            type="button"
+            className={styles.clearButton}
+            disabled={clearDisabled}
+            onClick={() => {
+              setClearNotice(null)
+              setClearOpen(true)
+            }}
+          >
+            <Icon name="trash" size={16} />
+            清除本歌全部录音
+          </button>
+        </section>
+
         {view.recordedLineCount === 0 && !micNoticeDismissed ? (
           <aside className={styles.micNotice} aria-label="录音权限说明">
             <span className={styles.micNoticeIcon} aria-hidden="true">
@@ -440,29 +461,6 @@ export function SongPage() {
               />
             )
           })}
-        </section>
-
-        <section className={styles.recordingTools} aria-labelledby="recording-tools-title">
-          <div className={styles.recordingToolsCopy}>
-            <h2 id="recording-tools-title" className={styles.recordingToolsTitle}>
-              录音管理
-            </h2>
-            <p>
-              本歌共有 {view.recordings.length} 条录音。清除会删除逐句录音、整段跟唱和旧版整段录音及其分析；歌曲、歌词、原声与 LRC 保留。
-            </p>
-          </div>
-          <button
-            type="button"
-            className={styles.clearButton}
-            disabled={clearDisabled}
-            onClick={() => {
-              setClearNotice(null)
-              setClearOpen(true)
-            }}
-          >
-            <Icon name="trash" size={16} />
-            清除本歌全部录音
-          </button>
         </section>
 
         <footer className={styles.about}>

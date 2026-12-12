@@ -10,7 +10,7 @@ A local-first web app for learning Cantonese songs: paste lyrics, read per-chara
 - Per-line recording, playback, re-record, and delete.
 - “跟原曲”: import your own local audio file (and optionally an LRC timeline) onto a dedicated follow-along page with play/pause, seek (even before first play), active-line highlighting, click-to-seek, and auto-scroll. Reference audio is optional and never uploaded.
 - Sing along with the reference: record a full take or re-record any timed line while the backing plays. Replay voice + backing together, lower or mute the backing to hear only your voice, and listen to any line's original segment. Per-line takes are shared with the study page.
-- Clear all recordings for the current song from the study page with confirmation; the song, lyrics, and imported reference stay.
+- Clear all recordings for the current song from the top of the study or follow-along page with confirmation; the song, lyrics, and imported reference stay.
 - On the follow-along page, every line also has standard Jyutping pronunciation (using the same offline/Azure settings as the study page), available even before importing a reference track.
 - Standard pronunciation: tap a character for its offline Jyutping syllable, or play the whole line (Azure natural speech when configured, otherwise silence-trimmed offline syllable playback); adjustable 1.0×–1.6× with a 1.3× default “适中” pace.
 - Responsive library and study pages, dark mode, keyboard focus, reduced-motion support.

@@ -7,7 +7,7 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 ### Added
 
 - Per-line standard reading on the follow-along page, independent of the original/take timeline.
-- Study-page clear-all-recordings action with confirmation; song, lyrics, and reference audio are preserved.
+- Clear-all-recordings action at the top of the study and follow-along pages, with confirmation; song, lyrics, and reference audio are preserved.
 - Record a full take or re-record any timed lyric line while the local reference plays; line takes are shared with the study page.
 - Two-layer replay: voice plus backing on one timeline, backing volume 0–100% and mute, voice-only playback when muted, seek and progress.
 - Per-line original segment playback and per-line sing-along playback.
