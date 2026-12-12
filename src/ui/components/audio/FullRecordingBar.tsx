@@ -18,6 +18,7 @@ export function FullRecordingBar({
   onStart,
   onStop,
   onPlay,
+  onExport,
   onDelete,
 }: {
   recording?: Recording
@@ -31,6 +32,7 @@ export function FullRecordingBar({
   onStart: () => void
   onStop: () => void
   onPlay: () => void
+  onExport: () => void
   onDelete: () => void
 }) {
   const recordingNow = isActive && recorderStatus === 'recording'
@@ -92,6 +94,19 @@ export function FullRecordingBar({
               <Icon name="mic" size={18} />
               {recording ? '重新录制整段' : '开始整段录音'}
             </button>
+
+            {recording ? (
+              <button
+                type="button"
+                className={styles.iconButton}
+                onClick={onExport}
+                disabled={disabled}
+                aria-label="导出整段录音"
+                title="导出原始录音文件"
+              >
+                <Icon name="download" size={18} />
+              </button>
+            ) : null}
 
             {recording ? (
               <button

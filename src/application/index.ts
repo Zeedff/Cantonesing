@@ -17,6 +17,8 @@ export { createSaveLineRecording } from './recordings/saveLineRecording'
 export type { SaveLineRecording, SaveLineRecordingInput } from './recordings/saveLineRecording'
 
 export { createSaveFullRecording } from './recordings/saveFullRecording'
+export { createExportFullRecording, buildRecordingFileName } from './recordings/exportFullRecording'
+export type { ExportFullRecording } from './recordings/exportFullRecording'
 export type { SaveFullRecording, SaveFullRecordingInput } from './recordings/saveFullRecording'
 
 export { createDeleteRecording } from './recordings/deleteRecording'

@@ -33,6 +33,7 @@ export function FullRecordingPage() {
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [leaveOpen, setLeaveOpen] = useState(false)
+  const [downloadNotice, setDownloadNotice] = useState<string | null>(null)
 
   const playback = usePlayback(services.playback)
 
@@ -124,9 +125,21 @@ export function FullRecordingPage() {
     if (result?.target === FULL_RECORDING_TARGET) await persist(result.clip)
   }
 
+  function exportRecording(): void {
+    if (!fullRecording || !view) return
+    setActionError(null)
+    try {
+      const name = services.exportFullRecording(view.song.title, fullRecording)
+      setDownloadNotice(`已开始下载：${name}`)
+    } catch (error) {
+      setActionError(actionErrorMessage(error))
+    }
+  }
+
   async function confirmDelete(): Promise<void> {
     if (!fullRecording) return
     setDeleting(true)
+    setDownloadNotice(null)
     setActionError(null)
     playback.stop()
     try {
@@ -191,6 +204,7 @@ export function FullRecordingPage() {
               onPlay={() => {
                 if (fullRecording) void playback.toggle(fullRecording.id, fullRecording)
               }}
+              onExport={exportRecording}
               onDelete={() => setDeleteOpen(true)}
             />
           ) : null}
@@ -253,6 +267,11 @@ export function FullRecordingPage() {
           ) : null}
           {actionError ? (
             <ErrorBanner message={actionError} onDismiss={() => setActionError(null)} />
+          ) : null}
+          {downloadNotice ? (
+            <p className={styles.notice} role="status">
+              {downloadNotice}
+            </p>
           ) : null}
         </div>
 

@@ -60,6 +60,14 @@ describe('FullRecordingPage', () => {
     await user.click(within(bar).getByRole('button', { name: '回放整段录音' }))
     expect(await within(bar).findByRole('button', { name: '暂停整段录音' })).toBeInTheDocument()
 
+    await user.click(within(bar).getByRole('button', { name: '导出整段录音' }))
+    expect(services.fileSaver.saved).toHaveLength(1)
+    expect(services.fileSaver.saved[0]).toMatchObject({
+      name: '测试歌曲-整段录音.webm',
+      mimeType: 'audio/webm;codecs=opus',
+    })
+    expect(await screen.findByText(/已开始下载：测试歌曲-整段录音\.webm/)).toBeInTheDocument()
+
     await user.click(within(bar).getByRole('button', { name: '重新录制整段' }))
     await user.click(screen.getByRole('button', { name: '开始重录' }))
     await user.click(await within(bar).findByRole('button', { name: '停止录制' }))

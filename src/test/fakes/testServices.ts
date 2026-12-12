@@ -4,6 +4,7 @@ import {
   createDeleteSong,
   createGetStudyView,
   createListSongSummaries,
+  createExportFullRecording,
   createPronunciationService,
   createSaveFullRecording,
   createSaveLineRecording,
@@ -17,12 +18,21 @@ import { FakeRecorder } from './FakeRecorder'
 import { InMemorySongRepository } from './InMemorySongRepository'
 import { FakeClock, FakeIdGenerator } from './system'
 
+export class FakeFileSaver {
+  saved: Array<{ name: string; mimeType: string; bytes: ArrayBuffer }> = []
+
+  saveFile(file: { name: string; mimeType: string; bytes: ArrayBuffer }): void {
+    this.saved.push(file)
+  }
+}
+
 export interface TestServices extends AppServices {
   pronunciationSource: FakePronunciationSource
   naturalPronunciationSource: FakePronunciationSource
   speechSettingsStore: FakeSpeechSettingsStore
   player: FakePlayer
   recorderFake: FakeRecorder
+  fileSaver: FakeFileSaver
 }
 
 export function createTestServices(
@@ -36,6 +46,7 @@ export function createTestServices(
   const speechSettings = new FakeSpeechSettingsStore()
   const player = new FakePlayer()
   const recorderFake = new FakeRecorder()
+  const fileSaver = new FakeFileSaver()
 
   return {
     listSongSummaries: createListSongSummaries({ repo }),
@@ -44,6 +55,7 @@ export function createTestServices(
     getStudyView: createGetStudyView({ repo, dictionary }),
     saveLineRecording: createSaveLineRecording({ repo, ids, clock }),
     saveFullRecording: createSaveFullRecording({ repo, ids, clock }),
+    exportFullRecording: createExportFullRecording({ fileSaver }),
     deleteRecording: createDeleteRecording({ repo }),
     pronunciation: createPronunciationService({
       syllables: pronunciationSource,
@@ -58,5 +70,6 @@ export function createTestServices(
     speechSettingsStore: speechSettings,
     player,
     recorderFake,
+    fileSaver,
   }
 }

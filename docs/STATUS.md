@@ -1,6 +1,6 @@
 # CantoneSing Status
 
-- 当前里程碑：**v0.3.0 已发布** — 整段录制独立页面完成并通过用户验收
+- 当前里程碑：**v0.3.1 整段录音导出** — 代码/测试完成；浏览器下载验收待做
 - 已完成：
   - v0.1.0 的歌曲库、逐字粤拼、按句录音/回放、本地持久化、Apple HIG 打磨
   - jyutnet 离线粤语音节库（5,358 个香港男声，CC BY 4.0，约 22 MB）；`pnpm setup:audio`
@@ -8,16 +8,17 @@
   - 学习页行级喇叭、点字发声、roving tabindex、与录音共享单播放器
   - 标准发音固定语速 1.0/1.15/1.3/1.45/1.6（默认 1.3× “适中”）；离线音节裁静音、拼接间隔 15ms；用户录音回放不受影响
   - 整段录制/回放：独立页面（歌词上方入口），顶部 sticky 录音条 + 全部歌词；开始/停止、计时/电平、回放、重录、删除；最长 5 分钟；一条 full take；与按句录音/标准音互斥
+  - 整段录音导出：仅当前歌曲的 full take，原始 WebM/Opus（或实际 MIME）下载；无逐句/批量导出、无导入
   - 音色设置已明确：仅整行 Azure 自然语音可换音色；无 key 时选择器禁用并说明离线男声；新增“保存并试听”，保存/清 key 会停止当前播放
   - Azure 整行自然语音（默认 `zh-HK-HiuMaanNeural`，可切 WanLung/HiuGaai）；发音设置弹窗、本地 key、失败回退
   - `pnpm verify` 通过：typecheck + lint + **55 tests** + dependency-cruiser + build；Azure SDK 懒加载 chunk 约 78 KB gzip
   - `pnpm check:spec` 通过（含 `standard-pronunciation` change）
 - 下一步：
-  - 下一阶段讨论：LRC + 用户本地原曲/伴奏（可选导入）或数据导出/移动端准备
+  - 下一阶段讨论：LRC + 用户本地原曲/伴奏（可选导入）或移动端准备
   - Azure 实测可在以后有 key 时补做
 - 阻塞/需要用户：
   - Azure key + region（可选，当前延后）
-- 最近验证：`pnpm verify`（61 tests）与 `pnpm check:spec` 通过，2026-12-12
-- 活动 OpenSpec change：无
+- 最近验证：`pnpm verify`（63 tests）与 `pnpm check:spec` 通过，2026-12-12
+- 活动 OpenSpec change：`full-recording-export`（实现完成，待浏览器下载验收）
 - 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`
 - 已知限制：jyutnet 只有男声、整行拼接不自然；Azure 整行文本会发送到 Microsoft；Safari/iOS <18.4 的 Ogg Opus 待适配

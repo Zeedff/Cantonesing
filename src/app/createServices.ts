@@ -6,6 +6,7 @@ import { JyutnetPronunciationSource } from '@adapters/pronunciation/JyutnetPronu
 import { LocalStorageSpeechSettingsStore } from '@adapters/settings/LocalStorageSpeechSettingsStore'
 import { IdbSongRepository } from '@adapters/storage/IdbSongRepository'
 import { CryptoIdGenerator } from '@adapters/system/CryptoIdGenerator'
+import { BrowserFileSaver } from '@adapters/system/BrowserFileSaver'
 import { SystemClock } from '@adapters/system/SystemClock'
 import {
   createCreateSong,
@@ -13,6 +14,7 @@ import {
   createDeleteSong,
   createGetStudyView,
   createListSongSummaries,
+  createExportFullRecording,
   createPronunciationService,
   createSaveFullRecording,
   createSaveLineRecording,
@@ -35,6 +37,7 @@ export function createServices(): AppServices {
     getStudyView: createGetStudyView({ repo, dictionary }),
     saveLineRecording: createSaveLineRecording({ repo, ids, clock }),
     saveFullRecording: createSaveFullRecording({ repo, ids, clock }),
+    exportFullRecording: createExportFullRecording({ fileSaver: new BrowserFileSaver() }),
     deleteRecording: createDeleteRecording({ repo }),
     pronunciation: createPronunciationService({
       syllables,

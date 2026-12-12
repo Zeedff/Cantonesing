@@ -13,6 +13,7 @@ export type { AudioPlayback } from './ports/AudioPlayback'
 export type { PitchAnalyzer } from './ports/PitchAnalyzer'
 export type { PronunciationSource } from './ports/PronunciationSource'
 export type { SpeechSettingsStore } from './ports/SpeechSettingsStore'
+export type { FileSaver, SaveFileInput } from './ports/FileSaver'
 
 export { parseLyrics } from './lyrics/parseLyrics'
 export { annotateLine, splitReading } from './jyutping/annotate'
