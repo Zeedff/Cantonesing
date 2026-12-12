@@ -10,7 +10,7 @@
   - `pnpm verify` 通过：typecheck + lint + **54 tests** + dependency-cruiser + build；Azure SDK 懒加载 chunk 约 78 KB gzip
   - `pnpm check:spec` 通过（含 `standard-pronunciation` change）
 - 下一步：
-  - 真实浏览器离线验收：`pnpm setup:audio` → `pnpm dev` → 点字 `要`/`會`、整行喇叭、录音互斥
+  - 真实浏览器离线验收：`pnpm start`（自动准备音频并打开网页）→ 点字 `要`/`會`、整行喇叭、录音互斥
   - 你提供 Azure Speech **key + region** 后，在“发音设置”里实测 HiuMaan/WanLung、清 key 回退
   - 验收后归档 `standard-pronunciation`，更新版本/tag
 - 阻塞/需要用户：

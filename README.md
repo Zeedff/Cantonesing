@@ -22,9 +22,10 @@ A local-first web app for learning Cantonese songs: paste lyrics, read per-chara
 ```bash
 pnpm install
 git config core.hooksPath .githooks   # one-time per clone
-pnpm setup:audio                       # downloads the offline jyutnet syllable bank (~22 MB)
-pnpm dev
+pnpm start                              # installs audio if needed, starts Vite, opens the browser
 ```
+
+`pnpm start` is the one-command path. `pnpm dev` starts Vite without opening a browser; `pnpm setup:audio` only refreshes the offline syllable bank. Set `NO_OPEN=1` if you do not want a browser window.
 
 Open <http://localhost:5173>. Microphone access works on `localhost` (a secure context); on a LAN IP you need HTTPS.
 

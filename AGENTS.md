@@ -18,7 +18,9 @@ CantoneSing is a local-first Cantonese song learning app. Users paste lyrics, se
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm dev` | Vite dev server at `http://localhost:5173` |
+| `pnpm start` | One-command start: ensures audio assets, runs Vite, opens the browser |
+| `pnpm dev` | Vite dev server at `http://localhost:5173` (no browser open) |
+| `pnpm setup:audio` | Download/refresh the jyutnet offline syllable bank |
 | `pnpm build` | Typecheck and production build |
 | `pnpm test` / `pnpm test:watch` | Vitest |
 | `pnpm lint` | ESLint |
