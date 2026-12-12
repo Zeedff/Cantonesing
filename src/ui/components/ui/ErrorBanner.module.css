@@ -38,6 +38,8 @@
   font-weight: 600;
 }
 
-.action:hover {
-  background: var(--color-primary-soft);
+@media (hover: hover) and (pointer: fine) {
+  .action:hover {
+    background: var(--color-primary-soft);
+  }
 }

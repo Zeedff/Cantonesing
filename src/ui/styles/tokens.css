@@ -3,6 +3,7 @@
 
   --font-hanzi: "Noto Sans CJK HK", "Noto Sans CJK SC", "PingFang HK", "Microsoft JhengHei", sans-serif;
   --font-latin: ui-sans-serif, system-ui, "Noto Sans", "DejaVu Sans", sans-serif;
+  --font-display: "Noto Serif CJK HK", "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
 
   --color-surface: #f7f3ea;
   --color-surface-raised: #fffdf8;

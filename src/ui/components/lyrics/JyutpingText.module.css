@@ -56,10 +56,6 @@
   cursor: pointer;
 }
 
-.charButton:hover:not(:disabled) {
-  background: var(--color-primary-soft);
-}
-
 .charButton:disabled {
   cursor: not-allowed;
   opacity: 0.6;
@@ -132,5 +128,11 @@
 
   .ruby {
     margin-inline: 0.11em;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .charButton:hover:not(:disabled) {
+    background: var(--color-primary-soft);
   }
 }

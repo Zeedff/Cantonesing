@@ -58,10 +58,6 @@
   font-weight: 600;
 }
 
-.newButton:hover {
-  filter: brightness(1.05);
-}
-
 .heroCopy {
   display: grid;
   gap: var(--space-4);
@@ -70,29 +66,12 @@
 }
 
 /* Once the library has content, bring the songs up near the top. */
-.heroCompact .heroCopy {
-  gap: var(--space-2);
-  margin-top: var(--space-5);
-}
-
-.heroCompact .headline {
-  font-size: clamp(1.6rem, 3vw, 2.25rem);
-}
-
-.heroCompact .lede {
-  display: none;
-}
-
-.eyebrow {
-  color: var(--color-muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+.heroCompact {
+  padding-bottom: var(--space-3);
 }
 
 .headline {
-  font-family: var(--font-hanzi);
+  font-family: var(--font-display);
   font-size: clamp(2.35rem, 6.5vw, 4.6rem);
   font-weight: 700;
   line-height: 1.16;
@@ -117,8 +96,8 @@
 
 .library {
   display: grid;
-  gap: var(--space-4);
-  margin-top: var(--space-3);
+  gap: var(--space-3);
+  margin-top: 0;
 }
 
 .libraryHeader {
@@ -129,9 +108,9 @@
 }
 
 .libraryTitle {
-  font-family: var(--font-hanzi);
-  font-size: 1.15rem;
-  letter-spacing: 0.01em;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
 }
 
 .count {
@@ -141,7 +120,11 @@
 
 .list {
   display: grid;
-  gap: var(--space-3);
+  gap: 0;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
 }
 
 .loading {
@@ -221,7 +204,17 @@
     margin-top: var(--space-7);
   }
 
+  .list {
+    padding: 0 var(--space-4);
+  }
+
   .newButton span {
     display: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .newButton:hover {
+    filter: brightness(1.05);
   }
 }

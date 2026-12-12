@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-13
+goal: Make the lyric notebook concept visible without changing behavior.
+skip_specs: true

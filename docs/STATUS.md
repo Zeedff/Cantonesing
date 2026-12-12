@@ -18,6 +18,7 @@
   - 移除旧独立“整段录制”入口/路由/页面/导出 UI；已有 `scope=full` 录音保留但不展示，整段改由原曲跟唱页的跟唱 take 承担
   - 页面命名统一为“逐句跟读 / 原曲跟唱”，入口、返回、标题、文案与测试已同步
   - 歌曲库每张卡只有一个“进入练习”；进入后顶部用“逐句跟读｜原曲跟唱”tabs 切换，两种模式共享歌曲标题并返回歌曲库
+  - 歌曲库/歌词视觉：紧凑书架头、平铺 songbook 行、衬线标题、连续歌词纸面 sheet；tone colors 保留为数据层
   - 工作区顶栏瘦身：tabs + 歌名 + 更多菜单；原曲播放器/跟唱控制移到页面底部 dock
   - “更多”菜单统一提供发音设置和清除本歌录音；录音/保存/导入时 tabs 锁定
   - 声调图例移到页面底部；移动端 viewport/theme-color/touch/range 基线补齐
@@ -37,6 +38,6 @@
 - 阻塞/需要用户：
   - Azure key + region（可选）
 - 最近验证：`pnpm verify`（123 tests）与 `pnpm check:spec` 通过，2026-12-13
-- 活动 OpenSpec change：无
+- 活动 OpenSpec change：`polish-lyrics-notebook`
 - 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`、`rename-practice-pages`、`peer-practice-pages`、`song-workspace-tabs`、`workspace-chrome`
 - 已知限制：双 HTMLAudio 有毫秒级偏差；外放会把原声收进麦克风（建议耳机）；不做音准比对、不导出跟唱混音；旧独立整段录音/导出已退役但旧数据保留；Safari/iOS 的 Ogg Opus 待适配

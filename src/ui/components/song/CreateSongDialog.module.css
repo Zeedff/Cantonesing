@@ -27,16 +27,8 @@
   gap: var(--space-1);
 }
 
-.eyebrow {
-  color: var(--color-primary);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
 .title {
-  font-family: var(--font-hanzi);
+  font-family: var(--font-display);
   font-size: 1.6rem;
 }
 

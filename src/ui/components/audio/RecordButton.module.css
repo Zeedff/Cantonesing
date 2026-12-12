@@ -16,11 +16,6 @@
     color 150ms ease;
 }
 
-.button:hover:not(:disabled) {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
 .button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -66,5 +61,12 @@
   50% {
     transform: scale(1.06);
     box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
   }
 }

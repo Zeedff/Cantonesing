@@ -76,12 +76,6 @@
   color: var(--color-muted);
 }
 
-.iconButton:hover:not(:disabled) {
-  border-color: var(--color-outline);
-  background: var(--color-surface);
-  color: var(--color-primary);
-}
-
 .iconButton:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -217,5 +211,13 @@
 
   .volume {
     flex-wrap: wrap;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .iconButton:hover:not(:disabled) {
+    border-color: var(--color-outline);
+    background: var(--color-surface);
+    color: var(--color-primary);
   }
 }

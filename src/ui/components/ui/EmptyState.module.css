@@ -10,16 +10,8 @@
     var(--color-surface-raised);
 }
 
-.eyebrow {
-  color: var(--color-primary);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
 .title {
-  font-family: var(--font-hanzi);
+  font-family: var(--font-display);
   font-size: clamp(1.5rem, 3vw, 2rem);
   line-height: 1.2;
 }

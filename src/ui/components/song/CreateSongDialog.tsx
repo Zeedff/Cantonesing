@@ -84,7 +84,6 @@ export function CreateSongDialog({
     >
       <form className={styles.form} onSubmit={handleSubmit}>
         <header className={styles.header}>
-          <p className={styles.eyebrow}>New song</p>
           <h2 id={titleId} className={styles.title}>
             新建歌曲
           </h2>

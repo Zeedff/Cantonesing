@@ -112,17 +112,18 @@ export function LibraryPage() {
           ) : null}
         </div>
 
-        <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>Cantonese song practice</p>
-          <h1 className={styles.headline}>
-            把喜欢的粤语歌，
-            <br />
-            一句一句唱准。
-          </h1>
-          <p className={styles.lede}>
-            粘贴歌词，逐字看粤拼，录下自己的发音再回放。所有数据只留在这台设备的浏览器里。
-          </p>
-        </div>
+        {!hasSongs ? (
+          <div className={styles.heroCopy}>
+            <h1 className={styles.headline}>
+              把喜欢的粤语歌，
+              <br />
+              一句一句唱准。
+            </h1>
+            <p className={styles.lede}>
+              粘贴歌词，逐字看粤拼，录下自己的发音再回放。所有数据只留在这台设备的浏览器里。
+            </p>
+          </div>
+        ) : null}
       </header>
 
       <main className={styles.main}>
@@ -144,7 +145,6 @@ export function LibraryPage() {
 
         {status === 'ready' && songs.length === 0 ? (
           <EmptyState
-            eyebrow="Your first song"
             title="还没有歌曲"
             description="新建一首歌，粘贴歌词后就能逐字查看粤拼并逐句录音。也可以先试试示例歌词。"
             action={
