@@ -39,6 +39,7 @@ class FakeAudio extends EventTarget {
         this.dispatchEvent(new Event('error'))
         return
       }
+      this.dispatchEvent(new Event('emptied'))
       this.dispatchEvent(new Event('loadedmetadata'))
     })
   })
