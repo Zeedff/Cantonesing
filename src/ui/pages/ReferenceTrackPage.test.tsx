@@ -1,6 +1,6 @@
 import type { AppServices } from '@application'
 import type { PickedAudioFile } from '@domain'
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -52,12 +52,17 @@ async function importAudioOnly(
   services: ReturnType<typeof createTestServices>,
   songId: string,
   user: ReturnType<typeof userEvent.setup>,
+  lrcText?: string,
 ) {
   services.filePickerFake.audio = audioFile()
+  if (lrcText) {
+    services.filePickerFake.lrc = { fileName: 'reference.lrc', text: lrcText }
+  }
   renderPage(services, songId)
   await screen.findByRole('heading', { name: '跟原曲' })
   await user.click(screen.getByRole('button', { name: '选择音频文件' }))
   expect(await screen.findByText('reference.mp3')).toBeInTheDocument()
+  if (lrcText) await user.click(screen.getByRole('button', { name: '选择 LRC 文件' }))
   await user.click(screen.getByRole('button', { name: '保存参考音' }))
   return screen.findByRole('group', { name: '原曲播放控制' })
 }
@@ -70,7 +75,8 @@ describe('ReferenceTrackPage', () => {
 
     const player = await importAudioOnly(services, songId, user)
 
-    expect(await screen.findByText('未导入 LRC，不做逐句高亮。你仍可播放原曲并对照歌词。')).toBeInTheDocument()
+    expect(await screen.findByText(/未导入 LRC，不做逐句高亮/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '录制第 1 句' })).not.toBeInTheDocument()
     await user.click(within(player).getByRole('button', { name: '播放原曲' }))
     expect(services.player.lastPlayed?.mimeType).toBe('audio/mpeg')
     expect(await within(player).findByRole('button', { name: '暂停原曲' })).toBeInTheDocument()
@@ -123,6 +129,219 @@ describe('ReferenceTrackPage', () => {
     await user.click(secondLine)
     expect(services.player.getCurrentTimeMs()).toBe(3_000)
     expect(secondLine).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('records and replays a full take over the reference with volume and mute', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    services.recorderFake.clip = {
+      ...services.recorderFake.clip,
+      durationMs: 5_000,
+    }
+    const user = userEvent.setup()
+
+    await importAudioOnly(services, songId, user)
+    await user.click(screen.getByRole('button', { name: '录制整段' }))
+    await user.click(await screen.findByRole('button', { name: '停止跟唱录音' }))
+
+    expect(await screen.findByText('整段跟唱已保存。')).toBeInTheDocument()
+    const study = await services.getStudyView(songId)
+    const take = study.recordings.find((recording) => recording.scope.kind === 'reference-full')
+    const track = await services.getReferenceTrack(songId)
+    expect(take?.referenceSync).toMatchObject({
+      startMs: 0,
+      referenceTrackUpdatedAt: track?.updatedAt,
+    })
+    expect(take?.referenceSync?.vocalSkipMs).toBeGreaterThanOrEqual(0)
+
+    await user.click(await screen.findByRole('button', { name: '播放整段跟唱' }))
+    expect(services.layeredPlayer.lastRequest).toMatchObject({
+      vocal: { startAtMs: take?.referenceSync?.vocalSkipMs },
+      backing: { startAtMs: 0 },
+    })
+    expect(await screen.findByRole('button', { name: '暂停跟唱回放' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '静音跟唱原声' }))
+    expect((await screen.findAllByText(/仅人声/)).length).toBeGreaterThan(0)
+
+    const volume = screen.getByLabelText('跟唱原声音量')
+    fireEvent.change(volume, { target: { value: '40' } })
+    expect((volume as HTMLInputElement).value).toBe('40')
+
+    await user.click(screen.getByRole('button', { name: '关闭跟唱回放' }))
+
+    services.clock.advance(1_000)
+    await user.click(screen.getByRole('button', { name: '替换音频' }))
+    services.filePickerFake.audio = audioFile('new-reference.mp3')
+    await user.click(screen.getByRole('button', { name: '选择音频文件' }))
+    await user.click(screen.getByRole('button', { name: '保存更改' }))
+    expect(await screen.findByText(/原声或时间轴已经更换/)).toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: '删除整段跟唱' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: '删除跟唱' }))
+
+    expect(await screen.findByText('整段跟唱已删除，逐句录音不受影响。')).toBeInTheDocument()
+    await waitFor(async () => {
+      const updated = await services.getStudyView(songId)
+      expect(updated.recordings.some((recording) => recording.scope.kind === 'reference-full')).toBe(
+        false,
+      )
+    })
+  })
+
+  it('records a line over the reference, shares it with the study page, and replaces it', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    services.recorderFake.clip = {
+      ...services.recorderFake.clip,
+      durationMs: 5_000,
+    }
+    const user = userEvent.setup()
+
+    await importAudioOnly(services, songId, user, '[00:01.00]銀行\n[00:03.00]行走')
+    await user.click(screen.getByRole('button', { name: '录制第 1 句' }))
+    await user.click(await screen.findByRole('button', { name: '停止跟唱录音' }))
+    expect(await screen.findByText('这一句的跟唱已保存，并同步到学习页。')).toBeInTheDocument()
+
+    const study = await services.getStudyView(songId)
+    const lineTake = study.recordings.find(
+      (recording) => recording.scope.kind === 'line' && recording.scope.lineId === study.song.lines[0].id,
+    )
+    expect(lineTake?.referenceSync?.startMs).toBe(1_000)
+    expect(study.recordedLineCount).toBe(1)
+
+    await user.click(await screen.findByRole('button', { name: '跟唱第 1 句' }))
+    expect(services.layeredPlayer.lastRequest).toMatchObject({
+      vocal: { startAtMs: lineTake?.referenceSync?.vocalSkipMs },
+      backing: { startAtMs: 1_000 },
+    })
+
+    const firstId = lineTake?.id
+    await user.click(screen.getByRole('button', { name: '重录第 1 句' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: '开始重录' }))
+    await user.click(await screen.findByRole('button', { name: '停止跟唱录音' }))
+
+    await waitFor(async () => {
+      const updated = await services.getStudyView(songId)
+      const takes = updated.recordings.filter(
+        (recording) => recording.scope.kind === 'line' && recording.scope.lineId === updated.song.lines[0].id,
+      )
+      expect(takes).toHaveLength(1)
+      expect(takes[0].id).not.toBe(firstId)
+      expect(takes[0].referenceSync?.startMs).toBe(1_000)
+    })
+  })
+
+  it('plays one line of original audio and stops at the segment end', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const user = userEvent.setup()
+
+    await importAudioOnly(services, songId, user, '[00:01.00]銀行\n[00:03.00]行走')
+    await user.click(await screen.findByRole('button', { name: '试听第 1 句原声' }))
+    expect(services.player.getCurrentTimeMs()).toBe(1_000)
+    expect(services.player.getState()).toBe('playing')
+
+    act(() => services.player.advance(2_100))
+    expect(services.player.getState()).toBe('idle')
+  })
+
+  it('cancels the take when the backing cannot start', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    services.recorderFake.clip = {
+      ...services.recorderFake.clip,
+      durationMs: 5_000,
+    }
+    const user = userEvent.setup()
+
+    await importAudioOnly(services, songId, user)
+    services.player.failNextPlay = true
+    const record = screen.getByRole('button', { name: '录制整段' })
+    expect(record).toBeEnabled()
+    await user.click(record)
+    await waitFor(() => expect(services.recorderFake.lastOptions).not.toBeNull())
+
+    expect(services.player.failNextPlay).toBe(false)
+    expect(services.recorderFake.isRunning()).toBe(false)
+    expect(await screen.findByText('操作失败，请重试。')).toBeInTheDocument()
+    await waitFor(() => expect(services.recorderFake.isRunning()).toBe(false))
+    expect(screen.queryByRole('button', { name: '停止跟唱录音' })).not.toBeInTheDocument()
+    await expect(services.getStudyView(songId)).resolves.toMatchObject({ recordedLineCount: 0 })
+  })
+
+  it('saves an automatically stopped take', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    services.recorderFake.clip = {
+      ...services.recorderFake.clip,
+      durationMs: 5_000,
+    }
+    const user = userEvent.setup()
+
+    await importAudioOnly(services, songId, user)
+    await user.click(screen.getByRole('button', { name: '录制整段' }))
+    await screen.findByRole('button', { name: '停止跟唱录音' })
+    act(() => services.recorderFake.autoStop())
+
+    expect(await screen.findByText('整段跟唱已保存。')).toBeInTheDocument()
+    await waitFor(async () => {
+      const study = await services.getStudyView(songId)
+      expect(study.recordings.some((recording) => recording.scope.kind === 'reference-full')).toBe(
+        true,
+      )
+    })
+  })
+
+  it('aligns an existing line recording without sync metadata to the line start', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const study = await services.getStudyView(songId)
+    await services.saveLineRecording({
+      songId,
+      lineId: study.song.lines[0].id,
+      clip: {
+        bytes: new Uint8Array([1, 2, 3]).buffer,
+        mimeType: 'audio/webm;codecs=opus',
+        durationMs: 5_000,
+        sampleRate: 48000,
+        channelCount: 1,
+      },
+    })
+    const user = userEvent.setup()
+
+    await importAudioOnly(services, songId, user, '[00:01.00]銀行\n[00:03.00]行走')
+    await user.click(await screen.findByRole('button', { name: '跟唱第 1 句' }))
+
+    expect(services.layeredPlayer.lastRequest).toMatchObject({
+      vocal: { startAtMs: 0 },
+      backing: { startAtMs: 1_000 },
+    })
+  })
+
+  it('asks before leaving during a recording and discards it', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    services.recorderFake.clip = {
+      ...services.recorderFake.clip,
+      durationMs: 5_000,
+    }
+    const user = userEvent.setup()
+
+    await importAudioOnly(services, songId, user)
+    await user.click(screen.getByRole('button', { name: '录制整段' }))
+    await screen.findByRole('button', { name: '停止跟唱录音' })
+    await user.click(screen.getByRole('button', { name: '返回歌词' }))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText(/离开会丢弃这段未保存的录音/)).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: '放弃并离开' }))
+
+    expect(await screen.findByText('Song page stub')).toBeInTheDocument()
+    const study = await services.getStudyView(songId)
+    expect(study.recordings).toHaveLength(0)
   })
 
   it('does not auto-scroll after a manual scroll', async () => {

@@ -5,6 +5,13 @@ export type RecordingKind = 'user' | 'reference'
 export type RecordingScope =
   | { kind: 'line'; lineId: Id }
   | { kind: 'full'; lineRange?: { startLineId: Id; endLineId: Id } }
+  | { kind: 'reference-full' }
+
+export interface ReferenceSync {
+  startMs: number
+  vocalSkipMs: number
+  referenceTrackUpdatedAt: number
+}
 
 export interface RecordedClip {
   bytes: ArrayBuffer
@@ -23,6 +30,7 @@ export interface Recording extends RecordedClip {
   sizeBytes: number
   createdAt: number
   updatedAt: number
+  referenceSync?: ReferenceSync
   schemaVersion: 1
 }
 

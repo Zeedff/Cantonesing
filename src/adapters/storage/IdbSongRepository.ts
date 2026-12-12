@@ -10,7 +10,7 @@ import {
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 
 const DEFAULT_DB_NAME = 'cantonesing'
-const DB_VERSION = 2
+const DB_VERSION = 3
 
 interface StoredRecording extends Recording {
   scopeKind: Recording['scope']['kind']
@@ -101,6 +101,7 @@ function fromStored(stored: StoredRecording): Recording {
     sizeBytes: stored.sizeBytes,
     createdAt: stored.createdAt,
     updatedAt: stored.updatedAt,
+    ...(stored.referenceSync ? { referenceSync: stored.referenceSync } : {}),
     schemaVersion: stored.schemaVersion,
   }
 }

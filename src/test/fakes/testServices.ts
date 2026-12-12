@@ -10,12 +10,14 @@ import {
   createExportFullRecording,
   createPronunciationService,
   createSaveFullRecording,
+  createSaveReferenceFullRecording,
   createSaveLineRecording,
   type AppServices,
 } from '@application'
 import type { PronunciationDictionary } from '@domain'
 import { FakeDictionary } from './FakeDictionary'
 import { FakeFilePicker } from './FakeFilePicker'
+import { FakeLayeredPlayback } from './FakeLayeredPlayback'
 import { FakePlayer } from './FakePlayer'
 import { FakePronunciationSource, FakeSpeechSettingsStore } from './FakePronunciation'
 import { FakeRecorder } from './FakeRecorder'
@@ -35,9 +37,11 @@ export interface TestServices extends AppServices {
   naturalPronunciationSource: FakePronunciationSource
   speechSettingsStore: FakeSpeechSettingsStore
   player: FakePlayer
+  layeredPlayer: FakeLayeredPlayback
   recorderFake: FakeRecorder
   fileSaver: FakeFileSaver
   filePickerFake: FakeFilePicker
+  clock: FakeClock
 }
 
 export function createTestServices(
@@ -50,6 +54,7 @@ export function createTestServices(
   const naturalPronunciationSource = new FakePronunciationSource('azure-test')
   const speechSettings = new FakeSpeechSettingsStore()
   const player = new FakePlayer()
+  const layeredPlayer = new FakeLayeredPlayback()
   const recorderFake = new FakeRecorder()
   const fileSaver = new FakeFileSaver()
   const filePickerFake = new FakeFilePicker()
@@ -61,6 +66,7 @@ export function createTestServices(
     getStudyView: createGetStudyView({ repo, dictionary }),
     saveLineRecording: createSaveLineRecording({ repo, ids, clock }),
     saveFullRecording: createSaveFullRecording({ repo, ids, clock }),
+    saveReferenceFullRecording: createSaveReferenceFullRecording({ repo, ids, clock }),
     exportFullRecording: createExportFullRecording({ fileSaver }),
     deleteRecording: createDeleteRecording({ repo }),
     importReferenceTrack: createImportReferenceTrack({ repo, clock }),
@@ -74,13 +80,16 @@ export function createTestServices(
     speechSettings,
     recorder: recorderFake,
     playback: player,
+    layeredPlayback: layeredPlayer,
     filePicker: filePickerFake,
     pronunciationSource,
     naturalPronunciationSource,
     speechSettingsStore: speechSettings,
     player,
+    layeredPlayer,
     recorderFake,
     fileSaver,
     filePickerFake,
+    clock,
   }
 }

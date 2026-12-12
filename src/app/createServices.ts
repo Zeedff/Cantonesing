@@ -1,4 +1,5 @@
 import { HtmlAudioPlayback } from '@adapters/audio/HtmlAudioPlayback'
+import { HtmlLayeredPlayback } from '@adapters/audio/HtmlLayeredPlayback'
 import { WebMediaRecorder } from '@adapters/audio/WebMediaRecorder'
 import { ToJyutpingDictionary } from '@adapters/jyutping/ToJyutpingDictionary'
 import { AzureSpeechPronunciationSource } from '@adapters/pronunciation/AzureSpeechPronunciationSource'
@@ -21,6 +22,7 @@ import {
   createExportFullRecording,
   createPronunciationService,
   createSaveFullRecording,
+  createSaveReferenceFullRecording,
   createSaveLineRecording,
   type AppServices,
 } from '@application'
@@ -41,6 +43,7 @@ export function createServices(): AppServices {
     getStudyView: createGetStudyView({ repo, dictionary }),
     saveLineRecording: createSaveLineRecording({ repo, ids, clock }),
     saveFullRecording: createSaveFullRecording({ repo, ids, clock }),
+    saveReferenceFullRecording: createSaveReferenceFullRecording({ repo, ids, clock }),
     exportFullRecording: createExportFullRecording({ fileSaver: new BrowserFileSaver() }),
     deleteRecording: createDeleteRecording({ repo }),
     importReferenceTrack: createImportReferenceTrack({ repo, clock }),
@@ -54,6 +57,7 @@ export function createServices(): AppServices {
     speechSettings,
     recorder: new WebMediaRecorder(),
     playback: new HtmlAudioPlayback(),
+    layeredPlayback: new HtmlLayeredPlayback(),
     filePicker: new BrowserFilePicker(),
   }
 }

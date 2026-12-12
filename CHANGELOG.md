@@ -4,6 +4,14 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- Record a full take or re-record any timed lyric line while the local reference plays; line takes are shared with the study page.
+- Two-layer replay: voice plus backing on one timeline, backing volume 0–100% and mute, voice-only playback when muted, seek and progress.
+- Per-line original segment playback and per-line sing-along playback.
+- Reference sync metadata (backing anchor, vocal lead-in skip, reference version) with IndexedDB v3; takes warn after the reference or timeline changes.
+- Headphone guidance and local-only recording disclosure.
+
 ## [0.4.0] - 2026-12-12
 
 ### Added

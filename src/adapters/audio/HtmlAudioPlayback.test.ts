@@ -12,6 +12,7 @@ class FakeAudio extends EventTarget {
   playbackRate = 1
   preload = ''
   src: string
+  metadataReady = false
 
   constructor(src: string) {
     super()
@@ -20,6 +21,10 @@ class FakeAudio extends EventTarget {
   }
 
   play = vi.fn(async () => {
+    if (!this.metadataReady) {
+      this.metadataReady = true
+      this.dispatchEvent(new Event('loadedmetadata'))
+    }
     this.paused = false
     this.ended = false
     this.dispatchEvent(new Event('playing'))
@@ -31,7 +36,14 @@ class FakeAudio extends EventTarget {
   })
 
   load = vi.fn(() => {
-    queueMicrotask(() => this.dispatchEvent(new Event('loadedmetadata')))
+    queueMicrotask(() => {
+      if (!this.src) {
+        this.dispatchEvent(new Event('error'))
+        return
+      }
+      this.metadataReady = true
+      this.dispatchEvent(new Event('loadedmetadata'))
+    })
   })
 
   removeAttribute = vi.fn((name: string) => {
@@ -63,6 +75,39 @@ afterEach(() => {
 })
 
 describe('HtmlAudioPlayback', () => {
+  it('applies start position and rate when playing a fresh clip', async () => {
+    vi.stubGlobal('Audio', FakeAudio)
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:fresh')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
+    const playback = new HtmlAudioPlayback()
+
+    await playback.play(clip(), { startAtMs: 1_500, playbackRate: 1.3 })
+
+    expect(playback.getState()).toBe('playing')
+    expect(FakeAudio.instances[0].currentTime).toBe(1.5)
+    expect(FakeAudio.instances[0].playbackRate).toBeCloseTo(1.3)
+    playback.stop()
+  })
+
+  it('does not let a superseded load stop newer playback', async () => {
+    vi.stubGlobal('Audio', FakeAudio)
+    vi.spyOn(URL, 'createObjectURL')
+      .mockReturnValueOnce('blob:old')
+      .mockReturnValueOnce('blob:new')
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined)
+    const playback = new HtmlAudioPlayback()
+    const oldClip = { ...clip(), bytes: new Uint8Array([1]).buffer }
+    const newClip = { ...clip(), bytes: new Uint8Array([2]).buffer }
+
+    const loading = playback.load(oldClip)
+    const playing = playback.play(newClip, { startAtMs: 500 })
+    await Promise.all([loading, playing])
+
+    expect(playback.getState()).toBe('playing')
+    expect(playback.getCurrentTimeMs()).toBe(500)
+    playback.stop()
+  })
+
   it('preloads once, seeks before playback, then plays, pauses, resumes, and stops', async () => {
     vi.stubGlobal('Audio', FakeAudio)
     const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:reference')

@@ -19,6 +19,13 @@ export function formatDuration(ms: number): string {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`
 }
 
+export function recordingDurationMs(recording: {
+  durationMs: number
+  referenceSync?: { vocalSkipMs: number }
+}): number {
+  return Math.max(0, recording.durationMs - (recording.referenceSync?.vocalSkipMs ?? 0))
+}
+
 export function formatDate(timestamp: number): string {
   return new Intl.DateTimeFormat('zh-Hans', { month: 'short', day: 'numeric' }).format(timestamp)
 }

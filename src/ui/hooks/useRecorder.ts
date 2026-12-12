@@ -5,8 +5,12 @@ import { recorderErrorMessage } from '../lib/messages'
 export type RecorderStatus = 'idle' | 'requesting' | 'recording' | 'stopping'
 
 export const FULL_RECORDING_TARGET = 'full' as const
+export const REFERENCE_FULL_RECORDING_TARGET = 'reference-full' as const
 
-export type RecorderTarget = typeof FULL_RECORDING_TARGET | `line:${string}`
+export type RecorderTarget =
+  | typeof FULL_RECORDING_TARGET
+  | typeof REFERENCE_FULL_RECORDING_TARGET
+  | `line:${string}`
 
 export function lineRecordingTarget(lineId: string): RecorderTarget {
   return `line:${lineId}`
@@ -31,7 +35,7 @@ export interface RecorderController {
   elapsedMs: number
   level: number
   error: string | null
-  start: (target: RecorderTarget, options?: RecorderStartOptions) => Promise<void>
+  start: (target: RecorderTarget, options?: RecorderStartOptions) => Promise<boolean>
   stop: () => Promise<RecorderResult | null>
   cancel: () => void
   clearError: () => void
@@ -58,8 +62,8 @@ export function useRecorder(recorder: AudioRecorder, options: RecorderOptions = 
   }, [])
 
   const start = useCallback(
-    async (target: RecorderTarget, startOptions: RecorderStartOptions = {}): Promise<void> => {
-      if (statusRef.current !== 'idle') return
+    async (target: RecorderTarget, startOptions: RecorderStartOptions = {}): Promise<boolean> => {
+      if (statusRef.current !== 'idle') return false
 
       activeTargetRef.current = target
       setActiveTarget(target)
@@ -83,12 +87,14 @@ export function useRecorder(recorder: AudioRecorder, options: RecorderOptions = 
           },
         })
         setStatus('recording')
+        return true
       } catch (startError) {
         activeTargetRef.current = null
         setActiveTarget(null)
         setLevel(0)
         setStatus('idle')
         setError(recorderErrorMessage(startError))
+        return false
       }
     },
     [recorder, setStatus],

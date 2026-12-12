@@ -12,6 +12,7 @@ export class FakePlayer implements AudioPlayback {
   loadedClip: RecordedClip | null = null
   pauseCalls = 0
   resumeCalls = 0
+  failNextPlay = false
 
   async load(clip: RecordedClip): Promise<void> {
     this.loadedClip = clip
@@ -25,6 +26,11 @@ export class FakePlayer implements AudioPlayback {
     clip: RecordedClip,
     options: { playbackRate?: number; startAtMs?: number } = {},
   ): Promise<void> {
+    if (this.failNextPlay) {
+      this.failNextPlay = false
+      this.setState('error')
+      throw new Error('playback blocked')
+    }
     this.lastPlayed = clip
     this.loadedClip = clip
     this.lastRate = options.playbackRate ?? 1

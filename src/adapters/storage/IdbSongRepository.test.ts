@@ -75,7 +75,7 @@ function makeAnalysis(overrides: Partial<AnalysisRecord> = {}): AnalysisRecord {
 }
 
 describe('IdbSongRepository', () => {
-  it('creates the v2 schema and schema version metadata', async () => {
+  it('creates the v3 schema and schema version metadata', async () => {
     const db = await openCantoneSingDb(uniqueDbName())
 
     expect([...db.objectStoreNames].sort()).toEqual([
@@ -85,11 +85,11 @@ describe('IdbSongRepository', () => {
       'referenceTracks',
       'songs',
     ])
-    expect(await db.get('meta', 'schemaVersion')).toEqual({ key: 'schemaVersion', value: 2 })
+    expect(await db.get('meta', 'schemaVersion')).toEqual({ key: 'schemaVersion', value: 3 })
     db.close()
   })
 
-  it('migrates a realistic v1 database without losing data or indexes', async () => {
+  it('migrates a realistic v1 database to v3 without losing data or indexes', async () => {
     const dbName = uniqueDbName()
     const legacy = await openDB(dbName, 1, {
       upgrade(database) {
@@ -114,6 +114,7 @@ describe('IdbSongRepository', () => {
       ...makeRecording(),
       scopeKind: 'line',
       lineId: 'line-1',
+      referenceSync: { startMs: 1000, vocalSkipMs: 180, referenceTrackUpdatedAt: 2 },
     })
     await legacy.put('analyses', makeAnalysis())
     await legacy.put('meta', { key: 'schemaVersion', value: 1 })
@@ -121,7 +122,7 @@ describe('IdbSongRepository', () => {
 
     const upgraded = await openCantoneSingDb(dbName)
     expect([...upgraded.objectStoreNames]).toContain('referenceTracks')
-    expect(await upgraded.get('meta', 'schemaVersion')).toEqual({ key: 'schemaVersion', value: 2 })
+    expect(await upgraded.get('meta', 'schemaVersion')).toEqual({ key: 'schemaVersion', value: 3 })
     upgraded.close()
 
     const repo = new IdbSongRepository(dbName)
@@ -191,6 +192,63 @@ describe('IdbSongRepository', () => {
     const recordings = await repo.listRecordings('song-1')
     expect(recordings.map((recording) => recording.id)).toEqual(['recording-2'])
     await expect(repo.listAnalyses('recording-1')).resolves.toEqual([])
+    await repo.close()
+  })
+
+  it('migrates a v2 database to v3 without recreating stores', async () => {
+    const dbName = uniqueDbName()
+    const legacy = await openDB(dbName, 2, {
+      upgrade(database) {
+        database.createObjectStore('songs', { keyPath: 'id' }).createIndex('by-updated', 'updatedAt')
+        const recordings = database.createObjectStore('recordings', { keyPath: 'id' })
+        recordings.createIndex('by-song', 'songId')
+        recordings.createIndex('by-line', 'lineId')
+        recordings.createIndex('by-song-scope', ['songId', 'scopeKind'])
+        recordings.createIndex('by-line-kind', ['lineId', 'kind'])
+        recordings.createIndex('by-created', 'createdAt')
+        database.createObjectStore('analyses', { keyPath: 'id' }).createIndex('by-recording', 'recordingId')
+        database.createObjectStore('referenceTracks', { keyPath: 'songId' })
+        database.createObjectStore('meta', { keyPath: 'key' })
+      },
+    })
+    await legacy.put('songs', makeSong())
+    await legacy.put('recordings', {
+      ...makeRecording(),
+      scopeKind: 'line',
+      lineId: 'line-1',
+      referenceSync: { startMs: 1000, vocalSkipMs: 180, referenceTrackUpdatedAt: 2 },
+    })
+    await legacy.put('referenceTracks', makeReferenceTrack())
+    await legacy.put('meta', { key: 'schemaVersion', value: 2 })
+    legacy.close()
+
+    const repo = new IdbSongRepository(dbName)
+
+    await expect(repo.listSongs()).resolves.toEqual([makeSong()])
+    await expect(repo.listRecordings('song-1')).resolves.toMatchObject([
+      { referenceSync: { startMs: 1000, vocalSkipMs: 180, referenceTrackUpdatedAt: 2 } },
+    ])
+    await expect(repo.getReferenceTrack('song-1')).resolves.toMatchObject({
+      fileName: 'song.mp3',
+    })
+    await repo.close()
+  })
+
+  it('round-trips reference sync and a reference-full take', async () => {
+    const repo = new IdbSongRepository(uniqueDbName())
+    const sync = { startMs: 12_000, vocalSkipMs: 1_850, referenceTrackUpdatedAt: 400 }
+    await repo.replaceRecording(
+      makeRecording({
+        id: 'reference-full-1',
+        scope: { kind: 'reference-full' },
+        referenceSync: sync,
+      }),
+    )
+
+    const [recording] = await repo.listRecordings('song-1')
+
+    expect(recording.scope).toEqual({ kind: 'reference-full' })
+    expect(recording.referenceSync).toEqual(sync)
     await repo.close()
   })
 

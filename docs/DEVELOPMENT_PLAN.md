@@ -84,6 +84,18 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | L8 | 自动化测试、`pnpm verify`、`pnpm check:spec` | 完成（93 tests） |
 | L9 | 真实浏览器 320/375/桌面验收；归档 change；发布 v0.4.0 | 完成（用户确认无大问题） |
 
+### v0.5 跟唱录音 + 双轨回放清单
+
+| # | 事项 | 状态 |
+| --- | --- | --- |
+| T1 | `referenceSync`、`reference-full` scope、保存整段跟唱用例、IDB v3 与迁移测试、ADR 0004 | 完成 |
+| T2 | `LayeredPlayback` 端口、双 HTMLAudio 适配器、Fake 与 hook | 完成 |
+| T3 | 录音启动/预卷/lead-in 跳过、学习页同步跳过 | 完成 |
+| T4 | 跟唱控制条、整段录音/回放、逐句原声/跟唱/录音 | 完成 |
+| T5 | 原声音量滑杆 + 静音、当前句跟随、替换失步提示、离开确认 | 完成 |
+| T6 | 自动化测试、`pnpm verify`、`pnpm check:spec` | 完成（118 tests） |
+| T7 | 真实浏览器耳机录音/串音/双轨回放/320 验收；归档 change；发布 v0.5.0 | 待用户确认 |
+
 ### 体验打磨清单（持续，每个阶段之间）
 
 | 轮次 | 用户实测反馈 | 处理 | 状态 |
@@ -539,6 +551,7 @@ IndexedDB v1 建四个 store：`songs`（keyPath `id`，索引 `by-updated`）�
 
 1. ~~整段录制/回放~~（v0.3 完成，含原始格式导出）。
 2. ~~LRC 导入与本机原曲/伴奏播放~~（v0.4 完成）。
-3. 音准比对：`PitchAnalyzer` 接口 + Web Audio 解码 + YIN/pitchy（或 Basic Pitch）提取音高，逐句对比与打分；v0.4 的 `LineTiming` 可作为时间轴。
-4. 多音字候选选择、自定义读音覆盖、声调符号显示切换。
-5. Capacitor 打包移动端，替换 recorder/storage/file-picker 适配器；数据导入导出。
+3. ~~跟原声整段/逐句录音 + 双轨回放~~（v0.5 完成）。
+4. 音准比对：`PitchAnalyzer` 接口 + Web Audio 解码 + YIN/pitchy（或 Basic Pitch）提取音高，逐句对比与打分；v0.4 的 `LineTiming` 可作为时间轴。
+5. 多音字候选选择、自定义读音覆盖、声调符号显示切换。
+6. Capacitor 打包移动端，替换 recorder/storage/file-picker/layered-playback 适配器；数据导入导出。

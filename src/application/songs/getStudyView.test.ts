@@ -73,6 +73,37 @@ describe('getStudyView', () => {
     expect(view.recordedLineCount).toBe(0)
   })
 
+  it('returns a reference-full take without counting it as a recorded line', async () => {
+    const repo = new InMemorySongRepository()
+    await repo.saveSong(song)
+    await repo.replaceRecording({
+      ...clipFor('line-1'),
+      id: 'reference-full-1',
+      scope: { kind: 'reference-full' },
+      referenceSync: { startMs: 0, vocalSkipMs: 120, referenceTrackUpdatedAt: 1 },
+    })
+
+    const view = await createGetStudyView({ repo, dictionary: dictionary() })(song.id)
+
+    expect(view.recordedLineCount).toBe(0)
+    expect(view.recordings).toHaveLength(1)
+    expect(view.recordings[0].scope).toEqual({ kind: 'reference-full' })
+  })
+
+  it('counts a reference-recorded line because it is the same line recording', async () => {
+    const repo = new InMemorySongRepository()
+    await repo.saveSong(song)
+    await repo.replaceRecording({
+      ...clipFor('line-1'),
+      referenceSync: { startMs: 1000, vocalSkipMs: 80, referenceTrackUpdatedAt: 1 },
+    })
+
+    const view = await createGetStudyView({ repo, dictionary: dictionary() })(song.id)
+
+    expect(view.recordedLineCount).toBe(1)
+    expect(view.recordings[0].referenceSync).toMatchObject({ startMs: 1000, vocalSkipMs: 80 })
+  })
+
   it('returns a full user recording without counting it as a recorded line', async () => {
     const repo = new InMemorySongRepository()
     await repo.saveSong(song)

@@ -4,16 +4,34 @@ import {
   type LineTiming,
   type PickedAudioFile,
   type PickedLrcFile,
+  type RecordedClip,
+  type Recording,
+  type ReferenceSync,
   type ReferenceTrack,
 } from '@domain'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import {
+  ReferenceTakeBar,
+  type ActiveTakeSummary,
+} from '../components/audio/ReferenceTakeBar'
 import { JyutpingText } from '../components/lyrics/JyutpingText'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { ErrorBanner } from '../components/ui/ErrorBanner'
 import { Icon } from '../components/ui/Icon'
+import { useLayeredPlayback } from '../hooks/useLayeredPlayback'
 import { useReferencePlayback } from '../hooks/useReferencePlayback'
-import { actionErrorMessage, formatDuration } from '../lib/messages'
+import {
+  REFERENCE_FULL_RECORDING_TARGET,
+  lineRecordingTarget,
+  useRecorder,
+  type RecorderTarget,
+} from '../hooks/useRecorder'
+import {
+  actionErrorMessage,
+  formatDuration,
+  recordingDurationMs,
+} from '../lib/messages'
 import { useServices } from '../providers/useServices'
 import styles from './ReferenceTrackPage.module.css'
 
@@ -21,6 +39,50 @@ type LoadStatus = 'loading' | 'ready' | 'error'
 
 interface SeekStyle extends CSSProperties {
   '--seek'?: string
+}
+
+interface ActiveTakeState extends ActiveTakeSummary {
+  key: string
+  startMs: number
+}
+
+type PendingRecord =
+  | { kind: 'full'; anchorMs: number }
+  | {
+      kind: 'line'
+      lineId: string
+      anchorMs: number
+      previousId?: string
+      label: string
+    }
+
+type RecordingContext =
+  | { kind: 'full'; previousId?: string }
+  | { kind: 'line'; lineId: string; previousId?: string }
+
+const TAKE_PRE_ROLL_MS = 1_500
+const FULL_TAKE_MAX_DURATION_MS = 5 * 60 * 1000
+const LINE_TAKE_MAX_DURATION_MS = 60_000
+
+function recordingClip(recording: Recording): RecordedClip {
+  return {
+    bytes: recording.bytes,
+    mimeType: recording.mimeType,
+    durationMs: recording.durationMs,
+    sampleRate: recording.sampleRate,
+    channelCount: recording.channelCount,
+    autoStopped: recording.autoStopped,
+  }
+}
+
+function trackClip(track: ReferenceTrack): RecordedClip {
+  return {
+    bytes: track.bytes,
+    mimeType: track.mimeType,
+    durationMs: track.durationMs ?? 0,
+    sampleRate: null,
+    channelCount: null,
+  }
 }
 
 export function ReferenceTrackPage() {
@@ -35,22 +97,64 @@ export function ReferenceTrackPage() {
   const [reloadKey, setReloadKey] = useState(0)
 
   const [actionError, setActionError] = useState<string | null>(null)
+  const [saveNotice, setSaveNotice] = useState<string | null>(null)
   const [importOpen, setImportOpen] = useState(false)
   const [pendingAudio, setPendingAudio] = useState<PickedAudioFile | null>(null)
   const [pendingLrc, setPendingLrc] = useState<PickedLrcFile | null>(null)
   const [importing, setImporting] = useState(false)
-  const [saveNotice, setSaveNotice] = useState<string | null>(null)
   const [removeOpen, setRemoveOpen] = useState(false)
   const [removing, setRemoving] = useState(false)
 
+  const [activeTake, setActiveTake] = useState<ActiveTakeState | null>(null)
+  const [pendingRecord, setPendingRecord] = useState<PendingRecord | null>(null)
+  const [recordingLabel, setRecordingLabel] = useState<string | null>(null)
+  const [recordingReady, setRecordingReady] = useState(false)
+  const [savingTake, setSavingTake] = useState(false)
+  const [deleteFullOpen, setDeleteFullOpen] = useState(false)
+  const [deletingFull, setDeletingFull] = useState(false)
+  const [leaveOpen, setLeaveOpen] = useState(false)
+
   const playback = useReferencePlayback(services.playback, track)
+  const layered = useLayeredPlayback(services.layeredPlayback)
+  const recorder = useRecorder(services.recorder, {
+    onAutoStop: (_target, clip) => {
+      playback.stop()
+      void finishRecording(_target, clip)
+    },
+  })
+
   const lineRefs = useRef(new Map<string, HTMLElement>())
   const manualScrollRef = useRef(false)
   const programmaticScrollRef = useRef(false)
   const programmaticScrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const segmentEndRef = useRef<number | null>(null)
+  const segmentRequestRef = useRef(0)
+  const segmentStartRef = useRef<number | null>(null)
+  const segmentArmedRef = useRef(false)
+  const takeRequestRef = useRef(0)
+  const recordingSessionRef = useRef(0)
+  const recordingContextRef = useRef<RecordingContext | null>(null)
+  const takeSyncRef = useRef<ReferenceSync | null>(null)
+  const finishingRef = useRef(false)
 
+  const fullTake = view?.recordings.find(
+    (recording) => recording.kind === 'user' && recording.scope.kind === 'reference-full',
+  )
+  const busy = recorder.status !== 'idle' || savingTake || deletingFull
+  const hasStaleSync = Boolean(
+    track &&
+      view?.recordings.some(
+        (recording) =>
+          recording.referenceSync &&
+          recording.referenceSync.referenceTrackUpdatedAt !== track.updatedAt,
+      ),
+  )
+
+  const takeTimelineMs = activeTake
+    ? activeTake.startMs + layered.currentTimeMs
+    : playback.currentTimeMs
   const activeLineId = track
-    ? activeLineIdAt(track.lineTimings, playback.currentTimeMs)
+    ? activeLineIdAt(track.lineTimings, takeTimelineMs)
     : null
 
   useEffect(() => {
@@ -125,15 +229,84 @@ export function ReferenceTrackPage() {
     )
   }, [activeLineId])
 
+  useEffect(() => {
+    const end = segmentEndRef.current
+    if (end === null) return
+    if (!segmentArmedRef.current) {
+      const start = segmentStartRef.current ?? 0
+      if (
+        playback.currentTimeMs >= start - 250 &&
+        playback.currentTimeMs <= end
+      ) {
+        segmentArmedRef.current = true
+      } else {
+        return
+      }
+    }
+    if (playback.currentTimeMs >= end) {
+      segmentEndRef.current = null
+      segmentStartRef.current = null
+      segmentArmedRef.current = false
+      playback.stop()
+    }
+  }, [playback])
+
+  useEffect(
+    () => () => {
+      recordingSessionRef.current += 1
+      takeRequestRef.current += 1
+    },
+    [],
+  )
+
   function reload(): void {
     setStatus('loading')
     setLoadError(null)
     setReloadKey((key) => key + 1)
   }
 
+  function reloadData(): void {
+    setReloadKey((key) => key + 1)
+  }
+
   function resetImportDraft(): void {
     setPendingAudio(null)
     setPendingLrc(null)
+  }
+
+  function stopTakePlayback(): void {
+    takeRequestRef.current += 1
+    layered.stop()
+    setActiveTake(null)
+  }
+
+  function stopAllPlayback(): void {
+    recordingSessionRef.current += 1
+    segmentRequestRef.current += 1
+    segmentEndRef.current = null
+    segmentStartRef.current = null
+    segmentArmedRef.current = false
+    recordingContextRef.current = null
+    takeSyncRef.current = null
+    setRecordingReady(false)
+    setRecordingLabel(null)
+    playback.stop()
+    stopTakePlayback()
+  }
+
+  function currentPlayheadMs(): number {
+    const durationMs = playback.durationMs ?? 0
+    const raw = Math.max(0, takeTimelineMs)
+    return durationMs > 0 ? Math.min(raw, Math.max(0, durationMs - 1_000)) : raw
+  }
+
+  function lineRecordingFor(lineId: string): Recording | undefined {
+    return view?.recordings.find(
+      (recording) =>
+        recording.kind === 'user' &&
+        recording.scope.kind === 'line' &&
+        recording.scope.lineId === lineId,
+    )
   }
 
   async function chooseAudio(): Promise<void> {
@@ -159,7 +332,7 @@ export function ReferenceTrackPage() {
   }
 
   async function saveReference(): Promise<void> {
-    if (!songId) return
+    if (!songId || busy) return
     const audio =
       pendingAudio ??
       (track
@@ -175,7 +348,7 @@ export function ReferenceTrackPage() {
     setImporting(true)
     setActionError(null)
     setSaveNotice(null)
-    playback.stop()
+    stopAllPlayback()
 
     try {
       const result = await services.importReferenceTrack({
@@ -191,7 +364,7 @@ export function ReferenceTrackPage() {
       setView((current) => (current ? { ...current, hasReferenceTrack: true } : current))
       setImportOpen(false)
       resetImportDraft()
-      setSaveNotice('参考音已保存在这台设备。')
+      setSaveNotice('参考音已保存在这台设备。已有跟唱录音会保留，请留意是否仍与新的原声对齐。')
     } catch (error) {
       setActionError(actionErrorMessage(error))
     } finally {
@@ -200,11 +373,11 @@ export function ReferenceTrackPage() {
   }
 
   async function confirmRemove(): Promise<void> {
-    if (!songId) return
+    if (!songId || busy) return
     setRemoving(true)
     setActionError(null)
     setSaveNotice(null)
-    playback.stop()
+    stopAllPlayback()
 
     try {
       await services.deleteReferenceTrack(songId)
@@ -220,25 +393,343 @@ export function ReferenceTrackPage() {
     }
   }
 
+  async function beginRecording(
+    kind: 'full' | 'line',
+    anchorMs: number,
+    previousId: string | undefined,
+    label: string,
+    lineId?: string,
+  ): Promise<void> {
+    if (!track || !songId || busy || recordingContextRef.current || finishingRef.current) return
+
+    stopAllPlayback()
+    const session = ++recordingSessionRef.current
+    setActionError(null)
+    setSaveNotice(null)
+    setRecordingLabel(label)
+    setRecordingReady(false)
+    takeSyncRef.current = null
+    recordingContextRef.current =
+      kind === 'full'
+        ? { kind: 'full', previousId }
+        : { kind: 'line', lineId: lineId ?? '', previousId }
+
+    const target: RecorderTarget =
+      kind === 'full' ? REFERENCE_FULL_RECORDING_TARGET : lineRecordingTarget(lineId ?? '')
+    const started = await recorder.start(target, {
+      maxDurationMs: kind === 'full' ? FULL_TAKE_MAX_DURATION_MS : LINE_TAKE_MAX_DURATION_MS,
+    })
+    if (!started) {
+      recordingContextRef.current = null
+      setRecordingLabel(null)
+      return
+    }
+    if (session !== recordingSessionRef.current) {
+      recorder.cancel()
+      return
+    }
+
+    const recorderStartedAt = performance.now()
+    const preRollStart = Math.max(0, anchorMs - TAKE_PRE_ROLL_MS)
+    const audioOk = await playback.playAt(preRollStart)
+    const audioStartedAt = performance.now()
+    if (session !== recordingSessionRef.current) return
+    if (!audioOk) {
+      recorder.cancel()
+      recordingContextRef.current = null
+      setRecordingLabel(null)
+      return
+    }
+
+    const leadInMs = anchorMs - preRollStart
+    const audioElapsedMs = Math.max(0, playback.getCurrentTimeMs() - preRollStart)
+    const audioStartGapMs = Math.max(0, audioStartedAt - recorderStartedAt - audioElapsedMs)
+    takeSyncRef.current = {
+      startMs: anchorMs,
+      vocalSkipMs: audioStartGapMs + leadInMs,
+      referenceTrackUpdatedAt: track.updatedAt,
+    }
+    manualScrollRef.current = false
+    segmentEndRef.current = null
+    setRecordingReady(true)
+  }
+
+  async function finishRecording(_target: RecorderTarget, clip: RecordedClip): Promise<void> {
+    if (finishingRef.current || !songId) return
+    finishingRef.current = true
+    recordingSessionRef.current += 1
+    const context = recordingContextRef.current
+    const sync = takeSyncRef.current
+    recordingContextRef.current = null
+    takeSyncRef.current = null
+    setRecordingReady(false)
+    setRecordingLabel(null)
+
+    if (!context || !sync) {
+      setActionError('这次录音没有与原声对齐，请重新录制。')
+      finishingRef.current = false
+      return
+    }
+    if (clip.durationMs - sync.vocalSkipMs < 500) {
+      setActionError('跟唱录音太短，请完整录下一句或一段后再停止。')
+      finishingRef.current = false
+      return
+    }
+
+    setSavingTake(true)
+    setActionError(null)
+    try {
+      const referenceSync: ReferenceSync = {
+        ...sync,
+        vocalSkipMs: Math.min(sync.vocalSkipMs, Math.max(0, clip.durationMs - 1)),
+      }
+      if (context.kind === 'full') {
+        await services.saveReferenceFullRecording({
+          songId,
+          clip,
+          referenceSync,
+          previousId: context.previousId,
+        })
+        setSaveNotice('整段跟唱已保存。')
+      } else {
+        await services.saveLineRecording({
+          songId,
+          lineId: context.lineId,
+          clip,
+          referenceSync,
+          previousId: context.previousId,
+        })
+        setSaveNotice('这一句的跟唱已保存，并同步到学习页。')
+      }
+      reloadData()
+    } catch (error) {
+      setActionError(actionErrorMessage(error))
+    } finally {
+      setSavingTake(false)
+      finishingRef.current = false
+    }
+  }
+
+  async function stopRecording(): Promise<void> {
+    if (recorder.status !== 'recording') return
+    const result = await recorder.stop()
+    playback.stop()
+    if (result) await finishRecording(result.target, result.clip)
+  }
+
+  function requestFullRecording(): void {
+    if (!track || busy) return
+    const anchorMs = currentPlayheadMs()
+    if (fullTake) {
+      setPendingRecord({ kind: 'full', anchorMs })
+      return
+    }
+    void beginRecording('full', anchorMs, undefined, '整段跟唱')
+  }
+
+  function requestLineRecording(
+    lineId: string,
+    lineNumber: number,
+    timing: LineTiming,
+  ): void {
+    if (!track || busy) return
+    const existing = lineRecordingFor(lineId)
+    const label = `第 ${lineNumber} 句跟唱`
+    if (existing) {
+      setPendingRecord({
+        kind: 'line',
+        lineId,
+        anchorMs: timing.startMs,
+        previousId: existing.id,
+        label,
+      })
+      return
+    }
+    void beginRecording('line', timing.startMs, undefined, label, lineId)
+  }
+
+  function confirmPendingRecord(): void {
+    const pending = pendingRecord
+    setPendingRecord(null)
+    if (!pending) return
+    if (pending.kind === 'full') {
+      void beginRecording('full', pending.anchorMs, fullTake?.id, '整段跟唱')
+    } else {
+      void beginRecording(
+        'line',
+        pending.anchorMs,
+        pending.previousId,
+        pending.label,
+        pending.lineId,
+      )
+    }
+  }
+
   async function togglePlayback(): Promise<void> {
+    if (busy) return
+    stopTakePlayback()
+    segmentRequestRef.current += 1
+    segmentEndRef.current = null
+    segmentStartRef.current = null
+    segmentArmedRef.current = false
     manualScrollRef.current = false
     await playback.toggle()
   }
 
-  function seekToLine(timing: LineTiming): void {
-    manualScrollRef.current = false
-    playback.seek(timing.startMs)
-  }
-
   function seekTo(timeMs: number): void {
+    if (busy) return
+    stopTakePlayback()
+    segmentRequestRef.current += 1
+    segmentEndRef.current = null
+    segmentStartRef.current = null
+    segmentArmedRef.current = false
     manualScrollRef.current = false
     playback.seek(timeMs)
   }
 
-  const durationMs = playback.durationMs ?? 0
-  const seekStyle: SeekStyle = {
-    '--seek': durationMs > 0 ? `${Math.min(100, (playback.currentTimeMs / durationMs) * 100)}%` : '0%',
+  function seekToLine(timing: LineTiming): void {
+    if (busy) return
+    stopTakePlayback()
+    segmentRequestRef.current += 1
+    segmentEndRef.current = null
+    segmentStartRef.current = null
+    segmentArmedRef.current = false
+    manualScrollRef.current = false
+    playback.seek(timing.startMs)
   }
+
+  async function playOriginalSegment(timing: LineTiming): Promise<void> {
+    if (!track || busy) return
+    stopTakePlayback()
+    const requestId = ++segmentRequestRef.current
+    segmentEndRef.current = null
+    segmentStartRef.current = timing.startMs
+    segmentArmedRef.current = false
+    const fallbackEnd = timing.startMs + 8_000
+    const knownEnd =
+      playback.durationMs && playback.durationMs > timing.startMs
+        ? Math.min(playback.durationMs, fallbackEnd)
+        : fallbackEnd
+    const endMs = Math.max(timing.startMs + 200, timing.endMs ?? knownEnd)
+    manualScrollRef.current = false
+    const ok = await playback.playAt(timing.startMs)
+    if (ok && requestId === segmentRequestRef.current) {
+      const current = playback.getCurrentTimeMs()
+      segmentArmedRef.current = current >= timing.startMs - 250 && current <= endMs
+      segmentEndRef.current = endMs
+    }
+  }
+
+  async function startTakePlayback(
+    recording: Recording,
+    fallbackStartMs: number,
+    label: string,
+  ): Promise<void> {
+    if (!track || busy) return
+    playback.stop()
+    segmentRequestRef.current += 1
+    segmentEndRef.current = null
+    segmentStartRef.current = null
+    segmentArmedRef.current = false
+    manualScrollRef.current = false
+    const startMs = recording.referenceSync?.startMs ?? fallbackStartMs
+    const skipMs = Math.max(
+      0,
+      Math.min(recording.referenceSync?.vocalSkipMs ?? 0, Math.max(0, recording.durationMs - 1)),
+    )
+    const key = `take:${recording.id}`
+    takeRequestRef.current += 1
+    const requestId = takeRequestRef.current
+    setActiveTake({ key, label, recording, startMs })
+    const ok = await layered.play(key, {
+      vocal: { clip: recordingClip(recording), startAtMs: skipMs },
+      backing: { clip: trackClip(track), startAtMs: startMs },
+    })
+    if (requestId !== takeRequestRef.current) return
+    if (!ok) setActiveTake(null)
+  }
+
+  function playFullTake(): void {
+    if (!fullTake) return
+    if (activeTake?.recording.id === fullTake.id) {
+      manualScrollRef.current = false
+      void layered.toggle()
+      return
+    }
+    void startTakePlayback(fullTake, fullTake.referenceSync?.startMs ?? 0, '整段跟唱')
+  }
+
+  function playLineTake(line: StudyView['lines'][number], timing: LineTiming): void {
+    const recording = lineRecordingFor(line.line.id)
+    if (!recording) return
+    if (activeTake?.recording.id === recording.id) {
+      manualScrollRef.current = false
+      void layered.toggle()
+      return
+    }
+    void startTakePlayback(
+      recording,
+      timing.startMs,
+      `第 ${line.line.index + 1} 句跟唱`,
+    )
+  }
+
+  async function toggleTake(): Promise<void> {
+    manualScrollRef.current = false
+    await layered.toggle()
+  }
+
+  function closeTake(): void {
+    stopTakePlayback()
+  }
+
+  async function confirmDeleteFull(): Promise<void> {
+    if (!fullTake) return
+    setDeletingFull(true)
+    setActionError(null)
+    if (activeTake?.recording.id === fullTake.id) stopTakePlayback()
+    try {
+      await services.deleteRecording(fullTake.id)
+      setDeleteFullOpen(false)
+      setSaveNotice('整段跟唱已删除，逐句录音不受影响。')
+      reloadData()
+    } catch (error) {
+      setActionError(actionErrorMessage(error))
+    } finally {
+      setDeletingFull(false)
+    }
+  }
+
+  function requestBack(): void {
+    if (recorder.status !== 'idle' || savingTake) {
+      setLeaveOpen(true)
+      return
+    }
+    navigate(songId ? `/songs/${songId}` : '/')
+  }
+
+  function confirmLeave(): void {
+    recordingSessionRef.current += 1
+    recorder.cancel()
+    playback.stop()
+    layered.stop()
+    setLeaveOpen(false)
+    navigate(songId ? `/songs/${songId}` : '/')
+  }
+
+  const originalDurationMs = playback.durationMs ?? 0
+  const seekStyle: SeekStyle = {
+    '--seek':
+      originalDurationMs > 0
+        ? `${Math.min(100, (playback.currentTimeMs / originalDurationMs) * 100)}%`
+        : '0%',
+  }
+  const activeSummary: ActiveTakeSummary | null = activeTake
+    ? { label: activeTake.label, recording: activeTake.recording }
+    : null
+  const takeDurationMs =
+    layered.durationMs ||
+    (activeTake ? recordingDurationMs(activeTake.recording) : 0)
 
   function header(backOnly = false) {
     return (
@@ -248,7 +739,10 @@ export function ReferenceTrackPage() {
             <button
               type="button"
               className={styles.back}
-              onClick={() => navigate(songId ? `/songs/${songId}` : '/')}
+              onClick={() => {
+                if (backOnly) navigate(songId ? `/songs/${songId}` : '/')
+                else requestBack()
+              }}
             >
               <Icon name="back" size={18} />
               返回歌词
@@ -260,87 +754,126 @@ export function ReferenceTrackPage() {
           </div>
 
           {!backOnly && track ? (
-            <div className={styles.player} role="group" aria-label="原曲播放控制">
-              <div className={styles.playerMain}>
-                <span
-                  className={[styles.disc, playback.isPlaying ? styles.discPlaying : '']
-                    .filter(Boolean)
-                    .join(' ')}
-                  aria-hidden="true"
-                >
-                  <Icon name="disc" size={24} />
-                </span>
+            <>
+              <div className={styles.player} role="group" aria-label="原曲播放控制">
+                <div className={styles.playerMain}>
+                  <span
+                    className={[styles.disc, playback.isPlaying ? styles.discPlaying : '']
+                      .filter(Boolean)
+                      .join(' ')}
+                    aria-hidden="true"
+                  >
+                    <Icon name="disc" size={24} />
+                  </span>
 
-                <button
-                  type="button"
-                  className={styles.playButton}
-                  aria-label={playback.isPlaying ? '暂停原曲' : '播放原曲'}
-                  onClick={() => {
-                    void togglePlayback()
-                  }}
-                >
-                  <Icon name={playback.isPlaying ? 'pause' : 'play'} size={22} />
-                </button>
-
-                <div className={styles.trackInfo}>
-                  <p className={styles.fileName} title={track.fileName}>
-                    {track.fileName}
-                  </p>
-                  <p className={styles.trackMeta}>
-                    {track.lrcText
-                      ? `LRC ${track.lineTimings.length} / ${view?.lines.length ?? 0} 句可高亮`
-                      : '仅音频，未导入 LRC'}
-                  </p>
-                </div>
-
-                <p className={styles.time} aria-live="off">
-                  {formatDuration(playback.currentTimeMs)}
-                  <span aria-hidden="true"> / </span>
-                  <span className="sr-only">总时长 </span>
-                  {playback.durationMs ? formatDuration(playback.durationMs) : '--:--'}
-                </p>
-
-                <div className={styles.playerActions}>
                   <button
                     type="button"
-                    className={styles.quietButton}
-                    aria-label="替换音频"
+                    className={styles.playButton}
+                    aria-label={playback.isPlaying ? '暂停原曲' : '播放原曲'}
+                    disabled={busy}
                     onClick={() => {
-                      setActionError(null)
-                      setSaveNotice(null)
-                      resetImportDraft()
-                      setImportOpen(true)
+                      void togglePlayback()
                     }}
                   >
-                    替换
+                    <Icon name={playback.isPlaying ? 'pause' : 'play'} size={22} />
                   </button>
-                  <button
-                    type="button"
-                    className={styles.quietButton}
-                    aria-label="移除参考音"
-                    onClick={() => setRemoveOpen(true)}
-                  >
-                    移除
-                  </button>
+
+                  <div className={styles.trackInfo}>
+                    <p className={styles.fileName} title={track.fileName}>
+                      {track.fileName}
+                    </p>
+                    <p className={styles.trackMeta}>
+                      {track.lrcText
+                        ? `LRC ${track.lineTimings.length} / ${view?.lines.length ?? 0} 句可高亮`
+                        : '仅音频，未导入 LRC'}
+                    </p>
+                  </div>
+
+                  <p className={styles.time} aria-live="off">
+                    {formatDuration(playback.currentTimeMs)}
+                    <span aria-hidden="true"> / </span>
+                    <span className="sr-only">总时长 </span>
+                    {playback.durationMs ? formatDuration(playback.durationMs) : '--:--'}
+                  </p>
+
+                  <div className={styles.playerActions}>
+                    <button
+                      type="button"
+                      className={styles.quietButton}
+                      aria-label="替换音频"
+                      disabled={busy}
+                      onClick={() => {
+                        setActionError(null)
+                        setSaveNotice(null)
+                        resetImportDraft()
+                        setImportOpen(true)
+                      }}
+                    >
+                      替换
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.quietButton}
+                      aria-label="移除参考音"
+                      disabled={busy}
+                      onClick={() => setRemoveOpen(true)}
+                    >
+                      移除
+                    </button>
+                  </div>
                 </div>
+
+                <input
+                  className={styles.seek}
+                  style={seekStyle}
+                  type="range"
+                  min={0}
+                  max={originalDurationMs > 0 ? originalDurationMs : 1}
+                  step={100}
+                  value={Math.min(playback.currentTimeMs, originalDurationMs > 0 ? originalDurationMs : 1)}
+                  disabled={originalDurationMs <= 0 || busy}
+                  aria-label="原曲播放进度"
+                  aria-valuetext={`${formatDuration(playback.currentTimeMs)}${
+                    playback.durationMs ? `，共 ${formatDuration(playback.durationMs)}` : ''
+                  }`}
+                  onChange={(event) => seekTo(Number(event.target.value))}
+                />
               </div>
 
-              <input
-                className={styles.seek}
-                style={seekStyle}
-                type="range"
-                min={0}
-                max={durationMs > 0 ? durationMs : 1}
-                step={100}
-                value={Math.min(playback.currentTimeMs, durationMs > 0 ? durationMs : 1)}
-                disabled={durationMs <= 0}
-                aria-label="原曲播放进度"
-                aria-valuetext={`${formatDuration(playback.currentTimeMs)}${
-                  playback.durationMs ? `，共 ${formatDuration(playback.durationMs)}` : ''
-                }`}
-                onChange={(event) => seekTo(Number(event.target.value))}
+              <ReferenceTakeBar
+                fullTake={fullTake}
+                activeTake={activeSummary}
+                recorderStatus={recorder.status}
+                recordingLabel={recordingLabel}
+                recordingReady={recordingReady}
+                elapsedMs={recorder.elapsedMs}
+                level={recorder.level}
+                isSaving={savingTake}
+                busy={busy}
+                state={layered.state}
+                currentTimeMs={layered.currentTimeMs}
+                durationMs={takeDurationMs}
+                backingEnabled={layered.backingEnabled}
+                backingVolume={layered.backingVolume}
+                onRecordFull={requestFullRecording}
+                onPlayFull={playFullTake}
+                onStop={() => {
+                  void stopRecording()
+                }}
+                onToggle={() => {
+                  void toggleTake()
+                }}
+                onSeek={(timeMs) => {
+                  manualScrollRef.current = false
+                  layered.seek(timeMs)
+                }}
+                onMute={() => layered.setBackingEnabled(!layered.backingEnabled)}
+                onVolume={(volume) => layered.setBackingVolume(volume)}
+                onClose={closeTake}
+                onReRecordFull={requestFullRecording}
+                onDeleteFull={() => setDeleteFullOpen(true)}
               />
-            </div>
+            </>
           ) : null}
         </div>
       </header>
@@ -393,8 +926,14 @@ export function ReferenceTrackPage() {
 
       <main className={styles.main}>
         <div className={styles.notices}>
+          {recorder.error ? (
+            <ErrorBanner message={recorder.error} onDismiss={recorder.clearError} />
+          ) : null}
           {playback.error ? (
             <ErrorBanner message={playback.error} onDismiss={playback.clearError} />
+          ) : null}
+          {layered.error ? (
+            <ErrorBanner message={layered.error} onDismiss={layered.clearError} />
           ) : null}
           {actionError ? (
             <ErrorBanner message={actionError} onDismiss={() => setActionError(null)} />
@@ -494,7 +1033,7 @@ export function ReferenceTrackPage() {
               <button
                 type="button"
                 className={styles.primaryButton}
-                disabled={!canSaveImport || importing}
+                disabled={!canSaveImport || importing || busy}
                 onClick={() => {
                   void saveReference()
                 }}
@@ -508,15 +1047,25 @@ export function ReferenceTrackPage() {
         {track ? (
           <div className={styles.hints}>
             {!track.lrcText ? (
-              <p className={styles.hint}>未导入 LRC，不做逐句高亮。你仍可播放原曲并对照歌词。</p>
+              <p className={styles.hint}>
+                未导入 LRC，不做逐句高亮，也不能逐句跟唱。你仍可播放原曲、录制整段跟唱；导入 LRC
+                后可为每句录音和回放。
+              </p>
             ) : null}
             {track.lrcText && track.unmatchedLrcCount > 0 ? (
               <p className={styles.warning}>
                 有 {track.unmatchedLrcCount} 行 LRC 未能与歌词对应。原歌词保持不变，未对应的部分不会高亮。
               </p>
             ) : null}
+            {hasStaleSync ? (
+              <p className={styles.warning}>
+                原声或时间轴已经更换，已有跟唱录音可能不同步；可以继续回放或重录。
+              </p>
+            ) : null}
             {track.lrcText && track.lineTimings.length > 0 ? (
-              <p className={styles.hint}>点击任意已对齐的歌词行，可跳到该句在音频中的位置。</p>
+              <p className={styles.hint}>
+                点击歌词可跳到该句；每句可试听原声、跟唱或重录。逐句录音会同步替换学习页的同一句录音。
+              </p>
             ) : null}
           </div>
         ) : null}
@@ -529,72 +1078,170 @@ export function ReferenceTrackPage() {
         >
           {view.lines.map((line) => {
             const timing = track?.lineTimings.find((entry) => entry.lineId === line.line.id)
+            const lineRecording = lineRecordingFor(line.line.id)
             const isActive = activeLineId === line.line.id
-            const className = [styles.line, timing ? styles.lineClickable : '', isActive ? styles.lineActive : '']
+            const lineNumber = line.line.index + 1
+            const isRecordingLine =
+              recorder.activeTarget === lineRecordingTarget(line.line.id)
+            const rowClass = [
+              styles.line,
+              timing ? styles.lineClickable : '',
+              isActive ? styles.lineActive : '',
+              isRecordingLine ? styles.lineRecording : '',
+            ]
               .filter(Boolean)
               .join(' ')
 
-            const content = (
-              <>
-                <span className={styles.lineIndex} aria-hidden="true">
-                  {String(line.line.index + 1).padStart(2, '0')}
-                </span>
-                <span className={styles.lineText}>
-                  <JyutpingText line={line.annotation} />
-                </span>
-                {timing ? (
-                  <span className={styles.lineTime} aria-hidden="true">
-                    {formatDuration(timing.startMs)}
-                  </span>
-                ) : null}
-              </>
-            )
-
-            if (!timing) {
-              return (
-                <div
-                  key={line.line.id}
-                  className={className}
-                  ref={(node) => {
-                    if (node) lineRefs.current.set(line.line.id, node)
-                    else lineRefs.current.delete(line.line.id)
-                  }}
-                >
-                  {content}
-                </div>
-              )
-            }
-
             return (
-              <button
+              <article
                 key={line.line.id}
-                type="button"
-                className={className}
-                aria-label={`跳到 ${formatDuration(timing.startMs)}：${line.line.text}`}
-                aria-current={isActive ? 'true' : undefined}
+                className={rowClass}
                 ref={(node) => {
                   if (node) lineRefs.current.set(line.line.id, node)
                   else lineRefs.current.delete(line.line.id)
                 }}
-                onClick={() => seekToLine(timing)}
               >
-                {content}
-              </button>
+                {timing ? (
+                  <button
+                    type="button"
+                    className={styles.lineSeek}
+                    aria-label={`跳到 ${formatDuration(timing.startMs)}：${line.line.text}`}
+                    aria-current={isActive ? 'true' : undefined}
+                    disabled={busy}
+                    onClick={() => seekToLine(timing)}
+                  >
+                    <span className={styles.lineIndex} aria-hidden="true">
+                      {String(lineNumber).padStart(2, '0')}
+                    </span>
+                    <span className={styles.lineText}>
+                      <JyutpingText line={line.annotation} />
+                    </span>
+                    <span className={styles.lineTime} aria-hidden="true">
+                      {formatDuration(timing.startMs)}
+                    </span>
+                  </button>
+                ) : (
+                  <div className={styles.lineSeekStatic}>
+                    <span className={styles.lineIndex} aria-hidden="true">
+                      {String(lineNumber).padStart(2, '0')}
+                    </span>
+                    <span className={styles.lineText}>
+                      <JyutpingText line={line.annotation} />
+                    </span>
+                  </div>
+                )}
+
+                {timing ? (
+                  <div className={styles.lineActions}>
+                    <button
+                      type="button"
+                      className={styles.lineAction}
+                      aria-label={`试听第 ${lineNumber} 句原声`}
+                      title="试听这句原声"
+                      disabled={busy}
+                      onClick={() => {
+                        void playOriginalSegment(timing)
+                      }}
+                    >
+                      <Icon name="speaker" size={16} />
+                      原声
+                    </button>
+
+                    {lineRecording ? (
+                      <button
+                        type="button"
+                        className={styles.lineAction}
+                        aria-label={`跟唱第 ${lineNumber} 句`}
+                        title="播放这句的录音与原声"
+                        disabled={busy}
+                        onClick={() => playLineTake(line, timing)}
+                      >
+                        <Icon name="play" size={16} />
+                        跟唱
+                      </button>
+                    ) : null}
+
+                    <button
+                      type="button"
+                      className={[styles.lineAction, styles.lineRecordAction]
+                        .filter(Boolean)
+                        .join(' ')}
+                      aria-label={`${lineRecording ? '重录' : '录制'}第 ${lineNumber} 句`}
+                      title={lineRecording ? '重录这句' : '录制这句'}
+                      disabled={busy}
+                      onClick={() => requestLineRecording(line.line.id, lineNumber, timing)}
+                    >
+                      <Icon name="mic" size={16} />
+                      {lineRecording ? '重录' : '录音'}
+                    </button>
+
+                    {lineRecording ? (
+                      <span className={styles.lineTakeDuration}>
+                        {formatDuration(recordingDurationMs(lineRecording))}
+                      </span>
+                    ) : null}
+                    {isRecordingLine ? <span className={styles.liveBadge}>录音中</span> : null}
+                  </div>
+                ) : null}
+              </article>
             )
           })}
         </section>
 
         <footer className={styles.about}>
-          <h2 className={styles.aboutTitle}>关于原曲与版权</h2>
-          <p>参考音频和 LRC 都是你从本机导入的文件，只保存在这台设备的浏览器里，不会上传。</p>
+          <h2 className={styles.aboutTitle}>关于原曲、录音与版权</h2>
+          <p>参考音频、LRC 和你的跟唱录音都只保存在这台设备的浏览器里，不会上传。</p>
+          <p>跟唱录音建议戴耳机；外放时麦克风会把原声一起收进去，这是设备回声，不是应用混音。</p>
           <p>请仅导入你拥有使用授权的内容。CantoneSing 不分发歌曲、歌词或音频，也不提供流媒体、DRM 或下载来源。</p>
         </footer>
       </main>
 
       <ConfirmDialog
+        open={pendingRecord !== null}
+        title={
+          pendingRecord?.kind === 'full' ? '重新录制整段跟唱？' : '重新录制这一句？'
+        }
+        description={
+          pendingRecord?.kind === 'full'
+            ? '开始后会用新的整段跟唱替换当前录音。'
+            : '这一句原有的录音会被替换，学习页同一句也会更新。'
+        }
+        confirmLabel="开始重录"
+        onCancel={() => setPendingRecord(null)}
+        onConfirm={confirmPendingRecord}
+      />
+
+      <ConfirmDialog
+        open={deleteFullOpen}
+        title="删除整段跟唱？"
+        description="整段跟唱会从本机删除；逐句录音和学习页数据不受影响。"
+        confirmLabel="删除跟唱"
+        danger
+        busy={deletingFull}
+        onCancel={() => setDeleteFullOpen(false)}
+        onConfirm={() => {
+          void confirmDeleteFull()
+        }}
+      />
+
+      <ConfirmDialog
+        open={leaveOpen}
+        title="离开跟原曲？"
+        description={
+          savingTake
+            ? '录音正在保存。离开后已保存的部分仍会保留。'
+            : '正在录音，离开会丢弃这段未保存的录音。'
+        }
+        confirmLabel="放弃并离开"
+        danger
+        onCancel={() => setLeaveOpen(false)}
+        onConfirm={confirmLeave}
+      />
+
+      <ConfirmDialog
         open={removeOpen}
         title="移除参考音？"
-        description="这首歌的音频与 LRC 时间轴会从本机删除，学习页的逐句录音不受影响。"
+        description="这首歌的音频与 LRC 时间轴会从本机删除。逐句录音和整段跟唱会保留，但没有原声后不能做双轨回放。"
         confirmLabel="移除参考音"
         danger
         busy={removing}

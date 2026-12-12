@@ -21,6 +21,12 @@ export { createExportFullRecording, buildRecordingFileName } from './recordings/
 export type { ExportFullRecording } from './recordings/exportFullRecording'
 export type { SaveFullRecording, SaveFullRecordingInput } from './recordings/saveFullRecording'
 
+export { createSaveReferenceFullRecording } from './recordings/saveReferenceFullRecording'
+export type {
+  SaveReferenceFullRecording,
+  SaveReferenceFullRecordingInput,
+} from './recordings/saveReferenceFullRecording'
+
 export { createDeleteRecording } from './recordings/deleteRecording'
 export type { DeleteRecording } from './recordings/deleteRecording'
 

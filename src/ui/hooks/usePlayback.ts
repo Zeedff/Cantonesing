@@ -6,7 +6,12 @@ export interface PlaybackController {
   state: PlaybackState
   activeKey: string | null
   error: string | null
-  toggle: (key: string, clip: RecordedClip, playbackRate?: number) => Promise<void>
+  toggle: (
+    key: string,
+    clip: RecordedClip,
+    playbackRate?: number,
+    startAtMs?: number,
+  ) => Promise<void>
   stop: () => void
   clearError: () => void
 }
@@ -29,7 +34,12 @@ export function usePlayback(playback: AudioPlayback): PlaybackController {
   }, [playback])
 
   const toggle = useCallback(
-    async (key: string, clip: RecordedClip, playbackRate = 1): Promise<void> => {
+    async (
+      key: string,
+      clip: RecordedClip,
+      playbackRate = 1,
+      startAtMs = 0,
+    ): Promise<void> => {
       setError(null)
 
       if (activeKey === key && (state === 'playing' || state === 'loading')) {
@@ -39,7 +49,7 @@ export function usePlayback(playback: AudioPlayback): PlaybackController {
       }
 
       try {
-        await playback.play(clip, { playbackRate })
+        await playback.play(clip, { playbackRate, startAtMs })
         setActiveKey(key)
       } catch (playError) {
         setActiveKey(null)

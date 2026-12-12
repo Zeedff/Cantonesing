@@ -80,6 +80,32 @@ describe('SongPage', () => {
     expect(screen.queryByText('第一次录音前')).not.toBeInTheDocument()
   })
 
+  it('skips the reference lead-in when replaying a synced line take', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const study = await services.getStudyView(songId)
+    await services.saveLineRecording({
+      songId,
+      lineId: study.song.lines[0].id,
+      clip: {
+        bytes: new Uint8Array([1, 2, 3]).buffer,
+        mimeType: 'audio/webm;codecs=opus',
+        durationMs: 5_000,
+        sampleRate: 48000,
+        channelCount: 1,
+      },
+      referenceSync: { startMs: 1_000, vocalSkipMs: 1_800, referenceTrackUpdatedAt: 1 },
+    })
+    const user = userEvent.setup()
+
+    renderSong(services, songId)
+    await screen.findByText('已录 1 / 2 句')
+    expect(screen.getByText('0:03')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '回放录音' }))
+
+    expect(services.player.lastStartAtMs).toBe(1_800)
+  })
+
   it('saves Azure settings and uses natural line playback when configured', async () => {
     const services = createTestServices(dictionary())
     const songId = await seedSong(services)

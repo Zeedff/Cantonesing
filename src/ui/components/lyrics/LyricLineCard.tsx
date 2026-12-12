@@ -1,7 +1,7 @@
 import type { StudyLine } from '@application'
 import type { AnnotatedChar, Recording } from '@domain'
 import type { RecorderStatus } from '../../hooks/useRecorder'
-import { formatDuration } from '../../lib/messages'
+import { formatDuration, recordingDurationMs } from '../../lib/messages'
 import { LevelMeter } from '../audio/LevelMeter'
 import { RecordButton } from '../audio/RecordButton'
 import { RecordingTimer } from '../audio/RecordingTimer'
@@ -132,7 +132,7 @@ export function LyricLineCard({
                 >
                   <Icon name={isPlaying ? 'pause' : 'play'} size={18} />
                 </button>
-                <span className={styles.duration}>{formatDuration(recording.durationMs)}</span>
+                <span className={styles.duration}>{formatDuration(recordingDurationMs(recording))}</span>
               </>
             ) : null}
 

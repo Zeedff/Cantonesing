@@ -11,6 +11,13 @@ export type { SongRepository } from './ports/SongRepository'
 export type { PronunciationDictionary, DictionaryReading } from './ports/PronunciationDictionary'
 export type { AudioRecorder, RecordingOptions } from './ports/AudioRecorder'
 export type { AudioPlayback, PlaybackProgress } from './ports/AudioPlayback'
+export type {
+  LayeredPlayback,
+  LayeredPlaybackOptions,
+  LayeredPlaybackRequest,
+  LayeredProgress,
+  PlaybackLayer,
+} from './ports/LayeredPlayback'
 export type { PitchAnalyzer } from './ports/PitchAnalyzer'
 export type { PronunciationSource } from './ports/PronunciationSource'
 export type { SpeechSettingsStore } from './ports/SpeechSettingsStore'

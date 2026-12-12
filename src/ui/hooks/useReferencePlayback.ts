@@ -9,6 +9,8 @@ export interface ReferencePlaybackController {
   error: string | null
   isPlaying: boolean
   toggle: () => Promise<void>
+  playAt: (timeMs: number) => Promise<boolean>
+  getCurrentTimeMs: () => number
   seek: (timeMs: number) => void
   stop: () => void
   clearError: () => void
@@ -82,6 +84,23 @@ export function useReferencePlayback(
     }
   }, [currentTimeMs, playback, state, track])
 
+  const playAt = useCallback(
+    async (timeMs: number): Promise<boolean> => {
+      if (!track) return false
+      setError(null)
+      try {
+        await playback.play(clipFor(track), { startAtMs: timeMs })
+        return true
+      } catch (playError) {
+        setError(actionErrorMessage(playError))
+        return false
+      }
+    },
+    [playback, track],
+  )
+
+  const getCurrentTimeMs = useCallback(() => playback.getCurrentTimeMs(), [playback])
+
   const seek = useCallback(
     (timeMs: number): void => {
       setError(null)
@@ -103,6 +122,8 @@ export function useReferencePlayback(
     error,
     isPlaying: state === 'playing',
     toggle,
+    playAt,
+    getCurrentTimeMs,
     seek,
     stop,
     clearError,

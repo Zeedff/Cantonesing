@@ -395,7 +395,14 @@ export function SongPage() {
                   void handleStopRecording()
                 }}
                 onPlay={() => {
-                  if (recording) void playback.toggle(recording.id, recording)
+                  if (recording) {
+                    void playback.toggle(
+                      recording.id,
+                      recording,
+                      1,
+                      recording.referenceSync?.vocalSkipMs ?? 0,
+                    )
+                  }
                 }}
                 onDelete={() => requestDeleteRecording(line.line.id)}
                 onPlayStandardLine={() => {

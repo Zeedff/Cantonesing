@@ -5,6 +5,7 @@ import {
   type IdGenerator,
   type RecordedClip,
   type Recording,
+  type ReferenceSync,
   type SongRepository,
 } from '@domain'
 
@@ -19,10 +20,17 @@ export interface SaveLineRecordingInput {
   lineId: Id
   clip: RecordedClip
   previousId?: Id
+  referenceSync?: ReferenceSync
 }
 
 export function createSaveLineRecording({ repo, ids, clock }: SaveLineRecordingDeps) {
-  return async ({ songId, lineId, clip, previousId }: SaveLineRecordingInput): Promise<Recording> => {
+  return async ({
+    songId,
+    lineId,
+    clip,
+    previousId,
+    referenceSync,
+  }: SaveLineRecordingInput): Promise<Recording> => {
     const song = await repo.getSong(songId)
     if (!song) throw new NotFoundError('Song', songId)
     if (!song.lines.some((line) => line.id === lineId)) throw new NotFoundError('LyricLine', lineId)
@@ -37,6 +45,7 @@ export function createSaveLineRecording({ repo, ids, clock }: SaveLineRecordingD
       sizeBytes: clip.bytes.byteLength,
       createdAt: now,
       updatedAt: now,
+      ...(referenceSync ? { referenceSync } : {}),
       schemaVersion: 1,
     }
 

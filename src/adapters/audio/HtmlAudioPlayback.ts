@@ -34,22 +34,29 @@ export class HtmlAudioPlayback implements AudioPlayback {
       }
       const onError = () => {
         cleanup()
-        const error = new PlaybackError('这个浏览器无法播放该音频格式。', { cause: 'decode' })
-        this.setState('error')
-        reject(error)
+        reject(new PlaybackError('这个浏览器无法播放该音频格式。', { cause: 'decode' }))
+      }
+      const onCancelled = () => {
+        cleanup()
+        reject(new PlaybackError('播放已取消。', { cause: 'cancelled' }))
       }
       const cleanup = () => {
         audio.removeEventListener('loadedmetadata', onLoaded)
         audio.removeEventListener('error', onError)
+        audio.removeEventListener('emptied', onCancelled)
+        audio.removeEventListener('abort', onCancelled)
       }
       audio.addEventListener('loadedmetadata', onLoaded)
       audio.addEventListener('error', onError)
+      audio.addEventListener('emptied', onCancelled)
+      audio.addEventListener('abort', onCancelled)
     })
 
     audio.load()
     try {
       await metadata
     } catch (error) {
+      if (this.audio !== audio) return
       this.stop()
       throw error
     }
@@ -68,9 +75,17 @@ export class HtmlAudioPlayback implements AudioPlayback {
     this.stop()
     this.setState('loading')
     const audio = this.createAudio(clip)
+    audio.playbackRate = Math.max(0.5, Math.min(2, options.playbackRate ?? 1))
+    if (options.startAtMs !== undefined) {
+      const target = Math.max(0, options.startAtMs)
+      this.pendingSeekMs = target
+      this.currentTimeMs = target
+      this.emitProgress()
+    }
     try {
       await audio.play()
     } catch (error) {
+      if (this.audio !== audio) return
       this.setState('error')
       this.stop()
       throw new PlaybackError('无法播放这个音频，请检查浏览器是否支持该格式。', { cause: error })
@@ -134,10 +149,16 @@ export class HtmlAudioPlayback implements AudioPlayback {
   }
 
   getCurrentTimeMs(): number {
+    if (this.audio && Number.isFinite(this.audio.currentTime)) {
+      return this.audio.currentTime * 1000
+    }
     return this.currentTimeMs
   }
 
   getDurationMs(): number | null {
+    if (this.audio && Number.isFinite(this.audio.duration) && this.audio.duration > 0) {
+      return this.audio.duration * 1000
+    }
     return this.durationMs
   }
 
@@ -248,6 +269,7 @@ export class HtmlAudioPlayback implements AudioPlayback {
     try {
       await audio.play()
     } catch (error) {
+      if (this.audio !== audio) return
       this.setState('error')
       throw new PlaybackError('无法播放这个音频，请检查浏览器是否支持该格式。', { cause: error })
     }
