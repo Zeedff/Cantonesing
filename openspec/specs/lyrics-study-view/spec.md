@@ -58,9 +58,9 @@ The page SHALL provide a collapsible six-tone legend using LSHK tone numbers and
 
 ### Requirement: Whole-song recording is clearly deferred
 
-The page SHALL show a disabled whole-song recording section labeled as coming later, without pretending it is available.
+The page SHALL provide an entry to a dedicated full-passage recording screen instead of embedding recorder controls at the bottom of the study page.
 
 #### Scenario: Inspect the placeholder
 
 - **WHEN** the user reaches the bottom of the study page
-- **THEN** a disabled “整段录制” section explains that per-line practice is available now
+- **THEN** a “整段录制” entry card is visible above the lyric lines and opens the dedicated recording screen

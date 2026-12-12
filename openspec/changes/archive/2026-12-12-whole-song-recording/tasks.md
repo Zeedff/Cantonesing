@@ -13,5 +13,5 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Run `pnpm verify` and `pnpm check:spec`; browser-check a 5–10 second take, reload persistence, mutual exclusion with line recording/standard audio, and re-record/delete.
-- [ ] 3.2 Update `docs/STATUS.md`/`docs/DEVELOPMENT_PLAN.md`, archive this change, and release v0.3.0.
+- [x] 3.1 Run `pnpm verify` and `pnpm check:spec`; browser-check a 5–10 second take, reload persistence, mutual exclusion with line recording/standard audio, and re-record/delete.
+- [x] 3.2 Update `docs/STATUS.md`/`docs/DEVELOPMENT_PLAN.md`, archive this change, and release v0.3.0.
