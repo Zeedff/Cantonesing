@@ -12,7 +12,7 @@
 - [x] 2.1 Implement `ToJyutpingDictionary` with cached dynamic import and default/CJS interop, and verify integration tests resolve 銀行→`ngan4 hong4`, 行走→`hang4 zau2`, 長大/長短, 音樂/快樂, 重新/重量, 愛好/睡覺.
 - [x] 2.2 Implement `getStudyView` with a `FakeDictionary`, returning annotated lines, recordings, and progress; verify application tests cover a normal song and an unknown song ID.
 - [x] 2.3 Handle dictionary-load failure and unknown characters explicitly, and verify tests prove a failed import can be retried and a missing character does not throw.
-- [ ] 2.4 Run `pnpm build` and verify the lazy Jyutping chunk is at most 300 KB gzip; record the measured size in `docs/STATUS.md`.
+- [x] 2.4 Run `pnpm build` and verify the lazy Jyutping chunk is at most 300 KB gzip; record the measured size in `docs/STATUS.md`.
 
 ## 3. M3 — IndexedDB repository and song/recording use cases
 

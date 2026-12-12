@@ -4,6 +4,7 @@ export interface RecordingOptions {
   maxDurationMs?: number
   onLevel?: (level: number) => void
   onElapsed?: (elapsedMs: number) => void
+  onAutoStop?: (clip: RecordedClip) => void
 }
 
 export interface AudioRecorder {

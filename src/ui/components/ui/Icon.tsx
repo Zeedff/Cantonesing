@@ -1,0 +1,73 @@
+import type { ReactNode } from 'react'
+
+export type IconName =
+  | 'plus'
+  | 'trash'
+  | 'mic'
+  | 'stop'
+  | 'play'
+  | 'pause'
+  | 'back'
+  | 'chevron'
+  | 'alert'
+  | 'record'
+
+const paths: Record<IconName, ReactNode> = {
+  plus: <path d="M12 5v14M5 12h14" />,
+  trash: (
+    <>
+      <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13" />
+      <path d="M10 11v5M14 11v5" />
+    </>
+  ),
+  mic: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" />
+    </>
+  ),
+  stop: <rect x="7" y="7" width="10" height="10" rx="1.5" />,
+  play: <path d="M8 5.5v13l10-6.5z" />,
+  pause: (
+    <>
+      <path d="M9 6v12M15 6v12" />
+    </>
+  ),
+  back: <path d="M15 5l-7 7 7 7" />,
+  chevron: <path d="M6 9l6 6 6-6" />,
+  alert: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v5M12 16.5v.5" />
+    </>
+  ),
+  record: <circle cx="12" cy="12" r="7" />,
+}
+
+export function Icon({
+  name,
+  size = 20,
+  className,
+}: {
+  name: IconName
+  size?: number
+  className?: string
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {paths[name]}
+    </svg>
+  )
+}

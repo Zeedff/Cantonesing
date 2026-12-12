@@ -1,0 +1,361 @@
+import type { StudyView } from '@application'
+import type { RecordedClip, Recording } from '@domain'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { ToneLegend } from '../components/lyrics/ToneLegend'
+import { LyricLineCard } from '../components/lyrics/LyricLineCard'
+import { ConfirmDialog } from '../components/ui/ConfirmDialog'
+import { ErrorBanner } from '../components/ui/ErrorBanner'
+import { Icon } from '../components/ui/Icon'
+import { ProgressBar } from '../components/ui/ProgressBar'
+import { actionErrorMessage } from '../lib/messages'
+import { usePlayback } from '../hooks/usePlayback'
+import { useRecorder } from '../hooks/useRecorder'
+import { useServices } from '../providers/useServices'
+import styles from './SongPage.module.css'
+
+type LoadStatus = 'loading' | 'ready' | 'error'
+
+interface DeleteTarget {
+  lineId: string
+  recordingId: string
+  lineText: string
+}
+
+export function SongPage() {
+  const services = useServices()
+  const navigate = useNavigate()
+  const { songId } = useParams<{ songId: string }>()
+
+  const [view, setView] = useState<StudyView | null>(null)
+  const [status, setStatus] = useState<LoadStatus>('loading')
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [savingLineId, setSavingLineId] = useState<string | null>(null)
+  const [pendingRecordLineId, setPendingRecordLineId] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null)
+  const [deleting, setDeleting] = useState(false)
+
+  const playback = usePlayback(services.playback)
+
+  useEffect(() => {
+    let cancelled = false
+    if (!songId) return
+
+    services
+      .getStudyView(songId)
+      .then((nextView) => {
+        if (cancelled) return
+        setView(nextView)
+        setStatus('ready')
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return
+        setLoadError(actionErrorMessage(error))
+        setStatus('error')
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [services, songId, reloadKey])
+
+  useEffect(() => {
+    if (!view) return
+    document.title = `${view.song.title} · CantoneSing`
+    return () => {
+      document.title = 'CantoneSing'
+    }
+  }, [view])
+
+  function reload() {
+    setStatus('loading')
+    setLoadError(null)
+    setReloadKey((key) => key + 1)
+  }
+
+  function recordingFor(lineId: string): Recording | undefined {
+    return view?.recordings.find(
+      (recording) =>
+        recording.kind === 'user' &&
+        recording.scope.kind === 'line' &&
+        recording.scope.lineId === lineId,
+    )
+  }
+
+  async function persistRecording(lineId: string, clip: RecordedClip): Promise<void> {
+    const currentView = view
+    if (!currentView) return
+
+    setSavingLineId(lineId)
+    setActionError(null)
+
+    try {
+      const existing = currentView.recordings.find(
+        (recording) =>
+          recording.kind === 'user' &&
+          recording.scope.kind === 'line' &&
+          recording.scope.lineId === lineId,
+      )
+      await services.saveLineRecording({
+        songId: currentView.song.id,
+        lineId,
+        clip,
+        previousId: existing?.id,
+      })
+      setReloadKey((key) => key + 1)
+    } catch (error) {
+      setActionError(actionErrorMessage(error))
+    } finally {
+      setSavingLineId(null)
+    }
+  }
+
+  const recorder = useRecorder(services.recorder, {
+    maxDurationMs: 60_000,
+    onAutoStop: (lineId, clip) => {
+      void persistRecording(lineId, clip)
+    },
+  })
+
+  const recorderBusy = recorder.status !== 'idle' || savingLineId !== null
+
+  function requestRecord(lineId: string): void {
+    if (recorderBusy) return
+    playback.stop()
+
+    if (recordingFor(lineId)) {
+      setPendingRecordLineId(lineId)
+      return
+    }
+
+    void recorder.start(lineId)
+  }
+
+  function confirmReplaceRecording(): void {
+    const lineId = pendingRecordLineId
+    setPendingRecordLineId(null)
+    if (lineId) void recorder.start(lineId)
+  }
+
+  async function handleStopRecording(): Promise<void> {
+    const result = await recorder.stop()
+    if (result) await persistRecording(result.lineId, result.clip)
+  }
+
+  function requestDeleteRecording(lineId: string): void {
+    const recording = recordingFor(lineId)
+    if (!recording) return
+
+    const line = view?.song.lines.find((candidate) => candidate.id === lineId)
+    setDeleteTarget({
+      lineId,
+      recordingId: recording.id,
+      lineText: line?.text ?? '',
+    })
+  }
+
+  async function confirmDeleteRecording(): Promise<void> {
+    if (!deleteTarget) return
+
+    setDeleting(true)
+    setActionError(null)
+    try {
+      await services.deleteRecording(deleteTarget.recordingId)
+      setDeleteTarget(null)
+      setReloadKey((key) => key + 1)
+    } catch (error) {
+      setActionError(actionErrorMessage(error))
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  if (!songId) {
+    return (
+      <div className={styles.page}>
+        <header className={styles.header}>
+          <div className={styles.headerInner}>
+            <button type="button" className={styles.back} onClick={() => navigate('/')}>
+              <Icon name="back" size={18} />
+              歌曲库
+            </button>
+          </div>
+        </header>
+        <main className={styles.main}>
+          <ErrorBanner message="缺少歌曲 ID，无法打开这首歌。" />
+        </main>
+      </div>
+    )
+  }
+
+  if (status === 'loading') {
+    return (
+      <div className={styles.page}>
+        <header className={styles.header}>
+          <div className={styles.headerInner}>
+            <button type="button" className={styles.back} onClick={() => navigate('/')}>
+              <Icon name="back" size={18} />
+              歌曲库
+            </button>
+            <div className={styles.titleSkeleton} />
+          </div>
+        </header>
+        <main className={styles.main}>
+          <div className={styles.loading}>
+            <span />
+            <span />
+            <span />
+          </div>
+        </main>
+      </div>
+    )
+  }
+
+  if (status === 'error' || !view) {
+    return (
+      <div className={styles.page}>
+        <header className={styles.header}>
+          <div className={styles.headerInner}>
+            <button type="button" className={styles.back} onClick={() => navigate('/')}>
+              <Icon name="back" size={18} />
+              歌曲库
+            </button>
+          </div>
+        </header>
+        <main className={styles.main}>
+          <ErrorBanner message={loadError ?? '歌曲加载失败。'} onRetry={reload} />
+        </main>
+      </div>
+    )
+  }
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div className={styles.headerInner}>
+          <button type="button" className={styles.back} onClick={() => navigate('/')}>
+            <Icon name="back" size={18} />
+            歌曲库
+          </button>
+
+          <div className={styles.titleBlock}>
+            <h1 className={styles.title}>{view.song.title}</h1>
+            <p className={styles.progressText}>
+              已录 {view.recordedLineCount} / {view.totalLineCount} 句
+            </p>
+          </div>
+
+          <div className={styles.headerProgress}>
+            <ProgressBar
+              value={view.recordedLineCount}
+              total={view.totalLineCount}
+              label={`${view.song.title}：已录 ${view.recordedLineCount} / ${view.totalLineCount} 句`}
+            />
+          </div>
+        </div>
+      </header>
+
+      <main className={styles.main}>
+        <div className={styles.notices}>
+          {recorder.error ? (
+            <ErrorBanner message={recorder.error} onDismiss={recorder.clearError} />
+          ) : null}
+          {playback.error ? (
+            <ErrorBanner message={playback.error} onDismiss={playback.clearError} />
+          ) : null}
+          {actionError ? (
+            <ErrorBanner message={actionError} onDismiss={() => setActionError(null)} />
+          ) : null}
+        </div>
+
+        <ToneLegend />
+
+        <section className={styles.lines} aria-label="歌词与录音">
+          {view.lines.map((line) => {
+            const recording = recordingFor(line.line.id)
+            const isActiveRecorder = recorder.activeLineId === line.line.id
+            const isSaving = savingLineId === line.line.id
+            const disabled =
+              savingLineId !== null || (recorder.status !== 'idle' && !isActiveRecorder)
+
+            return (
+              <LyricLineCard
+                key={line.line.id}
+                line={line}
+                recording={recording}
+                recorderStatus={isActiveRecorder ? recorder.status : 'idle'}
+                isActiveRecorder={isActiveRecorder}
+                isSaving={isSaving}
+                isPlaying={
+                  Boolean(recording) &&
+                  playback.activeId === recording?.id &&
+                  playback.state === 'playing'
+                }
+                elapsedMs={isActiveRecorder ? recorder.elapsedMs : 0}
+                level={isActiveRecorder ? recorder.level : 0}
+                disabled={disabled}
+                onRecord={() => requestRecord(line.line.id)}
+                onStop={() => {
+                  void handleStopRecording()
+                }}
+                onPlay={() => {
+                  if (recording) void playback.toggle(recording)
+                }}
+                onDelete={() => requestDeleteRecording(line.line.id)}
+              />
+            )
+          })}
+        </section>
+
+        <section className={styles.fullRecording} aria-labelledby="full-recording-title">
+          <div>
+            <p className={styles.eyebrow}>Next version</p>
+            <h2 id="full-recording-title" className={styles.fullTitle}>
+              整段录制
+            </h2>
+            <p className={styles.fullDescription}>
+              录下整首或整段歌词并回放。当前版本请先按句练习。
+            </p>
+          </div>
+          <button type="button" className={styles.fullButton} disabled aria-disabled="true">
+            即将支持
+          </button>
+        </section>
+
+        <footer className={styles.about}>
+          <h2 className={styles.aboutTitle}>关于数据</h2>
+          <p>录音只保存在这台设备的浏览器里，不会上传到任何服务器。</p>
+          <p>
+            粤拼由 CanCLID ToJyutping（BSD-2-Clause）生成，词典数据来自 Rime-Cantonese（CC BY
+            4.0）。标注为词典本调，不处理连读变调。
+          </p>
+        </footer>
+      </main>
+
+      <ConfirmDialog
+        open={pendingRecordLineId !== null}
+        title="替换这句录音？"
+        description="开始新的录音后，会替换当前这句的旧录音。"
+        confirmLabel="开始重录"
+        onCancel={() => setPendingRecordLineId(null)}
+        onConfirm={confirmReplaceRecording}
+      />
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        title="删除这句录音？"
+        description={`「${deleteTarget?.lineText ?? ''}」的录音会被永久删除。`}
+        confirmLabel="删除录音"
+        danger
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => {
+          void confirmDeleteRecording()
+        }}
+      />
+    </div>
+  )
+}

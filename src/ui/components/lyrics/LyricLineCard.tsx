@@ -1,0 +1,118 @@
+import type { StudyLine } from '@application'
+import type { Recording } from '@domain'
+import type { RecorderStatus } from '../../hooks/useRecorder'
+import { formatDuration } from '../../lib/messages'
+import { LevelMeter } from '../audio/LevelMeter'
+import { RecordButton } from '../audio/RecordButton'
+import { RecordingTimer } from '../audio/RecordingTimer'
+import { Icon } from '../ui/Icon'
+import styles from './LyricLineCard.module.css'
+import { JyutpingText } from './JyutpingText'
+
+export function LyricLineCard({
+  line,
+  recording,
+  recorderStatus,
+  isActiveRecorder,
+  isSaving,
+  isPlaying,
+  elapsedMs,
+  level,
+  disabled,
+  onRecord,
+  onStop,
+  onPlay,
+  onDelete,
+}: {
+  line: StudyLine
+  recording?: Recording
+  recorderStatus: RecorderStatus
+  isActiveRecorder: boolean
+  isSaving: boolean
+  isPlaying: boolean
+  elapsedMs: number
+  level: number
+  disabled: boolean
+  onRecord: () => void
+  onStop: () => void
+  onPlay: () => void
+  onDelete: () => void
+}) {
+  const recordingNow = isActiveRecorder && recorderStatus === 'recording'
+  const cardClass = [
+    styles.card,
+    recordingNow ? styles.cardRecording : '',
+    isPlaying ? styles.cardPlaying : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  return (
+    <article className={cardClass} aria-label={`第 ${line.line.index + 1} 句`}>
+      <span className={styles.index} aria-hidden="true">
+        {String(line.line.index + 1).padStart(2, '0')}
+      </span>
+
+      <div className={styles.lyrics}>
+        <JyutpingText line={line.annotation} />
+      </div>
+
+      <div className={styles.controls}>
+        {isSaving ? <span className={styles.saving}>保存中…</span> : null}
+
+        {recordingNow ? (
+          <>
+            <div className={styles.live}>
+              <RecordingTimer elapsedMs={elapsedMs} />
+              <LevelMeter level={level} />
+            </div>
+            <RecordButton
+              status={recorderStatus}
+              hasRecording={Boolean(recording)}
+              disabled={false}
+              onClick={onStop}
+            />
+          </>
+        ) : (
+          <>
+            {recording ? (
+              <>
+                <button
+                  type="button"
+                  className={styles.iconButton}
+                  onClick={onPlay}
+                  disabled={disabled}
+                  aria-label={isPlaying ? '暂停回放' : '回放录音'}
+                  title={isPlaying ? '暂停回放' : '回放录音'}
+                >
+                  <Icon name={isPlaying ? 'pause' : 'play'} size={18} />
+                </button>
+                <span className={styles.duration}>{formatDuration(recording.durationMs)}</span>
+              </>
+            ) : null}
+
+            <RecordButton
+              status={isActiveRecorder ? recorderStatus : 'idle'}
+              hasRecording={Boolean(recording)}
+              disabled={disabled}
+              onClick={onRecord}
+            />
+
+            {recording ? (
+              <button
+                type="button"
+                className={styles.iconButton}
+                onClick={onDelete}
+                disabled={disabled}
+                aria-label="删除这句录音"
+                title="删除录音"
+              >
+                <Icon name="trash" size={18} />
+              </button>
+            ) : null}
+          </>
+        )}
+      </div>
+    </article>
+  )
+}

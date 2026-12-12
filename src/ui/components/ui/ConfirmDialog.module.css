@@ -1,0 +1,72 @@
+.dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.5);
+}
+
+.dialog::backdrop {
+  background: rgba(20, 16, 12, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.content {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.title {
+  font-family: var(--font-hanzi);
+  font-size: 1.2rem;
+}
+
+.description {
+  color: var(--color-muted);
+  font-family: var(--font-hanzi);
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.cancel,
+.confirm,
+.danger {
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border-radius: 999px;
+  border: 1px solid var(--color-outline);
+  font-weight: 600;
+}
+
+.cancel {
+  background: transparent;
+  color: var(--color-on-surface);
+}
+
+.confirm {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.danger {
+  border-color: var(--color-error);
+  background: var(--color-error);
+  color: #fff;
+}
+
+.cancel:disabled,
+.confirm:disabled,
+.danger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

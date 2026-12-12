@@ -1,0 +1,60 @@
+import type { AppServices } from '@application'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { FakeDictionary } from '../../test/fakes/FakeDictionary'
+import { createTestServices } from '../../test/fakes/testServices'
+import { ServicesProvider } from '../providers/ServicesProvider'
+import { SongPage } from './SongPage'
+
+function dictionary(): FakeDictionary {
+  return new FakeDictionary()
+    .set('銀行', [
+      { char: '銀', reading: 'ngan4' },
+      { char: '行', reading: 'hong4' },
+    ])
+    .set('行走', [
+      { char: '行', reading: 'hang4' },
+      { char: '走', reading: 'zau2' },
+    ])
+}
+
+async function seedSong(services: AppServices): Promise<string> {
+  const song = await services.createSong({ title: '测试歌曲', lyricsText: '銀行\n行走' })
+  return song.id
+}
+
+function renderSong(services: AppServices, songId: string) {
+  return render(
+    <ServicesProvider services={services}>
+      <MemoryRouter initialEntries={[`/songs/${songId}`]}>
+        <Routes>
+          <Route path="/songs/:songId" element={<SongPage />} />
+        </Routes>
+      </MemoryRouter>
+    </ServicesProvider>,
+  )
+}
+
+describe('SongPage', () => {
+  it('renders annotated lines and supports a line recording round trip', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const user = userEvent.setup()
+
+    renderSong(services, songId)
+
+    expect(await screen.findByRole('heading', { name: '测试歌曲' })).toBeInTheDocument()
+    expect(await screen.findByText(/粤拼：ngan4 hong4/)).toBeInTheDocument()
+    expect(screen.getByText('已录 0 / 2 句')).toBeInTheDocument()
+    expect(screen.getByText('整段录制')).toBeInTheDocument()
+
+    const recordButtons = await screen.findAllByRole('button', { name: '录音' })
+    await user.click(recordButtons[0])
+    await user.click(await screen.findByRole('button', { name: '停止' }))
+
+    expect(await screen.findByText('已录 1 / 2 句')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '回放录音' })).toBeInTheDocument()
+  })
+})

@@ -1,14 +1,19 @@
-import styles from './App.module.css'
+import type { AppServices } from '@application'
+import { LibraryPage } from '@ui/pages/LibraryPage'
+import { SongPage } from '@ui/pages/SongPage'
+import { ServicesProvider } from '@ui/providers/ServicesProvider'
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 
-export default function App() {
+export default function App({ services }: { services: AppServices }) {
   return (
-    <main className={styles.shell}>
-      <p className={styles.eyebrow}>Cantonese song practice</p>
-      <h1 className={styles.title}>CantoneSing</h1>
-      <p className={styles.lede}>
-        环境已就绪。歌词导入、逐字粤拼与按句录音将在 M1–M6 逐步接入。
-      </p>
-      <span className={styles.badge}>M0 · foundation</span>
-    </main>
+    <ServicesProvider services={services}>
+      <HashRouter>
+        <Routes>
+          <Route path="/" element={<LibraryPage />} />
+          <Route path="/songs/:songId" element={<SongPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </HashRouter>
+    </ServicesProvider>
   )
 }

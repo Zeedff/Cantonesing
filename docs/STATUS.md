@@ -1,6 +1,6 @@
 # CantoneSing Status
 
-- 当前里程碑：M3 — 完成；M2 仅剩构建 chunk 实测（待 UI 接入后测）；下一步 M4（组合根 + 歌曲库 UI）
+- 当前里程碑：M4–M6 实现完成（自动化测试通过）；M6 仅剩浏览器麦克风实测；下一步 M7 收尾
 - 已完成：
   - Vite + React + TypeScript 5.9.3 脚手架；运行时/开发依赖安装；`pnpm-lock.yaml` 生成
   - `AGENTS.md`（唯一权威契约）、`CLAUDE.md`（导入 AGENTS + Claude 专属）、`docs/adr/0001-layered-architecture.md`
@@ -13,15 +13,18 @@
   - M1：domain model、7 个端口、`parseLyrics`、纯 `annotateLine`；12 个单测通过
   - M2：`ToJyutpingDictionary`、`getStudyView`、词典失败重试与未知字处理；真实词典集成测试通过
   - M3：IndexedDB 四 store、`IdbSongRepository`、ID/时钟适配器、5 个用例、内存 fake；共 32 个测试通过
-  - `pnpm verify` 通过（含 build）
+  - M4：`createServices` 组合根、`ServicesProvider`、歌曲库（新建/示例/列表/删除/空状态）
+  - M5：学习页、逐字 Ruby、声调数字着色、六声调图例、响应式与读屏文本
+  - M6：`WebMediaRecorder`、`HtmlAudioPlayback`、`useRecorder`、`usePlayback`、录音/回放/重录/删除 UI
+  - 粤拼独立 chunk 279.88 KB gzip（预算 300 KB）；`pnpm verify` 通过；36 个测试通过
 - 下一步：
-  - M4：`src/app/createServices.ts` 组合根 + ServicesProvider + 歌曲库 UI
-  - 实现录音/播放适配器后补 M2 的 chunk 实测
+  - 归档 `v1-foundation`，创建 UI/录音与 release 的 OpenSpec 记录
+  - M7：README/NOTICE 完善、整段录制占位、最终可访问性检查、浏览器麦克风实测
   - （可选）把 Git 身份改为你的个人 `user.name` / `user.email`
 - 阻塞/需要用户：
   - OpenSpec `/openspec-*` skills 需要重启 Claude Code 或新开会话后生效
   - SessionStart hook 在本会话创建，可能需 `/hooks` 或重启后才会加载
   - 麦克风是否在虚拟机中可用需实测（说话 + 回放）
-- 最近验证：`pnpm verify` 通过（typecheck、lint、1 个测试、dependency-cruiser、build），2026-12-12
-- 活动 OpenSpec change：`v1-foundation`（规划 4/4 完成，待实现）
+- 最近验证：`pnpm verify` 通过（typecheck、lint、36 个测试、dependency-cruiser、build），2026-12-12
+- 活动 OpenSpec change：`v1-foundation`（实现完成，待归档）
 - 已知风险：VM 麦克风可能未透传；Firefox 130 录音 MIME 以运行时为准；TS 必须保持 5.9.x

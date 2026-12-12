@@ -1,0 +1,212 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 12% -10%, var(--color-primary-soft), transparent 36rem),
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--color-primary) 8%, transparent), transparent 30rem),
+    var(--color-surface);
+}
+
+.hero {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-6);
+}
+
+.heroTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.brandMark {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.brandName {
+  font-family: var(--font-latin);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.newButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.newButton:hover {
+  filter: brightness(1.05);
+}
+
+.heroCopy {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: clamp(48px, 9vw, 96px);
+  max-width: 760px;
+}
+
+.eyebrow {
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.headline {
+  font-family: var(--font-hanzi);
+  font-size: clamp(2.35rem, 6.5vw, 4.6rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+}
+
+.lede {
+  max-width: 38rem;
+  color: var(--color-muted);
+  font-family: var(--font-hanzi);
+  font-size: 1rem;
+  line-height: 1.9;
+}
+
+.main {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-5) var(--space-7);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.library {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.libraryHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.libraryTitle {
+  font-family: var(--font-hanzi);
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
+}
+
+.count {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.loading {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.loading span {
+  display: block;
+  height: 116px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    100deg,
+    var(--color-surface-raised) 20%,
+    var(--color-surface-sunken) 40%,
+    var(--color-surface-raised) 60%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.primaryAction,
+.secondaryAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.primaryAction {
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.secondaryAction {
+  border: 1px solid var(--color-outline);
+  background: transparent;
+  color: var(--color-on-surface);
+}
+
+.footer {
+  margin-top: auto;
+  padding: var(--space-6) var(--space-5);
+  border-top: 1px solid var(--color-outline);
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding-top: var(--space-4);
+  }
+
+  .heroCopy {
+    margin-top: var(--space-7);
+  }
+
+  .newButton span {
+    display: none;
+  }
+}

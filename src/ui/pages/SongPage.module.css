@@ -1,0 +1,202 @@
+.page {
+  min-height: 100dvh;
+  background:
+    radial-gradient(circle at 100% -10%, var(--color-primary-soft), transparent 32rem),
+    var(--color-surface);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--color-outline);
+  background: color-mix(in srgb, var(--color-surface) 86%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.headerInner {
+  width: min(880px, 100%);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-5);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(140px, 220px);
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 0.84rem;
+}
+
+.back:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.titleBlock {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-family: var(--font-hanzi);
+  font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progressText {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.headerProgress {
+  width: 100%;
+}
+
+.main {
+  width: min(880px, 100%);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-5) var(--space-7);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.notices:empty {
+  display: none;
+}
+
+.notices {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lines {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.fullRecording {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  padding: var(--space-5);
+  border: 1px dashed var(--color-outline);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-surface-raised) 70%, transparent);
+}
+
+.eyebrow {
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.fullTitle {
+  margin-top: 2px;
+  font-family: var(--font-hanzi);
+  font-size: 1.05rem;
+}
+
+.fullDescription {
+  margin-top: var(--space-1);
+  color: var(--color-muted);
+  font-family: var(--font-hanzi);
+  font-size: 0.86rem;
+}
+
+.fullButton {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-outline);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  opacity: 0.7;
+}
+
+.about {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-outline);
+  color: var(--color-muted);
+  font-size: 0.76rem;
+  line-height: 1.8;
+}
+
+.aboutTitle {
+  color: var(--color-on-surface);
+  font-family: var(--font-hanzi);
+  font-size: 0.9rem;
+}
+
+.loading {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.loading span {
+  display: block;
+  height: 96px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    100deg,
+    var(--color-surface-raised) 20%,
+    var(--color-surface-sunken) 40%,
+    var(--color-surface-raised) 60%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.titleSkeleton {
+  width: min(320px, 60vw);
+  height: 24px;
+  border-radius: 8px;
+  background: var(--color-surface-sunken);
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .headerInner {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .headerProgress {
+    grid-column: 1 / -1;
+  }
+
+  .fullRecording {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
