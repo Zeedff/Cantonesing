@@ -4,22 +4,33 @@ import {
   createDeleteSong,
   createGetStudyView,
   createListSongSummaries,
+  createPronunciationService,
   createSaveLineRecording,
   type AppServices,
 } from '@application'
 import type { PronunciationDictionary } from '@domain'
 import { FakeDictionary } from './FakeDictionary'
 import { FakePlayer } from './FakePlayer'
+import { FakePronunciationSource, FakeSpeechSettingsStore } from './FakePronunciation'
 import { FakeRecorder } from './FakeRecorder'
 import { InMemorySongRepository } from './InMemorySongRepository'
 import { FakeClock, FakeIdGenerator } from './system'
 
+export interface TestServices extends AppServices {
+  pronunciationSource: FakePronunciationSource
+  naturalPronunciationSource: FakePronunciationSource
+  speechSettingsStore: FakeSpeechSettingsStore
+}
+
 export function createTestServices(
   dictionary: PronunciationDictionary = new FakeDictionary(),
-): AppServices {
+): TestServices {
   const repo = new InMemorySongRepository()
   const ids = new FakeIdGenerator()
   const clock = new FakeClock(1_000)
+  const pronunciationSource = new FakePronunciationSource()
+  const naturalPronunciationSource = new FakePronunciationSource('azure-test')
+  const speechSettings = new FakeSpeechSettingsStore()
 
   return {
     listSongSummaries: createListSongSummaries({ repo }),
@@ -28,7 +39,16 @@ export function createTestServices(
     getStudyView: createGetStudyView({ repo, dictionary }),
     saveLineRecording: createSaveLineRecording({ repo, ids, clock }),
     deleteRecording: createDeleteRecording({ repo }),
+    pronunciation: createPronunciationService({
+      syllables: pronunciationSource,
+      natural: naturalPronunciationSource,
+      settings: speechSettings,
+    }),
+    speechSettings,
     recorder: new FakeRecorder(),
     playback: new FakePlayer(),
+    pronunciationSource,
+    naturalPronunciationSource,
+    speechSettingsStore: speechSettings,
   }
 }

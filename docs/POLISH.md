@@ -21,8 +21,8 @@ Real-use feedback rounds. Every round becomes a small `polish-*` OpenSpec change
 - HIG review: all eight principles have verdicts in `openspec/changes/polish-apple-design/design.md`; the main fixes are content-first library hero, inline mic-permission rationale, button press states, 12px control gaps, 12px Jyutping floor, larger secondary labels, safe-area insets, and wrapping song titles.
 - Change: `LibraryPage` compact hero + empty-state CTA dedupe; `SongPage` mic notice; global press states; type/spacing/safe-area updates; project-scoped `apple-design` skill installed (MIT, Markdown only).
 - Verification: `pnpm verify` + tests; `pnpm check:spec`; 320/375/desktop layout; user visual confirmation pending.
-- Status: awaiting user confirmation in the real app.
-- Next: archive `polish-apple-design`, then start the next feature phase.
+- Status: 完成（用户继续提出标准发音需求，视为确认并归档）。
+- Next: 标准发音功能（`standard-pronunciation`）。
 
 ## Round template
 

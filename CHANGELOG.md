@@ -2,6 +2,12 @@
 
 All notable changes to CantoneSing are recorded here. The format follows Keep a Changelog; versions use semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- Standard Cantonese reference playback: offline jyutnet syllable audio per character, line-level playback, optional Azure natural line speech with HiuMaan/WanLung/HiuGaai voices, and local pronunciation settings.
+
 ## [0.1.0] - 2026-12-12
 
 ### Added

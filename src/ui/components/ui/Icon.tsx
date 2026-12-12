@@ -11,6 +11,7 @@ export type IconName =
   | 'chevron'
   | 'alert'
   | 'record'
+  | 'speaker'
 
 const paths: Record<IconName, ReactNode> = {
   plus: <path d="M12 5v14M5 12h14" />,
@@ -42,6 +43,12 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   record: <circle cx="12" cy="12" r="7" />,
+  speaker: (
+    <>
+      <path d="M4 9h4l5-4v14l-5-4H4z" />
+      <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
+    </>
+  ),
 }
 
 export function Icon({

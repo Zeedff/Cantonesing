@@ -1,6 +1,7 @@
 export * from './model/song'
 export * from './model/audio'
 export * from './model/jyutping'
+export * from './model/pronunciation'
 export * from './model/errors'
 
 export type { IdGenerator } from './ports/IdGenerator'
@@ -10,6 +11,8 @@ export type { PronunciationDictionary, DictionaryReading } from './ports/Pronunc
 export type { AudioRecorder, RecordingOptions } from './ports/AudioRecorder'
 export type { AudioPlayback } from './ports/AudioPlayback'
 export type { PitchAnalyzer } from './ports/PitchAnalyzer'
+export type { PronunciationSource } from './ports/PronunciationSource'
+export type { SpeechSettingsStore } from './ports/SpeechSettingsStore'
 
 export { parseLyrics } from './lyrics/parseLyrics'
 export { annotateLine, splitReading } from './jyutping/annotate'

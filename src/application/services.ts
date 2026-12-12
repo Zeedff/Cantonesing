@@ -1,4 +1,5 @@
-import type { AudioPlayback, AudioRecorder } from '@domain'
+import type { AudioPlayback, AudioRecorder, SpeechSettingsStore } from '@domain'
+import type { PronunciationService } from './pronunciation/getPronunciation'
 import type { DeleteRecording } from './recordings/deleteRecording'
 import type { SaveLineRecording } from './recordings/saveLineRecording'
 import type { CreateSong } from './songs/createSong'
@@ -13,6 +14,8 @@ export interface AppServices {
   getStudyView: GetStudyView
   saveLineRecording: SaveLineRecording
   deleteRecording: DeleteRecording
+  pronunciation: PronunciationService
+  speechSettings: SpeechSettingsStore
   recorder: AudioRecorder
   playback: AudioPlayback
 }

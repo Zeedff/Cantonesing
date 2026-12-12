@@ -36,3 +36,6 @@ test-results
 *.sln
 *.sw?
 
+
+# Downloaded jyutnet syllable bank (run pnpm setup:audio)
+public/audio/jyutnet/

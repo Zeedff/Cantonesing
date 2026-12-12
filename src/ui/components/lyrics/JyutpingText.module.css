@@ -36,6 +36,50 @@
   height: 0;
 }
 
+.interactive {
+  /* Keep the same inline rhythm while making Han characters tappable. */
+  line-height: 2.45;
+}
+
+.charButton {
+  display: inline;
+  padding: 2px 3px;
+  margin: -2px -3px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  vertical-align: baseline;
+  cursor: pointer;
+}
+
+.charButton:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+}
+
+.charButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.charActive {
+  background: var(--color-primary-soft);
+  box-shadow: inset 0 -2px 0 var(--color-primary);
+}
+
+.charLoading {
+  animation: charPulse 0.9s ease-in-out infinite;
+}
+
+@keyframes charPulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
 .unknown {
   color: var(--color-error);
   font-weight: 700;

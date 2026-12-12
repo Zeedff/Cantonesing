@@ -81,6 +81,26 @@
   cursor: not-allowed;
 }
 
+.referenceButton {
+  border-color: color-mix(in srgb, var(--color-primary) 28%, var(--color-outline));
+  color: var(--color-primary);
+}
+
+.referenceActive {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.spinnerIcon {
+  animation: referencePulse 0.9s ease-in-out infinite;
+}
+
+@keyframes referencePulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
 .duration {
   color: var(--color-muted);
   font-family: var(--font-latin);

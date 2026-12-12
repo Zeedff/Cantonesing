@@ -1,15 +1,17 @@
 import type { StudyView } from '@application'
-import type { RecordedClip, Recording } from '@domain'
+import type { AnnotatedChar, RecordedClip, Recording } from '@domain'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ToneLegend } from '../components/lyrics/ToneLegend'
 import { LyricLineCard } from '../components/lyrics/LyricLineCard'
+import { PronunciationSettingsDialog } from '../components/settings/PronunciationSettingsDialog'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { ErrorBanner } from '../components/ui/ErrorBanner'
 import { Icon } from '../components/ui/Icon'
 import { ProgressBar } from '../components/ui/ProgressBar'
 import { actionErrorMessage } from '../lib/messages'
 import { usePlayback } from '../hooks/usePlayback'
+import { usePronunciation } from '../hooks/usePronunciation'
 import { useRecorder } from '../hooks/useRecorder'
 import { useServices } from '../providers/useServices'
 import styles from './SongPage.module.css'
@@ -38,8 +40,10 @@ export function SongPage() {
   const [pendingRecordLineId, setPendingRecordLineId] = useState<string | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
 
   const playback = usePlayback(services.playback)
+  const pronunciation = usePronunciation(services.pronunciation, playback)
 
   useEffect(() => {
     let cancelled = false
@@ -125,7 +129,7 @@ export function SongPage() {
 
   function requestRecord(lineId: string): void {
     if (recorderBusy) return
-    playback.stop()
+    pronunciation.stop()
 
     if (recordingFor(lineId)) {
       setPendingRecordLineId(lineId)
@@ -279,6 +283,12 @@ export function SongPage() {
           {playback.error ? (
             <ErrorBanner message={playback.error} onDismiss={playback.clearError} />
           ) : null}
+          {pronunciation.error ? (
+            <ErrorBanner message={pronunciation.error} onDismiss={pronunciation.clearError} />
+          ) : null}
+          {pronunciation.notice ? (
+            <ErrorBanner message={pronunciation.notice} onDismiss={pronunciation.clearNotice} />
+          ) : null}
           {actionError ? (
             <ErrorBanner message={actionError} onDismiss={() => setActionError(null)} />
           ) : null}
@@ -311,7 +321,21 @@ export function SongPage() {
             const isActiveRecorder = recorder.activeLineId === line.line.id
             const isSaving = savingLineId === line.line.id
             const disabled =
-              savingLineId !== null || (recorder.status !== 'idle' && !isActiveRecorder)
+              savingLineId !== null ||
+              pronunciation.loadingKey !== null ||
+              (recorder.status !== 'idle' && !isActiveRecorder)
+
+            const syllables = line.annotation.chars.flatMap((char) =>
+              char.syllables.map((syllable) => syllable.syllable),
+            )
+            const lineKey = `std:line:${line.line.id}`
+            const charPrefix = `std:char:${line.line.id}:`
+            const activeCharKey =
+              playback.activeKey?.startsWith(charPrefix) ? playback.activeKey : null
+            const loadingCharKey =
+              pronunciation.loadingKey?.startsWith(charPrefix)
+                ? pronunciation.loadingKey
+                : null
 
             return (
               <LyricLineCard
@@ -323,8 +347,16 @@ export function SongPage() {
                 isSaving={isSaving}
                 isPlaying={
                   Boolean(recording) &&
-                  playback.activeId === recording?.id &&
+                  playback.activeKey === recording?.id &&
                   playback.state === 'playing'
+                }
+                isStandardLineActive={playback.activeKey === lineKey}
+                isStandardLineLoading={pronunciation.loadingKey === lineKey}
+                activeCharIndex={
+                  activeCharKey ? Number(activeCharKey.slice(charPrefix.length)) : null
+                }
+                loadingCharIndex={
+                  loadingCharKey ? Number(loadingCharKey.slice(charPrefix.length)) : null
                 }
                 elapsedMs={isActiveRecorder ? recorder.elapsedMs : 0}
                 level={isActiveRecorder ? recorder.level : 0}
@@ -334,9 +366,22 @@ export function SongPage() {
                   void handleStopRecording()
                 }}
                 onPlay={() => {
-                  if (recording) void playback.toggle(recording)
+                  if (recording) void playback.toggle(recording.id, recording)
                 }}
                 onDelete={() => requestDeleteRecording(line.line.id)}
+                onPlayStandardLine={() => {
+                  void pronunciation.playLine(line.line.id, line.line.text, syllables)
+                }}
+                onPlayChar={(charIndex: number, char: AnnotatedChar) => {
+                  if (char.reading) {
+                    void pronunciation.playCharacter(
+                      line.line.id,
+                      charIndex,
+                      char.char,
+                      char.reading,
+                    )
+                  }
+                }}
               />
             )
           })}
@@ -362,10 +407,23 @@ export function SongPage() {
           <p>录音只保存在这台设备的浏览器里，不会上传到任何服务器。</p>
           <p>
             粤拼由 CanCLID ToJyutping（BSD-2-Clause）生成，词典数据来自 Rime-Cantonese（CC BY
-            4.0）。标注为词典本调，不处理连读变调。
+            4.0）。单字标准发音来自粵音資料集叢（CC BY 4.0）；整行可选用 Azure 神经语音。
+            标注为词典本调，不处理连读变调。
           </p>
+          <button
+            type="button"
+            className={styles.settingsButton}
+            onClick={() => setSettingsOpen(true)}
+          >
+            <Icon name="speaker" size={16} />
+            发音设置
+          </button>
         </footer>
       </main>
+
+      {settingsOpen ? (
+        <PronunciationSettingsDialog open onClose={() => setSettingsOpen(false)} />
+      ) : null}
 
       <ConfirmDialog
         open={pendingRecordLineId !== null}

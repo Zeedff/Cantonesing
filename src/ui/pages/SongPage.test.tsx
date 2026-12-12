@@ -46,10 +46,27 @@ describe('SongPage', () => {
     renderSong(services, songId)
 
     expect(await screen.findByRole('heading', { name: '测试歌曲' })).toBeInTheDocument()
-    expect(await screen.findByText(/粤拼：ngan4 hong4/)).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: '播放「銀」的读音 ngan4' }),
+    ).toBeInTheDocument()
     expect(screen.getByText('已录 0 / 2 句')).toBeInTheDocument()
     expect(screen.getByText('第一次录音前')).toBeInTheDocument()
     expect(screen.getByText('整段录制')).toBeInTheDocument()
+
+    const lineButtons = await screen.findAllByRole('button', { name: '播放整行标准读音' })
+    await user.click(lineButtons[0])
+    expect(services.pronunciationSource.targets.at(-1)).toMatchObject({
+      kind: 'line',
+      syllables: ['ngan4', 'hong4'],
+    })
+    expect(await screen.findByRole('button', { name: '暂停整行标准读音' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: '播放「銀」的读音 ngan4' }))
+    expect(services.pronunciationSource.targets.at(-1)).toMatchObject({
+      kind: 'character',
+      char: '銀',
+      reading: 'ngan4',
+    })
 
     const recordButtons = await screen.findAllByRole('button', { name: '录音' })
     await user.click(recordButtons[0])
@@ -58,5 +75,29 @@ describe('SongPage', () => {
     expect(await screen.findByText('已录 1 / 2 句')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '回放录音' })).toBeInTheDocument()
     expect(screen.queryByText('第一次录音前')).not.toBeInTheDocument()
+  })
+
+  it('saves Azure settings and uses natural line playback when configured', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const user = userEvent.setup()
+
+    renderSong(services, songId)
+    await screen.findByRole('heading', { name: '测试歌曲' })
+
+    await user.click(screen.getByRole('button', { name: '发音设置' }))
+    await user.type(screen.getByLabelText('Azure Speech key'), 'test-key')
+    await user.selectOptions(screen.getByLabelText('音色'), 'zh-HK-WanLungNeural')
+    await user.click(screen.getByRole('button', { name: '保存设置' }))
+
+    expect(services.speechSettingsStore.settings).toMatchObject({
+      azureKey: 'test-key',
+      azureVoiceId: 'zh-HK-WanLungNeural',
+    })
+
+    const lineButtons = await screen.findAllByRole('button', { name: '播放整行标准读音' })
+    await user.click(lineButtons[0])
+
+    expect(services.naturalPronunciationSource.targets).toHaveLength(1)
   })
 })

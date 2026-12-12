@@ -1,31 +1,22 @@
 # CantoneSing Status
 
-- 当前里程碑：**v0.1.0 已发布**；当前进入体验打磨 **P2（Apple HIG）**，待用户视觉确认
-- 体验打磨流程已固化到 `AGENTS.md` 与 `docs/DEVELOPMENT_PLAN.md`，每轮记录在 `docs/POLISH.md`
+- 当前里程碑：**v0.2 标准粤语发音** — 代码/测试完成；真实浏览器离线验收与 Azure key 实测进行中
 - 已完成：
-  - M0：脚手架、分层约束、文档、Git hooks、OpenSpec、SessionStart hook、项目 memory
-  - M1：domain model、端口、歌词解析、纯粤拼标注
-  - M2：`ToJyutpingDictionary`、学习视图用例、真实词典集成测试；粤拼 chunk 279.88 KB gzip
-  - M3：IndexedDB 四 store、仓储、ID/时钟、5 个用例、内存 fake；级联/替换测试
-  - M4：组合根、ServicesProvider、歌曲库（创建/示例/列表/删除/空状态/错误重试）
-  - M5：学习页、逐字 Ruby、声调数字着色、六声调图例、响应式、读屏文本、整段录制占位
-  - M6：录音/回放/重录/删除、60s 自动停止、电平表、权限错误、单录音/单播放协调
-  - 用户已完成真实浏览器与麦克风验收（录音、回放、刷新持久化）
-  - OpenSpec：7 个主规格；`v1-foundation`、`v1-ui-recording`、`v1-release` 均已归档
-  - `pnpm verify` 通过：typecheck + lint + 36 tests + dependency-cruiser + build
-  - `pnpm check:spec` 通过：7 specs strict validation
-- 下一步（后续版本）：
-  - 整段录制/回放
-  - LRC + 原曲/伴奏音频
-  - 音准比对（PitchAnalyzer 接口已预留）
-  - 多音字候选、读音覆盖、声调符号显示
-  - Capacitor 移动端与数据导入导出
-- 无需用户处理：
-  - 浏览器/麦克风验收已由用户完成
-  - Git 提交身份仍为仓库本地临时 `CantoneSing Dev <dev@cantonesing.local>`；如要改为个人身份，可后续设置（旧提交不改）
-  - OpenSpec `/openspec-*` 与 SessionStart hook 已在当前会话生效；新克隆需 `git config core.hooksPath .githooks`
-- 最近验证：`pnpm verify` 通过（36 tests，2026-12-12）；`pnpm check:spec` 通过（7 specs）
-- 活动 OpenSpec change：`polish-apple-design`（实现完成，待用户视觉确认后归档）
-- 已安装 skill：`apple-design`（项目级，MIT，Markdown 参考；`/apple-design`）
-- 已归档 OpenSpec change：`2026-12-12-v1-foundation`、`2026-12-12-v1-ui-recording`、`2026-12-12-v1-release`、`2026-12-12-polish-jyutping-spacing`
-- 已知风险：Safari/iOS 尚未实测；标注为词典本调、不处理变调；清除站点数据会删除本地歌曲与录音
+  - v0.1.0 的歌曲库、逐字粤拼、按句录音/回放、本地持久化、Apple HIG 打磨
+  - jyutnet 离线粤语音节库（5,358 个香港男声，CC BY 4.0，约 22 MB）；`pnpm setup:audio`
+  - `PronunciationSource` / `SpeechSettingsStore` 端口；单字精确读音、整行离线拼接、内存缓存
+  - 学习页行级喇叭、点字发声、roving tabindex、与录音共享单播放器
+  - Azure 整行自然语音（默认 `zh-HK-HiuMaanNeural`，可切 WanLung/HiuGaai）；发音设置弹窗、本地 key、失败回退
+  - `pnpm verify` 通过：typecheck + lint + **54 tests** + dependency-cruiser + build；Azure SDK 懒加载 chunk 约 78 KB gzip
+  - `pnpm check:spec` 通过（含 `standard-pronunciation` change）
+- 下一步：
+  - 真实浏览器离线验收：`pnpm setup:audio` → `pnpm dev` → 点字 `要`/`會`、整行喇叭、录音互斥
+  - 你提供 Azure Speech **key + region** 后，在“发音设置”里实测 HiuMaan/WanLung、清 key 回退
+  - 验收后归档 `standard-pronunciation`，更新版本/tag
+- 阻塞/需要用户：
+  - Azure key + region（可选；不配也能用离线 jyutnet 单字/整行）
+  - 320px 下字符点击密度是否合适需要你实测
+- 最近验证：`pnpm verify`（54 tests）与 `pnpm check:spec` 通过，2026-12-12
+- 活动 OpenSpec change：`standard-pronunciation`（实现完成，待浏览器验收）
+- 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`
+- 已知限制：jyutnet 只有男声、整行拼接不自然；Azure 整行文本会发送到 Microsoft；Safari/iOS <18.4 的 Ogg Opus 待适配

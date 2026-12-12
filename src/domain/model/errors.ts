@@ -67,3 +67,26 @@ export class PlaybackError extends DomainError {
     super('playback', message, options)
   }
 }
+
+export type PronunciationErrorCode =
+  | 'missing-assets'
+  | 'missing-syllable'
+  | 'not-configured'
+  | 'auth'
+  | 'network'
+  | 'quota'
+  | 'unsupported'
+  | 'unknown'
+
+export class PronunciationError extends DomainError {
+  readonly pronunciationCode: PronunciationErrorCode
+
+  constructor(
+    pronunciationCode: PronunciationErrorCode,
+    message: string,
+    options?: { cause?: unknown },
+  ) {
+    super(`pronunciation-${pronunciationCode}`, message, options)
+    this.pronunciationCode = pronunciationCode
+  }
+}

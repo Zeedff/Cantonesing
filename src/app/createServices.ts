@@ -1,6 +1,9 @@
 import { HtmlAudioPlayback } from '@adapters/audio/HtmlAudioPlayback'
 import { WebMediaRecorder } from '@adapters/audio/WebMediaRecorder'
 import { ToJyutpingDictionary } from '@adapters/jyutping/ToJyutpingDictionary'
+import { AzureSpeechPronunciationSource } from '@adapters/pronunciation/AzureSpeechPronunciationSource'
+import { JyutnetPronunciationSource } from '@adapters/pronunciation/JyutnetPronunciationSource'
+import { LocalStorageSpeechSettingsStore } from '@adapters/settings/LocalStorageSpeechSettingsStore'
 import { IdbSongRepository } from '@adapters/storage/IdbSongRepository'
 import { CryptoIdGenerator } from '@adapters/system/CryptoIdGenerator'
 import { SystemClock } from '@adapters/system/SystemClock'
@@ -10,6 +13,7 @@ import {
   createDeleteSong,
   createGetStudyView,
   createListSongSummaries,
+  createPronunciationService,
   createSaveLineRecording,
   type AppServices,
 } from '@application'
@@ -19,6 +23,9 @@ export function createServices(): AppServices {
   const dictionary = new ToJyutpingDictionary()
   const ids = new CryptoIdGenerator()
   const clock = new SystemClock()
+  const speechSettings = new LocalStorageSpeechSettingsStore()
+  const syllables = new JyutnetPronunciationSource()
+  const natural = new AzureSpeechPronunciationSource(speechSettings)
 
   return {
     listSongSummaries: createListSongSummaries({ repo }),
@@ -27,6 +34,12 @@ export function createServices(): AppServices {
     getStudyView: createGetStudyView({ repo, dictionary }),
     saveLineRecording: createSaveLineRecording({ repo, ids, clock }),
     deleteRecording: createDeleteRecording({ repo }),
+    pronunciation: createPronunciationService({
+      syllables,
+      natural,
+      settings: speechSettings,
+    }),
+    speechSettings,
     recorder: new WebMediaRecorder(),
     playback: new HtmlAudioPlayback(),
   }

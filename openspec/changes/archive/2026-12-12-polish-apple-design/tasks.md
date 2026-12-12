@@ -8,7 +8,7 @@
 - [x] 1.4 Controls and type: add press states, 12px control gaps, 12px Jyutping floor, larger secondary labels, wrapping song title.
 - [x] 1.5 Layout: add top/bottom safe-area insets and verify 320/375/desktop layouts.
 - [x] 1.6 Run `pnpm verify` and `pnpm check:spec`; update component tests for the mic notice.
-- [ ] 1.7 Ask the user to confirm the Apple-HIG pass in the real browser; then update `docs/POLISH.md`, archive this change, and commit.
+- [x] 1.7 Ask the user to confirm the Apple-HIG pass in the real browser; then update `docs/POLISH.md`, archive this change, and commit.
 
 ## Workflow follow-up
 

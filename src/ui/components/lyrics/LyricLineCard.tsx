@@ -1,5 +1,5 @@
 import type { StudyLine } from '@application'
-import type { Recording } from '@domain'
+import type { AnnotatedChar, Recording } from '@domain'
 import type { RecorderStatus } from '../../hooks/useRecorder'
 import { formatDuration } from '../../lib/messages'
 import { LevelMeter } from '../audio/LevelMeter'
@@ -16,6 +16,10 @@ export function LyricLineCard({
   isActiveRecorder,
   isSaving,
   isPlaying,
+  isStandardLineActive,
+  isStandardLineLoading,
+  activeCharIndex,
+  loadingCharIndex,
   elapsedMs,
   level,
   disabled,
@@ -23,6 +27,8 @@ export function LyricLineCard({
   onStop,
   onPlay,
   onDelete,
+  onPlayStandardLine,
+  onPlayChar,
 }: {
   line: StudyLine
   recording?: Recording
@@ -30,6 +36,10 @@ export function LyricLineCard({
   isActiveRecorder: boolean
   isSaving: boolean
   isPlaying: boolean
+  isStandardLineActive: boolean
+  isStandardLineLoading: boolean
+  activeCharIndex: number | null
+  loadingCharIndex: number | null
   elapsedMs: number
   level: number
   disabled: boolean
@@ -37,12 +47,14 @@ export function LyricLineCard({
   onStop: () => void
   onPlay: () => void
   onDelete: () => void
+  onPlayStandardLine: () => void
+  onPlayChar: (charIndex: number, char: AnnotatedChar) => void
 }) {
   const recordingNow = isActiveRecorder && recorderStatus === 'recording'
   const cardClass = [
     styles.card,
     recordingNow ? styles.cardRecording : '',
-    isPlaying ? styles.cardPlaying : '',
+    isPlaying || isStandardLineActive ? styles.cardPlaying : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -54,7 +66,14 @@ export function LyricLineCard({
       </span>
 
       <div className={styles.lyrics}>
-        <JyutpingText line={line.annotation} />
+        <JyutpingText
+          line={line.annotation}
+          groupLabel={`第 ${line.line.index + 1} 句歌词逐字发音`}
+          onPlayChar={onPlayChar}
+          activeCharIndex={activeCharIndex}
+          loadingCharIndex={loadingCharIndex}
+          disabled={disabled || recordingNow}
+        />
       </div>
 
       <div className={styles.controls}>
@@ -75,6 +94,32 @@ export function LyricLineCard({
           </>
         ) : (
           <>
+            <button
+              type="button"
+              className={`${styles.iconButton} ${styles.referenceButton} ${
+                isStandardLineActive ? styles.referenceActive : ''
+              }`}
+              onClick={onPlayStandardLine}
+              disabled={disabled || isStandardLineLoading}
+              aria-label={
+                isStandardLineActive ? '暂停整行标准读音' : '播放整行标准读音'
+              }
+              aria-pressed={isStandardLineActive}
+              title={
+                isStandardLineLoading
+                  ? '正在生成标准读音…'
+                  : isStandardLineActive
+                    ? '暂停整行标准读音'
+                    : '播放整行标准读音'
+              }
+            >
+              <Icon
+                name={isStandardLineActive ? 'pause' : 'speaker'}
+                size={18}
+                className={isStandardLineLoading ? styles.spinnerIcon : undefined}
+              />
+            </button>
+
             {recording ? (
               <>
                 <button

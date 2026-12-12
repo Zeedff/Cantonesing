@@ -42,12 +42,26 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | 14 | M7 收尾 | NOTICE、About、空/错状态、a11y、README、整段占位 | 完成 |
 | 15 | v1 验收 | `pnpm verify` 全绿、手动清单通过、Git 工作区干净、打 tag `v0.1.0` | 完成 |
 
+### v0.2 标准发音清单
+
+| # | 事项 | 状态 |
+| --- | --- | --- |
+| S1 | jyutnet 离线音节库 + `pnpm setup:audio` + CC BY 4.0 署名 | 完成 |
+| S2 | `PronunciationSource`/`SpeechSettingsStore` 端口与本地设置 | 完成 |
+| S3 | 单字精确读音 + 整行离线拼接 + 内存缓存 | 完成 |
+| S4 | 行级喇叭、点字发声、roving tabindex、播放协调 | 完成 |
+| S5 | Azure 整行自然语音 + 设置弹窗 + 音色切换/回退 | 完成（代码/测试） |
+| S5b | 发音设置 UI 测试（key/音色保存、自然语音优先） | 完成（54 tests） |
+| S6 | 真实浏览器离线验收：单字 `要→jiu3`、整行、录音互斥 | 进行中 |
+| S7 | Azure key 实测 HiuMaan/WanLung、清 key 回退 | 待用户提供 key |
+| S8 | 归档 `standard-pronunciation`、更新状态/版本 | 待完成 |
+
 ### 体验打磨清单（持续，每个阶段之间）
 
 | 轮次 | 用户实测反馈 | 处理 | 状态 |
 | --- | --- | --- | --- |
 | P1 | 粤拼注音太挤、字距偏紧 | 间距与字号已确认（0.53em / 0.13em 边距） | 完成 |
-| P2 | 安装 Apple Design skill 并优化页面 | HIG 八原则复核；紧凑英雄区、权限说明、按下态、12px 控制间距/字号下限、安全区 | 待用户确认 |
+| P2 | 安装 Apple Design skill 并优化页面 | HIG 八原则复核；紧凑英雄区、权限说明、按下态、12px 控制间距/字号下限、安全区 | 完成 |
 
 详见 [`docs/POLISH.md`](POLISH.md)。
 

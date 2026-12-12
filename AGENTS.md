@@ -4,16 +4,16 @@ This file is the **single source of truth** for how this repository is built and
 
 ## Product
 
-CantoneSing is a local-first Cantonese song learning app. Users paste lyrics, see per-character Jyutping with tone numbers, and record/play back their pronunciation line by line. A future phase adds pitch comparison and mobile packaging.
+CantoneSing is a local-first Cantonese song learning app. Users paste lyrics, see per-character Jyutping with tone numbers, record/play back their pronunciation line by line, and can hear a standard reference: offline syllable audio per character and optional Azure natural speech per line. A future phase adds pitch comparison and mobile packaging.
 
-**v1 scope:** plain-text lyrics (one line per line), per-character Jyutping, per-line record/playback/re-record/delete, local persistence, responsive browser UI.
+**v1 scope:** plain-text lyrics (one line per line), per-character Jyutping, per-line record/playback/re-record/delete, standard pronunciation reference (offline jyutnet + optional Azure), local persistence, responsive browser UI.
 
-**v1 non-goals:** LRC/timestamps, backing/reference audio, pitch comparison, whole-song recording (schema supports it), accounts/cloud sync, manual pronunciation overrides UI, data export.
+**v1 non-goals:** LRC/timestamps, backing/original-song audio, pitch comparison, whole-song recording (schema supports it), accounts/cloud sync, manual pronunciation overrides UI, data export.
 
 ## Stack and commands
 
 - React 19 + TypeScript 5.9.x + Vite 8 + pnpm.
-- No backend. All user data stays in the browser (IndexedDB). Recordings are never uploaded.
+- No backend. Songs and user recordings stay in the browser (IndexedDB) and are never uploaded. Optional Azure line TTS sends only line text when the user configures a key.
 - Package manager: `pnpm`. Do not use npm/yarn to modify dependencies.
 
 | Command | Purpose |
@@ -140,12 +140,12 @@ If the user reports real-use friction, handle it through a `polish-*` change bef
 - WebM recordings may report `Infinity` duration until metadata tricks; use the recorder timer duration.
 - Safari/iOS will record MP4/AAC; always store the actual MIME type.
 - Jyutping is lexical (dictionary tone), not tone-sandhi-adjusted; say so in the UI legend and README.
-- No network requests at runtime; the dictionary is bundled and lazy-loaded.
+- Standard pronunciation is offline by default (jyutnet syllable bank); optional Azure line TTS sends only line text to Microsoft when the user configures a key. User recordings never leave the device. The dictionary is bundled and lazy-loaded.
 
 ## Resources
 
 - `docs/DEVELOPMENT_PLAN.md`: full plan and status table.
 - `docs/STATUS.md`: current state.
-- `docs/adr/`: decisions.
+- `docs/adr/`: decisions (0001 layers, 0002 standard pronunciation).
 - `openspec/`: behavior specs.
 - `NOTICE.md`: licenses and attribution.

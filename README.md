@@ -8,8 +8,9 @@ A local-first web app for learning Cantonese songs: paste lyrics, read per-chara
 - Per-character Jyutping with tone numbers and tone-colored digits.
 - Six-tone legend with LSHK tone numbers; readings are lexical (no tone-sandhi rewriting).
 - Per-line recording, playback, re-record, and delete.
+- Standard pronunciation: tap a character for its offline Jyutping syllable, or play the whole line (Azure natural speech when configured, otherwise offline syllable playback).
 - Responsive library and study pages, dark mode, keyboard focus, reduced-motion support.
-- Everything stays in your browser (IndexedDB); no account, no upload, no backend.
+- By default everything stays in your browser (IndexedDB); no account and no backend. Optional Azure natural line speech sends only line text when a key is configured.
 
 ## Requirements
 
@@ -21,6 +22,7 @@ A local-first web app for learning Cantonese songs: paste lyrics, read per-chara
 ```bash
 pnpm install
 git config core.hooksPath .githooks   # one-time per clone
+pnpm setup:audio                       # downloads the offline jyutnet syllable bank (~22 MB)
 pnpm dev
 ```
 
@@ -37,6 +39,7 @@ pnpm check:spec  # OpenSpec strict validation
 - [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) — full plan and live execution table
 - [`docs/STATUS.md`](docs/STATUS.md) — current milestone, next steps, blockers, verification
 - [`docs/adr/0001-layered-architecture.md`](docs/adr/0001-layered-architecture.md) — why the layers exist
+- [`docs/adr/0002-standard-pronunciation.md`](docs/adr/0002-standard-pronunciation.md) — offline + Azure pronunciation design
 - [`docs/POLISH.md`](docs/POLISH.md) — user-in-the-loop polish rounds
 - [`openspec/`](openspec/) — behavior specs and archived changes
 - [`.agents/skills/apple-design`](.agents/skills/apple-design) — MIT Apple HIG reference skill used for UI reviews
@@ -56,13 +59,17 @@ domain (pure) → application (use cases) → adapters (browser/IDB/dictionary/a
 
 ## Data and privacy
 
-Songs and recordings are stored locally in IndexedDB. Recordings never leave the browser. Clearing site data deletes them; export/import is planned.
+Songs and recordings are stored locally in IndexedDB. User recordings never leave the browser. Clearing site data deletes them; export/import is planned.
+
+Standard pronunciation is offline by default using the jyutnet syllable bank. If you configure an Azure Speech key in “发音设置”, whole-line text is sent to Microsoft Azure for natural speech; character-level audio stays offline. The key is stored only in this browser's localStorage and can be cleared. See [`docs/adr/0002-standard-pronunciation.md`](docs/adr/0002-standard-pronunciation.md).
 
 Recordings are stored as encoded `ArrayBuffer` + MIME type; playback reconstructs a Blob at the adapter boundary. WebM duration may be `Infinity` in metadata, so the recorder timer is authoritative.
 
 ## Jyutping attribution
 
-Jyutping readings are produced by [to-jyutping](https://github.com/CanCLID/to-jyutping) (BSD-2-Clause, CanCLID). The underlying dictionary data is derived from [Rime-Cantonese](https://github.com/rime/rime-cantonese) (CC BY 4.0, CanCLID) and used unmodified. Full notices are in [`NOTICE.md`](NOTICE.md). The lazy dictionary chunk is ~280 KB gzip.
+Jyutping readings are produced by [to-jyutping](https://github.com/CanCLID/to-jyutping) (BSD-2-Clause, CanCLID). The underlying dictionary data is derived from [Rime-Cantonese](https://github.com/rime/rime-cantonese) (CC BY 4.0, CanCLID) and used unmodified.
+
+Standard character audio uses the [jyutnet Cantonese syllable bank](https://github.com/jyutnet/jyutnet-cantonese-syllables) (粵音資料集叢, CC BY 4.0). Full notices are in [`NOTICE.md`](NOTICE.md). The lazy dictionary chunk is ~280 KB gzip; the syllable bank is downloaded separately and gitignored.
 
 ## Roadmap
 

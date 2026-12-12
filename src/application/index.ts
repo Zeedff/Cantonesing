@@ -18,3 +18,6 @@ export type { SaveLineRecording, SaveLineRecordingInput } from './recordings/sav
 
 export { createDeleteRecording } from './recordings/deleteRecording'
 export type { DeleteRecording } from './recordings/deleteRecording'
+
+export { createPronunciationService } from './pronunciation/getPronunciation'
+export type { PronunciationService, PronunciationDeps } from './pronunciation/getPronunciation'
