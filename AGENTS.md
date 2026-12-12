@@ -6,7 +6,7 @@ This file is the **single source of truth** for how this repository is built and
 
 CantoneSing is a local-first Cantonese song learning app. Users paste lyrics, see per-character Jyutping with tone numbers, record/play back their pronunciation line by line, and can hear a standard reference: offline syllable audio per character and optional Azure natural speech per line. A future phase adds pitch comparison and mobile packaging.
 
-**Current scope (v0.5):** plain-text lyrics (one line per line), per-character Jyutping, per-line record/playback/re-record/delete, standard pronunciation reference (offline jyutnet + optional Azure), local persistence, responsive browser UI, whole-passage recording + original-format export, one user-imported local reference track per song with an optional LRC timeline, and full/per-line vocal takes played as a separate layer over that reference.
+**Current scope (v0.5):** plain-text lyrics (one line per line), per-character Jyutping, per-line record/playback/re-record/delete, standard pronunciation reference (offline jyutnet + optional Azure), local persistence, responsive browser UI, whole-passage recording + original-format export, one user-imported local reference track per song with an optional LRC timeline, full/per-line vocal takes played as a separate layer over that reference, and per-line standard pronunciation on the follow-along page.
 
 **Non-goals:** online/streaming/DRM audio import, bundled copyrighted songs or lyrics, pitch comparison, accounts/cloud sync, manual pronunciation overrides UI, bulk data export/import.
 

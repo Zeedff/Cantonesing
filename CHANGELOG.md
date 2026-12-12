@@ -6,12 +6,16 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ### Added
 
+- Per-line standard reading on the follow-along page, independent of the original/take timeline.
 - Record a full take or re-record any timed lyric line while the local reference plays; line takes are shared with the study page.
 - Two-layer replay: voice plus backing on one timeline, backing volume 0–100% and mute, voice-only playback when muted, seek and progress.
 - Per-line original segment playback and per-line sing-along playback.
 - Reference sync metadata (backing anchor, vocal lead-in skip, reference version) with IndexedDB v3; takes warn after the reference or timeline changes.
 - Headphone guidance and local-only recording disclosure.
-- Per-line standard Jyutping pronunciation on the follow-along page, with a dedicated playback source so it does not disturb the original/take timeline.
+
+### Fixed
+
+- First take playback no longer fails with “播放已取消” because initial media loading events are not treated as cancellation.
 
 ## [0.4.0] - 2026-12-12
 
