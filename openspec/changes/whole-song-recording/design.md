@@ -6,7 +6,7 @@
 
 ## Goals / Non-Goals
 
-**Goals:** one local full take per song; simple start/stop, playback, replace, delete; 10-minute limit; one recorder/player.
+**Goals:** one local full take per song; simple start/stop, playback, replace, delete; 5-minute limit; one recorder/player.
 
 **Non-Goals:** LRC/timing, line alignment, original-song audio, multiple full takes, pitch analysis.
 
@@ -20,6 +20,6 @@
 
 ## Risks / Trade-offs
 
-- A 10-minute Opus take is roughly 1.5–2 MB; acceptable for one take.
+- A 5-minute Opus take is roughly 0.8–1 MB; acceptable for one take.
 - No timeline means the full take cannot be navigated by lyric line; this is explicit in the UI copy.
 - Re-record replaces the previous take; history is a future feature.

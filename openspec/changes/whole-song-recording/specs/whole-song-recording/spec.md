@@ -36,11 +36,11 @@ A saved full-passage recording SHALL be playable through the shared audio player
 
 ### Requirement: Full recording has a duration limit
 
-A full-passage recording SHALL stop automatically at 10 minutes and still be saved.
+A full-passage recording SHALL stop automatically at 5 minutes and still be saved.
 
 #### Scenario: Reach the limit
 
-- **WHEN** the recording reaches 10 minutes
+- **WHEN** the recording reaches 5 minutes
 - **THEN** it stops automatically and the take is persisted
 
 ### Requirement: Full recording does not change line progress

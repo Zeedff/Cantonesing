@@ -28,7 +28,7 @@ type DeleteTarget =
   | { kind: 'line'; lineId: string; recordingId: string; label: string }
   | { kind: 'full'; recordingId: string; label: string }
 
-const FULL_MAX_DURATION_MS = 10 * 60 * 1000
+const FULL_MAX_DURATION_MS = 5 * 60 * 1000
 const LINE_MAX_DURATION_MS = 60_000
 
 export function SongPage() {

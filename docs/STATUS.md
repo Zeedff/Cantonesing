@@ -7,7 +7,7 @@
   - `PronunciationSource` / `SpeechSettingsStore` 端口；单字精确读音、整行离线拼接、内存缓存
   - 学习页行级喇叭、点字发声、roving tabindex、与录音共享单播放器
   - 标准发音固定语速 1.0/1.15/1.3/1.45/1.6（默认 1.3× “适中”）；离线音节裁静音、拼接间隔 15ms；用户录音回放不受影响
-  - 整段录制/回放：开始/停止、计时/电平、回放、重录、删除；最长 10 分钟；一条 full take；与按句录音/标准音互斥
+  - 整段录制/回放：开始/停止、计时/电平、回放、重录、删除；最长 5 分钟；一条 full take；与按句录音/标准音互斥
   - 音色设置已明确：仅整行 Azure 自然语音可换音色；无 key 时选择器禁用并说明离线男声；新增“保存并试听”，保存/清 key 会停止当前播放
   - Azure 整行自然语音（默认 `zh-HK-HiuMaanNeural`，可切 WanLung/HiuGaai）；发音设置弹窗、本地 key、失败回退
   - `pnpm verify` 通过：typecheck + lint + **55 tests** + dependency-cruiser + build；Azure SDK 懒加载 chunk 约 78 KB gzip

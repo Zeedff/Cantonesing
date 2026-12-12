@@ -8,7 +8,7 @@
 ## 2. Recorder and UI
 
 - [x] 2.1 Generalize `useRecorder` to `full` / `line:<id>` targets with per-start max duration; update line recording without regression.
-- [x] 2.2 Add `FullRecordingSection` with start/stop, timer/level, playback, re-record, delete, and 10-minute limit; wire SongPage shared-player coordination and confirmations.
+- [x] 2.2 Add `FullRecordingSection` with start/stop, timer/level, playback, re-record, delete, and 5-minute limit; wire SongPage shared-player coordination and confirmations.
 - [x] 2.3 Add SongPage full-passage test (record → play → re-record → delete) and verify 61 tests.
 
 ## 3. Verification

@@ -44,7 +44,7 @@ export function FullRecordingSection({
           整段录制
         </h2>
         <p className={styles.description}>
-          一次录完整首或整段歌词，再回放自己的版本。最长 10 分钟，只存本机；不与歌词逐句对齐。
+          一次录完整首或整段歌词，再回放自己的版本。最长 5 分钟，只存本机；不与歌词逐句对齐。
         </p>
       </div>
 

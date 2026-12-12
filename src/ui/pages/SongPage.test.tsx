@@ -114,7 +114,7 @@ describe('SongPage', () => {
 
     const fullSection = screen.getByRole('region', { name: '整段录制' })
     await user.click(within(fullSection).getByRole('button', { name: '开始整段录音' }))
-    expect(services.recorderFake.lastOptions?.maxDurationMs).toBe(600_000)
+    expect(services.recorderFake.lastOptions?.maxDurationMs).toBe(300_000)
 
     await user.click(within(fullSection).getByRole('button', { name: '停止录制' }))
     expect(
