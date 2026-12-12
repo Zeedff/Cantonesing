@@ -95,6 +95,20 @@ Only one of reference playback, line-segment playback, layered take playback, or
 - **WHEN** the user navigates back while recording
 - **THEN** a confirmation appears and confirming discards the take
 
+### Requirement: Standard pronunciation is available while following
+
+For every lyric line, the system SHALL offer standard pronunciation playback using the current pronunciation settings, SHALL allow it without a reference track or LRC, and SHALL stop it when reference playback, a take, or recording starts.
+
+#### Scenario: Standard reading without a reference track
+
+- **WHEN** the user opens the reference page before importing audio and presses a line's standard-reading action
+- **THEN** the standard clip plays without changing any original-music position
+
+#### Scenario: Switch from standard reading to the original
+
+- **WHEN** standard reading is playing and the user starts the original music or a take
+- **THEN** standard reading stops and only the requested music source plays
+
 ### Requirement: Recording stays local and headphone use is advised
 
 Reference-recorded vocals SHALL stay in IndexedDB and SHALL NOT be uploaded. The page SHALL explain that speakers may bleed the backing into the microphone and that headphones are recommended.

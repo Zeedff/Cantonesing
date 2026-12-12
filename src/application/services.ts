@@ -37,5 +37,6 @@ export interface AppServices {
   recorder: AudioRecorder
   playback: AudioPlayback
   layeredPlayback: LayeredPlayback
+  pronunciationPlayback: AudioPlayback
   filePicker: LocalFilePicker
 }

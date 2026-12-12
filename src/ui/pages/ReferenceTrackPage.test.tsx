@@ -77,7 +77,12 @@ describe('ReferenceTrackPage', () => {
 
     expect(await screen.findByText(/未导入 LRC，不做逐句高亮/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '录制第 1 句' })).not.toBeInTheDocument()
+    const standard = screen.getByRole('button', { name: '播放第 1 句标准读音' })
+    await user.click(standard)
+    expect(services.pronunciationPlayer.lastPlayed).not.toBeNull()
+    expect(await screen.findByRole('button', { name: '暂停第 1 句标准读音' })).toBeInTheDocument()
     await user.click(within(player).getByRole('button', { name: '播放原曲' }))
+    expect(services.pronunciationPlayer.getState()).toBe('idle')
     expect(services.player.lastPlayed?.mimeType).toBe('audio/mpeg')
     expect(await within(player).findByRole('button', { name: '暂停原曲' })).toBeInTheDocument()
 
@@ -95,6 +100,20 @@ describe('ReferenceTrackPage', () => {
 
     expect(await screen.findByRole('heading', { name: '从本机选择音频' })).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: '原曲播放控制' })).not.toBeInTheDocument()
+  })
+
+  it('plays a line in standard pronunciation without requiring a reference track', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const user = userEvent.setup()
+
+    renderPage(services, songId)
+    await screen.findByRole('heading', { name: '跟原曲' })
+    await user.click(await screen.findByRole('button', { name: '播放第 1 句标准读音' }))
+
+    expect(services.pronunciationPlayer.lastPlayed).not.toBeNull()
+    expect(services.pronunciationPlayer.getState()).toBe('playing')
+    expect(await screen.findByRole('button', { name: '暂停第 1 句标准读音' })).toBeInTheDocument()
   })
 
   it('aligns an LRC timeline, highlights the active line, and seeks by clicking a line', async () => {

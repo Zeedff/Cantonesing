@@ -91,9 +91,9 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | T1 | `referenceSync`、`reference-full` scope、保存整段跟唱用例、IDB v3 与迁移测试、ADR 0004 | 完成 |
 | T2 | `LayeredPlayback` 端口、双 HTMLAudio 适配器、Fake 与 hook | 完成 |
 | T3 | 录音启动/预卷/lead-in 跳过、学习页同步跳过 | 完成 |
-| T4 | 跟唱控制条、整段录音/回放、逐句原声/跟唱/录音 | 完成 |
+| T4 | 跟唱控制条、整段录音/回放、逐句原声/跟唱/录音、逐句标准读音 | 完成 |
 | T5 | 原声音量滑杆 + 静音、当前句跟随、替换失步提示、离开确认 | 完成 |
-| T6 | 自动化测试、`pnpm verify`、`pnpm check:spec` | 完成（118 tests） |
+| T6 | 自动化测试、`pnpm verify`、`pnpm check:spec` | 完成（119 tests） |
 | T7 | 真实浏览器耳机录音/串音/双轨回放/320 验收；归档 change；发布 v0.5.0 | 待用户确认 |
 
 ### 体验打磨清单（持续，每个阶段之间）

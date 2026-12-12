@@ -33,6 +33,10 @@ Users want to sing along with their locally imported reference track: record the
 - Backing volume is adjustable 0–100% (default 70%); raising volume from zero unmutes.
 - UI coordinates the single active source: original playback, line-segment playback, layered take playback, and recording stop each other.
 
+## Standard pronunciation on the reference page
+
+The page also needs standard Jyutping reading per line. It uses a dedicated `AudioPlayback` adapter for pronunciation clips instead of reusing the original or layered adapter: standard clips have their own short timeline and must not overwrite the original playhead, active line, or take progress. The UI still enforces single-active audio: starting standard reading stops the original/take, and starting music/take/recording stops standard reading. Standard reading works even when no reference track or LRC exists.
+
 ## Privacy and copyright
 
 - Reference audio, LRC, and user takes remain in IndexedDB and are never uploaded.

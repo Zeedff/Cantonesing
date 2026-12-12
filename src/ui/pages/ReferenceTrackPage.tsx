@@ -20,6 +20,8 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { ErrorBanner } from '../components/ui/ErrorBanner'
 import { Icon } from '../components/ui/Icon'
 import { useLayeredPlayback } from '../hooks/useLayeredPlayback'
+import { usePlayback } from '../hooks/usePlayback'
+import { usePronunciation } from '../hooks/usePronunciation'
 import { useReferencePlayback } from '../hooks/useReferencePlayback'
 import {
   REFERENCE_FULL_RECORDING_TARGET,
@@ -116,6 +118,12 @@ export function ReferenceTrackPage() {
 
   const playback = useReferencePlayback(services.playback, track)
   const layered = useLayeredPlayback(services.layeredPlayback)
+  const standardPlayback = usePlayback(services.pronunciationPlayback)
+  const pronunciation = usePronunciation(
+    services.pronunciation,
+    standardPlayback,
+    () => services.speechSettings.load().pronunciationRate,
+  )
   const recorder = useRecorder(services.recorder, {
     onAutoStop: (_target, clip) => {
       playback.stop()
@@ -290,6 +298,7 @@ export function ReferenceTrackPage() {
     takeSyncRef.current = null
     setRecordingReady(false)
     setRecordingLabel(null)
+    pronunciation.stop()
     playback.stop()
     stopTakePlayback()
   }
@@ -567,6 +576,7 @@ export function ReferenceTrackPage() {
 
   async function togglePlayback(): Promise<void> {
     if (busy) return
+    pronunciation.stop()
     stopTakePlayback()
     segmentRequestRef.current += 1
     segmentEndRef.current = null
@@ -578,6 +588,7 @@ export function ReferenceTrackPage() {
 
   function seekTo(timeMs: number): void {
     if (busy) return
+    pronunciation.stop()
     stopTakePlayback()
     segmentRequestRef.current += 1
     segmentEndRef.current = null
@@ -589,6 +600,7 @@ export function ReferenceTrackPage() {
 
   function seekToLine(timing: LineTiming): void {
     if (busy) return
+    pronunciation.stop()
     stopTakePlayback()
     segmentRequestRef.current += 1
     segmentEndRef.current = null
@@ -600,6 +612,7 @@ export function ReferenceTrackPage() {
 
   async function playOriginalSegment(timing: LineTiming): Promise<void> {
     if (!track || busy) return
+    pronunciation.stop()
     stopTakePlayback()
     const requestId = ++segmentRequestRef.current
     segmentEndRef.current = null
@@ -626,6 +639,7 @@ export function ReferenceTrackPage() {
     label: string,
   ): Promise<void> {
     if (!track || busy) return
+    pronunciation.stop()
     playback.stop()
     segmentRequestRef.current += 1
     segmentEndRef.current = null
@@ -681,6 +695,20 @@ export function ReferenceTrackPage() {
 
   function closeTake(): void {
     stopTakePlayback()
+  }
+
+  async function playStandardLine(line: StudyView['lines'][number]): Promise<void> {
+    if (busy) return
+    const key = `std:line:${line.line.id}`
+    if (standardPlayback.activeKey === key || pronunciation.loadingKey === key) {
+      pronunciation.stop()
+      return
+    }
+    stopAllPlayback()
+    const syllables = line.annotation.chars.flatMap((char) =>
+      char.syllables.map((syllable) => syllable.syllable),
+    )
+    await pronunciation.playLine(line.line.id, line.line.text, syllables)
   }
 
   async function confirmDeleteFull(): Promise<void> {
@@ -935,6 +963,12 @@ export function ReferenceTrackPage() {
           {layered.error ? (
             <ErrorBanner message={layered.error} onDismiss={layered.clearError} />
           ) : null}
+          {pronunciation.error ? (
+            <ErrorBanner message={pronunciation.error} onDismiss={pronunciation.clearError} />
+          ) : null}
+          {pronunciation.notice ? (
+            <ErrorBanner message={pronunciation.notice} onDismiss={pronunciation.clearNotice} />
+          ) : null}
           {actionError ? (
             <ErrorBanner message={actionError} onDismiss={() => setActionError(null)} />
           ) : null}
@@ -1083,11 +1117,15 @@ export function ReferenceTrackPage() {
             const lineNumber = line.line.index + 1
             const isRecordingLine =
               recorder.activeTarget === lineRecordingTarget(line.line.id)
+            const standardKey = `std:line:${line.line.id}`
+            const isStandardActive = standardPlayback.activeKey === standardKey
+            const isStandardLoading = pronunciation.loadingKey === standardKey
             const rowClass = [
               styles.line,
               timing ? styles.lineClickable : '',
               isActive ? styles.lineActive : '',
               isRecordingLine ? styles.lineRecording : '',
+              isStandardActive ? styles.lineStandardActive : '',
             ]
               .filter(Boolean)
               .join(' ')
@@ -1131,58 +1169,82 @@ export function ReferenceTrackPage() {
                   </div>
                 )}
 
-                {timing ? (
-                  <div className={styles.lineActions}>
-                    <button
-                      type="button"
-                      className={styles.lineAction}
-                      aria-label={`试听第 ${lineNumber} 句原声`}
-                      title="试听这句原声"
-                      disabled={busy}
-                      onClick={() => {
-                        void playOriginalSegment(timing)
-                      }}
-                    >
-                      <Icon name="speaker" size={16} />
-                      原声
-                    </button>
+                <div className={styles.lineActions}>
+                  <button
+                    type="button"
+                    className={[styles.lineAction, isStandardActive ? styles.lineActionActive : '']
+                      .filter(Boolean)
+                      .join(' ')}
+                    aria-label={
+                      isStandardActive
+                        ? `暂停第 ${lineNumber} 句标准读音`
+                        : `播放第 ${lineNumber} 句标准读音`
+                    }
+                    aria-pressed={isStandardActive}
+                    aria-busy={isStandardLoading}
+                    title="播放这句的标准粤语读音"
+                    disabled={busy || isStandardLoading}
+                    onClick={() => {
+                      void playStandardLine(line)
+                    }}
+                  >
+                    <Icon name={isStandardActive ? 'pause' : 'speaker'} size={16} />
+                    标准
+                  </button>
 
-                    {lineRecording ? (
+                  {timing ? (
+                    <>
                       <button
                         type="button"
                         className={styles.lineAction}
-                        aria-label={`跟唱第 ${lineNumber} 句`}
-                        title="播放这句的录音与原声"
+                        aria-label={`试听第 ${lineNumber} 句原声`}
+                        title="试听这句原声"
                         disabled={busy}
-                        onClick={() => playLineTake(line, timing)}
+                        onClick={() => {
+                          void playOriginalSegment(timing)
+                        }}
                       >
-                        <Icon name="play" size={16} />
-                        跟唱
+                        <Icon name="music" size={16} />
+                        原声
                       </button>
-                    ) : null}
 
-                    <button
-                      type="button"
-                      className={[styles.lineAction, styles.lineRecordAction]
-                        .filter(Boolean)
-                        .join(' ')}
-                      aria-label={`${lineRecording ? '重录' : '录制'}第 ${lineNumber} 句`}
-                      title={lineRecording ? '重录这句' : '录制这句'}
-                      disabled={busy}
-                      onClick={() => requestLineRecording(line.line.id, lineNumber, timing)}
-                    >
-                      <Icon name="mic" size={16} />
-                      {lineRecording ? '重录' : '录音'}
-                    </button>
+                      {lineRecording ? (
+                        <button
+                          type="button"
+                          className={styles.lineAction}
+                          aria-label={`跟唱第 ${lineNumber} 句`}
+                          title="播放这句的录音与原声"
+                          disabled={busy}
+                          onClick={() => playLineTake(line, timing)}
+                        >
+                          <Icon name="play" size={16} />
+                          跟唱
+                        </button>
+                      ) : null}
 
-                    {lineRecording ? (
-                      <span className={styles.lineTakeDuration}>
-                        {formatDuration(recordingDurationMs(lineRecording))}
-                      </span>
-                    ) : null}
-                    {isRecordingLine ? <span className={styles.liveBadge}>录音中</span> : null}
-                  </div>
-                ) : null}
+                      <button
+                        type="button"
+                        className={[styles.lineAction, styles.lineRecordAction]
+                          .filter(Boolean)
+                          .join(' ')}
+                        aria-label={`${lineRecording ? '重录' : '录制'}第 ${lineNumber} 句`}
+                        title={lineRecording ? '重录这句' : '录制这句'}
+                        disabled={busy}
+                        onClick={() => requestLineRecording(line.line.id, lineNumber, timing)}
+                      >
+                        <Icon name="mic" size={16} />
+                        {lineRecording ? '重录' : '录音'}
+                      </button>
+
+                      {lineRecording ? (
+                        <span className={styles.lineTakeDuration}>
+                          {formatDuration(recordingDurationMs(lineRecording))}
+                        </span>
+                      ) : null}
+                      {isRecordingLine ? <span className={styles.liveBadge}>录音中</span> : null}
+                    </>
+                  ) : null}
+                </div>
               </article>
             )
           })}

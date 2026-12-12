@@ -38,6 +38,7 @@ export interface TestServices extends AppServices {
   speechSettingsStore: FakeSpeechSettingsStore
   player: FakePlayer
   layeredPlayer: FakeLayeredPlayback
+  pronunciationPlayer: FakePlayer
   recorderFake: FakeRecorder
   fileSaver: FakeFileSaver
   filePickerFake: FakeFilePicker
@@ -55,6 +56,7 @@ export function createTestServices(
   const speechSettings = new FakeSpeechSettingsStore()
   const player = new FakePlayer()
   const layeredPlayer = new FakeLayeredPlayback()
+  const pronunciationPlayer = new FakePlayer()
   const recorderFake = new FakeRecorder()
   const fileSaver = new FakeFileSaver()
   const filePickerFake = new FakeFilePicker()
@@ -81,12 +83,14 @@ export function createTestServices(
     recorder: recorderFake,
     playback: player,
     layeredPlayback: layeredPlayer,
+    pronunciationPlayback: pronunciationPlayer,
     filePicker: filePickerFake,
     pronunciationSource,
     naturalPronunciationSource,
     speechSettingsStore: speechSettings,
     player,
     layeredPlayer,
+    pronunciationPlayer,
     recorderFake,
     fileSaver,
     filePickerFake,

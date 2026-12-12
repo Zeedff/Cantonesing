@@ -11,6 +11,7 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 - Per-line original segment playback and per-line sing-along playback.
 - Reference sync metadata (backing anchor, vocal lead-in skip, reference version) with IndexedDB v3; takes warn after the reference or timeline changes.
 - Headphone guidance and local-only recording disclosure.
+- Per-line standard Jyutping pronunciation on the follow-along page, with a dedicated playback source so it does not disturb the original/take timeline.
 
 ## [0.4.0] - 2026-12-12
 

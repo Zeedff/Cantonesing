@@ -491,6 +491,11 @@
   background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface-raised));
 }
 
+.lineStandardActive {
+  border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-outline));
+  background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface-raised));
+}
+
 .lineSeek,
 .lineSeekStatic {
   display: grid;
@@ -568,6 +573,12 @@
 
 .lineRecordAction {
   border-color: color-mix(in srgb, var(--color-primary) 28%, var(--color-outline));
+  color: var(--color-primary);
+}
+
+.lineActionActive {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
   color: var(--color-primary);
 }
 
