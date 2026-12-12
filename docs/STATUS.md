@@ -1,6 +1,6 @@
 # CantoneSing Status
 
-- 当前里程碑：M0 — 环境、约束、Git 与项目记忆（接近完成，待首次提交）
+- 当前里程碑：M0 — 完成（首次提交 `c9588bd`）；下一步 M1
 - 已完成：
   - Vite + React + TypeScript 5.9.3 脚手架；运行时/开发依赖安装；`pnpm-lock.yaml` 生成
   - `AGENTS.md`（唯一权威契约）、`CLAUDE.md`（导入 AGENTS + Claude 专属）、`docs/adr/0001-layered-architecture.md`
@@ -11,8 +11,8 @@
   - frontend-design 插件 1.1.1（user scope，已启用）
   - SessionStart hook（`scripts/session-context-hook.sh`）与 Claude 项目 memory
 - 下一步：
-  - 首次 Git 提交（M0）
-  - M1：domain model / ports / parseLyrics / annotate 与单测
+  - M1：`src/domain` model、ports、parseLyrics、annotate 与单测
+  - 开始前读取 `openspec/changes/v1-foundation/{proposal,design,tasks}.md`
   - （可选）把 Git 身份改为你的个人 `user.name` / `user.email`
 - 阻塞/需要用户：
   - OpenSpec `/openspec-*` skills 需要重启 Claude Code 或新开会话后生效

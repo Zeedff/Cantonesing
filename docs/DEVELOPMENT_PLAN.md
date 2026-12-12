@@ -26,7 +26,7 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | # | 事项 | 产出 / 验收 | 状态 |
 | --- | --- | --- | --- |
 | 0 | 开发文档落地项目 | `docs/DEVELOPMENT_PLAN.md`（本计划）、`docs/STATUS.md`、`docs/adr/0001-layered-architecture.md` | 完成 |
-| 1 | Git 基线 | `git init -b main`、`.gitignore`、`.githooks/pre-commit|pre-push`、`core.hooksPath`、初始提交 | 进行中 |
+| 1 | Git 基线 | `git init -b main`、`.gitignore`、`.githooks/pre-commit|pre-push`、`core.hooksPath`、初始提交 | 完成 |
 | 2 | 约束文件 | `AGENTS.md`（唯一权威契约）、`CLAUDE.md`（导入 AGENTS + Claude 专属）、`.claude/agents/architecture-reviewer.md` | 完成 |
 | 3 | UI/UX skill | 安装并验证 `frontend-design`，记录到 `docs/STATUS.md` | 完成 |
 | 4 | OpenSpec | 全局 CLI、`openspec init --scope project --tools claude`、关闭遥测、skills 入库、`v1-foundation` change（其余按里程碑创建） | 完成 |
