@@ -28,6 +28,7 @@
 - [x] 4.6 Retire the standalone full-recording entry, route, page/components, and export UI; keep legacy `scope=full` data; update tests/specs.
 - [x] 4.7 Add the per-song clear-all-recordings action with atomic storage deletion, confirmation, tests, and disabled state; move the standard-line button before the lyrics on the same row.
 - [x] 4.8 Move the clear action to the top of both study and follow-along pages and cover the reference-page clear flow.
+- [x] 4.9 Put the record/re-record/stop control first in each line's action row.
 
 ## 5. Close-out (M5)
 

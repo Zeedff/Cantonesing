@@ -52,4 +52,13 @@ On each study line, the standard-pronunciation control SHALL be on the same row 
 #### Scenario: Standard control and lyrics
 
 - **WHEN** the user views a lyric line
-- **THEN** the standard-reading button appears before the lyric text on that row, with the existing controls below the lyrics
+- **THEN** the standard-reading button appears before the lyric text on that row, with the remaining controls below the lyrics
+
+### Requirement: Recording leads the line action row
+
+Below each lyric line, the record/re-record/stop control SHALL be the first (leftmost) action button, followed by playback, duration, and delete.
+
+#### Scenario: Review line actions
+
+- **WHEN** the user views a line with an existing recording
+- **THEN** the “重录” control appears before the playback, duration, and delete controls

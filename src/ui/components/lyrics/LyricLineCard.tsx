@@ -101,23 +101,29 @@ export function LyricLineCard({
       </div>
 
       <div className={styles.controls}>
-        {isSaving ? <span className={styles.saving}>保存中…</span> : null}
-
         {recordingNow ? (
           <>
-            <div className={styles.live}>
-              <RecordingTimer elapsedMs={elapsedMs} />
-              <LevelMeter level={level} />
-            </div>
             <RecordButton
               status={recorderStatus}
               hasRecording={Boolean(recording)}
               disabled={false}
               onClick={onStop}
             />
+            <div className={styles.live}>
+              <RecordingTimer elapsedMs={elapsedMs} />
+              <LevelMeter level={level} />
+            </div>
           </>
         ) : (
           <>
+            <RecordButton
+              status={isActiveRecorder ? recorderStatus : 'idle'}
+              hasRecording={Boolean(recording)}
+              disabled={disabled}
+              onClick={onRecord}
+            />
+            {isSaving ? <span className={styles.saving}>保存中…</span> : null}
+
             {recording ? (
               <>
                 <button
@@ -131,27 +137,17 @@ export function LyricLineCard({
                   <Icon name={isPlaying ? 'pause' : 'play'} size={18} />
                 </button>
                 <span className={styles.duration}>{formatDuration(recordingDurationMs(recording))}</span>
+                <button
+                  type="button"
+                  className={styles.iconButton}
+                  onClick={onDelete}
+                  disabled={disabled}
+                  aria-label="删除这句录音"
+                  title="删除录音"
+                >
+                  <Icon name="trash" size={18} />
+                </button>
               </>
-            ) : null}
-
-            <RecordButton
-              status={isActiveRecorder ? recorderStatus : 'idle'}
-              hasRecording={Boolean(recording)}
-              disabled={disabled}
-              onClick={onRecord}
-            />
-
-            {recording ? (
-              <button
-                type="button"
-                className={styles.iconButton}
-                onClick={onDelete}
-                disabled={disabled}
-                aria-label="删除这句录音"
-                title="删除录音"
-              >
-                <Icon name="trash" size={18} />
-              </button>
             ) : null}
           </>
         )}
