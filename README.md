@@ -20,6 +20,7 @@ A local-first web app for learning Cantonese songs: paste lyrics, read per-chara
 
 ```bash
 pnpm install
+git config core.hooksPath .githooks   # one-time per clone
 pnpm dev
 ```
 
