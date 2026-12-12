@@ -16,7 +16,7 @@
 - 所有播放/录音互斥；录音中离开需确认并取消。
 - 退役旧的独立整段录制：删除学习页入口、路由、页面/控制条和测试；保留 `RecordingScope.full` 与已有字节以兼容旧数据，不迁移、不删除。新整段录音只存在跟原曲页，带原声与 sync。
 - 清除录音使用新增 repository 原子操作 `deleteRecordingsForSong`，在一个事务内删除该歌 recordings 与 analyses；不删除歌曲、referenceTracks 或音频。学习页与跟原曲页都在内容顶部提供当前歌曲的批量清除，避免全局误删，也避免用户滚到页尾。
-- 标准行按钮从 controls 移到 index 与 lyrics 之间的独立网格列，保持 44px 触控尺寸；controls 仍在歌词下方，录音/重录/停止按钮作为 controls 的第一个（最左）按钮。
+- 标准行按钮从 controls 移到 index 与 lyrics 之间的独立网格列，保持 44px 触控尺寸；controls 仍在歌词下方，录音/重录/停止按钮作为 controls 的第一个（最左）按钮；controls 从标准按钮所在列开始，并用 -6px 抵消 56px 录音按钮与 44px 标准按钮的半径差，使两者圆心对齐。
 
 ## Risks
 

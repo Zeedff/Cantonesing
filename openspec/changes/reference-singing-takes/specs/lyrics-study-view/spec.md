@@ -61,4 +61,9 @@ Below each lyric line, the record/re-record/stop control SHALL be the first (lef
 #### Scenario: Review line actions
 
 - **WHEN** the user views a line with an existing recording
-- **THEN** the “重录” control appears before the playback, duration, and delete controls
+- **THEN** the “重录” control appears before the playback, duration, and delete controls, with its center aligned to the standard-reading button above
+
+#### Scenario: Shift the action group
+
+- **WHEN** the standard-reading button moves with the lyric inset
+- **THEN** the whole action row shifts left with unchanged gaps between its controls, keeping the record button centered under the standard button
