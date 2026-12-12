@@ -37,7 +37,9 @@ pnpm check:spec  # OpenSpec strict validation
 - [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) — full plan and live execution table
 - [`docs/STATUS.md`](docs/STATUS.md) — current milestone, next steps, blockers, verification
 - [`docs/adr/0001-layered-architecture.md`](docs/adr/0001-layered-architecture.md) — why the layers exist
+- [`docs/POLISH.md`](docs/POLISH.md) — user-in-the-loop polish rounds
 - [`openspec/`](openspec/) — behavior specs and archived changes
+- [`.agents/skills/apple-design`](.agents/skills/apple-design) — MIT Apple HIG reference skill used for UI reviews
 - [`NOTICE.md`](NOTICE.md) — third-party attribution
 
 ## Architecture
