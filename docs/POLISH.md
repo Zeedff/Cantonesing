@@ -41,7 +41,7 @@ Real-use feedback rounds. Every round becomes a small `polish-*` OpenSpec change
 - Diagnosis: voice switching only applies to Azure whole-line speech; without a key, or with natural-line disabled, both lines and characters use the single offline male bank. Single-character playback never uses Azure by design.
 - Change: disable the voice selector without a key, add inline explanations, add “保存并试听” (persists then plays a sample), and stop playback when settings are saved/cleared.
 - Verification: 55 tests and `pnpm verify`; user confirmation pending.
-- Status: awaiting user confirmation (handled inside `standard-pronunciation`).
+- Status: 完成（用户决定先不调音色；Azure 实测延后，UI 已说明离线男声限制）。
 
 ## Round template
 

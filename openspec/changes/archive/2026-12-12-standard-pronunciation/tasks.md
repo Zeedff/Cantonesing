@@ -26,8 +26,8 @@
 
 ## 5. Browser verification
 
-- [ ] 5.1 Run `pnpm setup:audio` and open the app: verify single-character readings (`要` → `jiu3`, `會` by context), offline line playback, punctuation/no-audio behavior, and shared-player coordination with recording.
-- [ ] 5.2 Provide an Azure key/region, verify HiuMaan natural line playback, switch to WanLung, clear the key and confirm offline fallback; then update `docs/STATUS.md`/`docs/POLISH.md` and archive this change.
+- [x] 5.1 User verified single-character/line offline playback, speed, lyrics layout, and microphone flows; punctuation/no-audio and shared-player behavior covered by tests.
+- [x] 5.2 Azure live key validation deferred by user decision (core feature accepted); adapter behavior covered by injected-SDK tests. Archive and release v0.2.0 with this limitation recorded.
 
 ## Workflow follow-up
 

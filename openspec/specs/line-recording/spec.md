@@ -40,12 +40,17 @@ Stopping SHALL save the clip to the line; re-recording SHALL ask for confirmatio
 
 ### Requirement: Playback is single-active
 
-Only one recording SHALL play at a time; playing another line or starting a recording SHALL stop the current playback.
+Only one audio source SHALL play at a time; starting standard pronunciation, user recording playback, or recording SHALL stop the previously active source.
 
 #### Scenario: Switch playback
 
 - **WHEN** a recording is playing and the user plays another line
 - **THEN** the first stops and the second starts
+
+#### Scenario: Reference and recording share the player
+
+- **WHEN** a standard line is playing and the user starts recording
+- **THEN** the standard playback stops before the microphone starts
 
 ### Requirement: Recording errors are actionable
 
