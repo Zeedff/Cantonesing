@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light dark;
+
+  --font-hanzi: "Noto Sans CJK HK", "Noto Sans CJK SC", "PingFang HK", "Microsoft JhengHei", sans-serif;
+  --font-latin: ui-sans-serif, system-ui, "Noto Sans", "DejaVu Sans", sans-serif;
+
+  --color-surface: #f7f3ea;
+  --color-surface-raised: #fffdf8;
+  --color-surface-sunken: #efe8da;
+  --color-on-surface: #1f1b16;
+  --color-muted: #6b6259;
+  --color-primary: #b5442e;
+  --color-on-primary: #fffaf3;
+  --color-primary-soft: #f3d9d2;
+  --color-outline: #e3d9c9;
+  --color-error: #a5281b;
+  --color-success: #2f6b3a;
+
+  /* Tone digits only; romanization stays ink-colored. */
+  --tone-1: #b3382a;
+  --tone-2: #946200;
+  --tone-3: #2f6b3a;
+  --tone-4: #1f4e9c;
+  --tone-5: #6b3f9e;
+  --tone-6: #475569;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+
+  --shadow-card: 0 1px 2px rgba(31, 27, 22, 0.06), 0 10px 30px -18px rgba(31, 27, 22, 0.35);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --focus-ring: 2px solid var(--color-primary);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-surface: #171512;
+    --color-surface-raised: #211e1a;
+    --color-surface-sunken: #100f0d;
+    --color-on-surface: #f2ece2;
+    --color-muted: #b8ab9b;
+    --color-primary: #e8735a;
+    --color-on-primary: #1b120f;
+    --color-primary-soft: #3a241f;
+    --color-outline: #3a342c;
+    --color-error: #f08a7e;
+    --color-success: #7ec98b;
+
+    --tone-1: #f08a7e;
+    --tone-2: #f0c05a;
+    --tone-3: #7ec98b;
+    --tone-4: #8db4f0;
+    --tone-5: #c9a6f5;
+    --tone-6: #b7c3d4;
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -24px rgba(0, 0, 0, 0.8);
+  }
+}

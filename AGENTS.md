@@ -1,0 +1,137 @@
+# CantoneSing — Agent Contract
+
+This file is the **single source of truth** for how this repository is built and maintained. `CLAUDE.md` imports it; all coding agents must follow it.
+
+## Product
+
+CantoneSing is a local-first Cantonese song learning app. Users paste lyrics, see per-character Jyutping with tone numbers, and record/play back their pronunciation line by line. A future phase adds pitch comparison and mobile packaging.
+
+**v1 scope:** plain-text lyrics (one line per line), per-character Jyutping, per-line record/playback/re-record/delete, local persistence, responsive browser UI.
+
+**v1 non-goals:** LRC/timestamps, backing/reference audio, pitch comparison, whole-song recording (schema supports it), accounts/cloud sync, manual pronunciation overrides UI, data export.
+
+## Stack and commands
+
+- React 19 + TypeScript 5.9.x + Vite 8 + pnpm.
+- No backend. All user data stays in the browser (IndexedDB). Recordings are never uploaded.
+- Package manager: `pnpm`. Do not use npm/yarn to modify dependencies.
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm dev` | Vite dev server at `http://localhost:5173` |
+| `pnpm build` | Typecheck and production build |
+| `pnpm test` / `pnpm test:watch` | Vitest |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | `tsc -b` |
+| `pnpm check:arch` | dependency-cruiser layer guard |
+| `pnpm check:spec` | OpenSpec structural validation (active changes) |
+| `pnpm verify` | typecheck + lint + test + arch + build; run before every milestone commit |
+
+Do not upgrade TypeScript to 7.x: `typescript-eslint` currently supports `<6.1`. TypeScript is pinned to 5.9.x.
+
+## Layered architecture (hard rules)
+
+Dependencies point inward only:
+
+| Layer | May depend on | Must not depend on |
+| --- | --- | --- |
+| `src/domain` | standard TypeScript only | React/DOM, `idb`, `to-jyutping`, other layers |
+| `src/application` | `src/domain` | React/DOM, concrete adapters, third-party runtime libraries |
+| `src/adapters` | `src/domain` and its own third-party libraries | `application`, `ui`, `app` |
+| `src/ui` | `src/domain` public types/ports, `src/application` | `adapters`, `app`, `idb`, `to-jyutping`, direct browser storage/recording APIs |
+| `src/app` | everything | — (composition root only) |
+
+Additional rules:
+
+1. Cross-layer imports go through each layer's `index.ts`; within a layer use relative imports.
+2. No reverse dependencies, no cycles.
+3. A new browser capability follows: port in `src/domain/ports` → adapter in `src/adapters` → wiring in `src/app/createServices.ts` → fake + tests. Never call browser APIs from components.
+4. New third-party libraries belong in the adapter that needs them; UI and use cases must not import them.
+5. `domain` and `application` must be runnable outside a browser (pure TypeScript). Audio is `ArrayBuffer`, not `Blob`, in the domain.
+
+See `docs/adr/0001-layered-architecture.md` for rationale.
+
+## Directory map
+
+```text
+src/
+  domain/       model, pure functions, ports (repository, dictionary, recorder, playback, pitch)
+  application/  use cases + DTOs + AppServices interface
+  adapters/     IndexedDB, to-jyutping, MediaRecorder, HTMLAudioElement
+  ui/           React pages/components/hooks/providers/styles
+  app/          composition root (createServices), App, main
+  test/         setup + fakes
+docs/           DEVELOPMENT_PLAN.md (living plan/status table), STATUS.md, adr/
+openspec/       specs + changes (behavior contracts)
+```
+
+## Data and persistence
+
+- IndexedDB `cantonesing`, v1 stores: `songs`, `recordings`, `analyses` (empty in v1), `meta`.
+- Recordings store encoded audio as `ArrayBuffer` plus `mimeType`, duration, sample rate, channel count. Reconstruct `Blob` only in playback adapter.
+- Deleting a song cascades to its recordings and analyses. Replacing a recording deletes the old one and its analyses in one transaction.
+- Any schema change requires an IndexedDB version bump, migration tests, and an ADR.
+- Jyutping data comes from `to-jyutping` (BSD-2-Clause) and Rime-Cantonese (CC BY 4.0). Attribution lives in `NOTICE.md` and the About UI.
+
+## Testing requirements
+
+- `domain`: pure unit tests; no DOM.
+- `application`: use cases with in-memory fakes.
+- `adapters`: `fake-indexeddb` for storage; mock `getUserMedia`/`MediaRecorder` for audio.
+- `ui`: Testing Library, mock `AppServices` only.
+- Every bug fix gets a regression test. Do not weaken tests to make them pass.
+- `pnpm verify` must pass before a milestone commit.
+
+## OpenSpec workflow
+
+OpenSpec is a CLI + Agent Skills layer; it is not an MCP server or a Claude Code plugin.
+
+- Initialize once with `openspec init --scope project --tools claude`; skills live in `.agents/skills/` and `.claude/skills/`.
+- Commands (after restarting Claude Code): `/openspec-explore`, `/openspec-propose`, `/openspec-apply-change`, `/openspec-update-change`, `/openspec-sync-specs`, `/openspec-archive-change`.
+- One change per phase: `v1-foundation`, `v1-library-ui`, `v1-lyrics-ui`, `v1-recording`, `v1-release`.
+- Before implementation: read the proposal/specs/tasks and confirm the plan. After implementation and `pnpm verify`: archive the change so `openspec/specs/` stays current.
+- `openspec validate --strict` checks structure only. It does not enforce architecture; dependency-cruiser and this file do.
+- If code and specs disagree, update the spec first, then the code.
+
+## Git and traceability
+
+- Conventional commits: `feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`.
+- Commit in small, verifiable increments; do not accumulate large uncommitted changes.
+- Every milestone ends with a commit containing the verification result; tag `v0.1.0` after v1 acceptance.
+- Git hooks: `.githooks/pre-commit` (lint + arch), `.githooks/pre-push` (test + build). Do not use `--no-verify` except in emergencies.
+- Never commit secrets, `.env`, `node_modules`, `dist`, or `.claude/settings.local.json`.
+- Commit attribution: `Co-Authored-By: Claude Code <noreply@anthropic.com>`.
+- Do not rewrite pushed history or force-push shared branches.
+
+## Session protocol
+
+At the start of every session:
+
+1. Read this file (and `CLAUDE.md` for Claude-specific rules).
+2. Read `docs/STATUS.md` and the active OpenSpec change.
+3. Run `git status --short` and `git log --oneline -5`.
+4. Do not rely on chat history for architecture or requirements.
+
+At the end of every work session:
+
+1. Update `docs/STATUS.md` (done, next, blockers, verification).
+2. Update the execution table in `docs/DEVELOPMENT_PLAN.md`.
+3. Run `pnpm verify`; fix failures.
+4. Archive the OpenSpec change if complete.
+5. Commit with the required attribution.
+
+## Known constraints and risks
+
+- Runtime is Firefox 130 on Ubuntu/Wayland. Verify microphone passthrough in the VM; fall back to a host browser via SSH port forwarding if needed.
+- WebM recordings may report `Infinity` duration until metadata tricks; use the recorder timer duration.
+- Safari/iOS will record MP4/AAC; always store the actual MIME type.
+- Jyutping is lexical (dictionary tone), not tone-sandhi-adjusted; say so in the UI legend and README.
+- No network requests at runtime; the dictionary is bundled and lazy-loaded.
+
+## Resources
+
+- `docs/DEVELOPMENT_PLAN.md`: full plan and status table.
+- `docs/STATUS.md`: current state.
+- `docs/adr/`: decisions.
+- `openspec/`: behavior specs.
+- `NOTICE.md`: licenses and attribution.

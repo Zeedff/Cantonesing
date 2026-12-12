@@ -1,0 +1,24 @@
+schema: spec-driven
+
+context: |
+  CantoneSing is a local-first Cantonese song learning web app: paste lyrics,
+  show per-character Jyutping, record/play pronunciation per line. Future
+  phases add whole-song recording, LRC/reference audio, pitch comparison, and
+  Capacitor mobile packaging.
+
+  Non-negotiables:
+  - React 19 + TypeScript 5.9.x + Vite 8 + pnpm; no backend; data stays local.
+  - Layers: domain -> application -> adapters -> ui, composed in app.
+    Dependencies point inward; see AGENTS.md and docs/adr/0001-layered-architecture.md.
+  - New browser capability = domain port + adapter + composition wiring + fake/tests.
+  - Recordings are stored as ArrayBuffer + MIME in IndexedDB, never uploaded.
+  - TypeScript must stay on 5.9.x (typescript-eslint does not support 7.x).
+  - Write artifacts in Chinese where practical; keep code identifiers/commands in English.
+  - Use docs/DEVELOPMENT_PLAN.md as the milestone/status source of truth.
+
+rules:
+  proposal:
+    - Keep the proposal short; state what is out of scope.
+  tasks:
+    - Map tasks to milestones M1-M7 and include a verification step per task group.
+    - Do not include implementation details that belong in design.md unless needed.

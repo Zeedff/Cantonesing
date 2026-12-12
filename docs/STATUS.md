@@ -1,0 +1,23 @@
+# CantoneSing Status
+
+- 当前里程碑：M0 — 环境、约束、Git 与项目记忆（接近完成，待首次提交）
+- 已完成：
+  - Vite + React + TypeScript 5.9.3 脚手架；运行时/开发依赖安装；`pnpm-lock.yaml` 生成
+  - `AGENTS.md`（唯一权威契约）、`CLAUDE.md`（导入 AGENTS + Claude 专属）、`docs/adr/0001-layered-architecture.md`
+  - `docs/DEVELOPMENT_PLAN.md`（完整计划 + 执行清单）、`README.md`、`NOTICE.md`、`LICENSE`
+  - 路径别名、Vitest + Testing Library、ESLint 分层限制、dependency-cruiser、`pnpm verify` 脚本
+  - Git 初始化（`main`，仓库本地临时身份 `CantoneSing Dev <dev@cantonesing.local>`）、`.gitignore`、`.githooks/pre-commit|pre-push`
+  - OpenSpec 2.4.0 全局 CLI + 项目级 skills（`.agents/skills`、`.claude/skills`）、关闭遥测；`v1-foundation` 规划完成并通过 `openspec validate --strict`
+  - frontend-design 插件 1.1.1（user scope，已启用）
+  - SessionStart hook（`scripts/session-context-hook.sh`）与 Claude 项目 memory
+- 下一步：
+  - 首次 Git 提交（M0）
+  - M1：domain model / ports / parseLyrics / annotate 与单测
+  - （可选）把 Git 身份改为你的个人 `user.name` / `user.email`
+- 阻塞/需要用户：
+  - OpenSpec `/openspec-*` skills 需要重启 Claude Code 或新开会话后生效
+  - SessionStart hook 在本会话创建，可能需 `/hooks` 或重启后才会加载
+  - 麦克风是否在虚拟机中可用需实测（说话 + 回放）
+- 最近验证：`pnpm verify` 通过（typecheck、lint、1 个测试、dependency-cruiser、build），2026-12-12
+- 活动 OpenSpec change：`v1-foundation`（规划 4/4 完成，待实现）
+- 已知风险：VM 麦克风可能未透传；Firefox 130 录音 MIME 以运行时为准；TS 必须保持 5.9.x
