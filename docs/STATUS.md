@@ -1,6 +1,6 @@
 # CantoneSing Status
 
-- 当前里程碑：**v0.2 标准粤语发音** — 代码/测试完成；真实浏览器离线验收与 Azure key 实测进行中
+- 当前里程碑：**v0.2 标准粤语发音 + P3 歌词宽度打磨** — 代码/测试完成；布局、离线/Azure 与语速待最终确认
 - 已完成：
   - v0.1.0 的歌曲库、逐字粤拼、按句录音/回放、本地持久化、Apple HIG 打磨
   - jyutnet 离线粤语音节库（5,358 个香港男声，CC BY 4.0，约 22 MB）；`pnpm setup:audio`
@@ -18,6 +18,6 @@
   - Azure key + region（可选；不配也能用离线 jyutnet 单字/整行）
   - 320px 下字符点击密度是否合适需要你实测
 - 最近验证：`pnpm verify`（55 tests）与 `pnpm check:spec` 通过，2026-12-12
-- 活动 OpenSpec change：`standard-pronunciation`（实现完成，待浏览器验收）
+- 活动 OpenSpec change：`standard-pronunciation`（实现完成，待浏览器验收）；`polish-lyric-width`（待布局确认）
 - 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`
 - 已知限制：jyutnet 只有男声、整行拼接不自然；Azure 整行文本会发送到 Microsoft；Safari/iOS <18.4 的 Ogg Opus 待适配

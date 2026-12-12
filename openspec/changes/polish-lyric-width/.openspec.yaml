@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-12
+goal: "P3: fix narrow lyric lines reported from real use."
+skip_specs: true

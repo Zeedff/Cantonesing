@@ -24,6 +24,16 @@ Real-use feedback rounds. Every round becomes a small `polish-*` OpenSpec change
 - Status: 完成（用户继续提出标准发音需求，视为确认并归档）。
 - Next: 标准发音功能（`standard-pronunciation`）。
 
+## Round P3 — Wider lyric lines
+
+- Date: 2026-12-12
+- Feedback (user): 显示歌词的行有点窄，有的一句歌词还要换行。
+- Intent: Give the lyrics the full card width; move the recording/reference controls below the text.
+- Change: Study page/header max width 880px → 1120px; line card two-column grid; controls row under lyrics; mobile padding adjusted.
+- Verification: `pnpm verify` and 55 tests; desktop/320/375 visual confirmation pending.
+- Status: awaiting user confirmation.
+- Next: archive `polish-lyric-width`.
+
 ## Round template
 
 - Date:
