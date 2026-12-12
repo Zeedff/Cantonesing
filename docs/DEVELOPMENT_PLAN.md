@@ -39,7 +39,7 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | 11 | M4 歌曲库 UI | 创建/列表/删除、持久化、主题与键盘可用 | 完成 |
 | 12 | M5 学习页 | Ruby 标注、声调图例、响应式、读屏 | 完成 |
 | 13 | M6 录音/回放 | 权限/电平/60s/重录/删除/持久化；单录音与单播放协调 | 进行中（自动化通过，浏览器麦克风待实测） |
-| 14 | M7 收尾 | NOTICE、About、空/错状态、a11y、README、整段占位 | 待办 |
+| 14 | M7 收尾 | NOTICE、About、空/错状态、a11y、README、整段占位 | 进行中（文档与 a11y 已完成，浏览器验收待做） |
 | 15 | v1 验收 | `pnpm verify` 全绿、手动清单通过、Git 工作区干净、打 tag `v0.1.0` | 待办 |
 
 ## 需要你提供的资源/授权
@@ -195,7 +195,7 @@ interface PitchAnalyzer { analyze(clip: RecordedClip): Promise<PitchContour>; } 
 轻量用法（保持默认 core profile，不启用扩展工作流）：
 - `openspec/config.yaml`：写产品范围、分层架构摘要、非目标与规则，引用 `AGENTS.md`/`CLAUDE.md` 与 ADR。
 - 能力规格：`song-library`、`lyrics-import`、`jyutping-annotation`、`line-recording`、`local-persistence`；Requirement + WHEN/THEN Scenario。
-- 5 个 change，与里程碑对齐：`v1-foundation`（M1–M3）、`v1-library-ui`（M4）、`v1-lyrics-ui`（M5）、`v1-recording`（M6）、`v1-release`（M7/验收）。**按里程碑逐个创建**（M0 只建 `v1-foundation`）；每个 change 的 `tasks.md` 直接映射执行清单。
+- 变更记录：`v1-foundation`（M1–M3，已归档）、`v1-ui-recording`（M4–M6，UI 与录音合并记录，待归档）、`v1-release`（M7/验收）。每个 change 的 `tasks.md` 直接映射执行清单。
 - 流程：`/openspec-explore`（可选）→ `/openspec-propose <change>` → 人工审核 proposal/specs/tasks → `/openspec-apply-change` → `/openspec-update-change`（需求变了才用）→ `pnpm verify` → `/openspec-archive-change`；`openspec validate --strict` 做结构校验。
 - 不把规格校验塞进 `pnpm verify`；代码门槛由 typecheck + lint + test + check:arch + build 决定，另设 `pnpm check:spec`。
 

@@ -266,6 +266,7 @@ export class WebMediaRecorder implements AudioRecorder {
       source.connect(analyser)
       this.analyser = analyser
       const data = new Float32Array(analyser.fftSize)
+      let lastLevelAt = 0
 
       const tick = () => {
         if (!this.analyser) return
@@ -273,7 +274,11 @@ export class WebMediaRecorder implements AudioRecorder {
         let sum = 0
         for (const value of data) sum += value * value
         const rms = Math.sqrt(sum / data.length)
-        this.options.onLevel?.(Math.min(1, rms * 4))
+        const now = performance.now()
+        if (now - lastLevelAt >= 80) {
+          this.options.onLevel?.(Math.min(1, rms * 4))
+          lastLevelAt = now
+        }
         this.levelRaf = window.requestAnimationFrame(tick)
       }
       tick()

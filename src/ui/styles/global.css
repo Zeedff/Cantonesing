@@ -41,6 +41,15 @@ button {
   cursor: pointer;
 }
 
+button,
+a,
+input,
+textarea,
+summary,
+[tabindex] {
+  scroll-margin-block-start: 96px;
+}
+
 a {
   color: var(--color-primary);
 }

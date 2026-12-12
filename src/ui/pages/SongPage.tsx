@@ -259,6 +259,18 @@ export function SongPage() {
       </header>
 
       <main className={styles.main}>
+        <div className="sr-only" aria-live="polite">
+          {recorder.status === 'recording' && recorder.activeLineId
+            ? `正在为第 ${
+                (view.lines.find((line) => line.line.id === recorder.activeLineId)?.line.index ?? 0) + 1
+              } 句录音`
+            : savingLineId
+              ? '正在保存录音'
+              : recorder.status === 'requesting'
+                ? '正在请求麦克风权限'
+                : ''}
+        </div>
+
         <div className={styles.notices}>
           {recorder.error ? (
             <ErrorBanner message={recorder.error} onDismiss={recorder.clearError} />

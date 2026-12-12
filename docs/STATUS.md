@@ -1,30 +1,27 @@
 # CantoneSing Status
 
-- 当前里程碑：M4–M6 实现完成（自动化测试通过）；M6 仅剩浏览器麦克风实测；下一步 M7 收尾
+- 当前里程碑：M7 — 收尾与最终验收（进行中）
 - 已完成：
-  - Vite + React + TypeScript 5.9.3 脚手架；运行时/开发依赖安装；`pnpm-lock.yaml` 生成
-  - `AGENTS.md`（唯一权威契约）、`CLAUDE.md`（导入 AGENTS + Claude 专属）、`docs/adr/0001-layered-architecture.md`
-  - `docs/DEVELOPMENT_PLAN.md`（完整计划 + 执行清单）、`README.md`、`NOTICE.md`、`LICENSE`
-  - 路径别名、Vitest + Testing Library、ESLint 分层限制、dependency-cruiser、`pnpm verify` 脚本
-  - Git 初始化（`main`，仓库本地临时身份 `CantoneSing Dev <dev@cantonesing.local>`）、`.gitignore`、`.githooks/pre-commit|pre-push`
-  - OpenSpec 2.4.0 全局 CLI + 项目级 skills（`.agents/skills`、`.claude/skills`）、关闭遥测；`v1-foundation` 规划完成并通过 `openspec validate --strict`
-  - frontend-design 插件 1.1.1（user scope，已启用）
-  - SessionStart hook（`scripts/session-context-hook.sh`）与 Claude 项目 memory
-  - M1：domain model、7 个端口、`parseLyrics`、纯 `annotateLine`；12 个单测通过
-  - M2：`ToJyutpingDictionary`、`getStudyView`、词典失败重试与未知字处理；真实词典集成测试通过
-  - M3：IndexedDB 四 store、`IdbSongRepository`、ID/时钟适配器、5 个用例、内存 fake；共 32 个测试通过
-  - M4：`createServices` 组合根、`ServicesProvider`、歌曲库（新建/示例/列表/删除/空状态）
-  - M5：学习页、逐字 Ruby、声调数字着色、六声调图例、响应式与读屏文本
-  - M6：`WebMediaRecorder`、`HtmlAudioPlayback`、`useRecorder`、`usePlayback`、录音/回放/重录/删除 UI
-  - 粤拼独立 chunk 279.88 KB gzip（预算 300 KB）；`pnpm verify` 通过；36 个测试通过
+  - M0：脚手架、分层约束、文档、Git hooks、OpenSpec、SessionStart hook、项目 memory
+  - M1：domain model、端口、歌词解析、纯粤拼标注；单测通过
+  - M2：`ToJyutpingDictionary`、学习视图用例、真实词典集成测试；粤拼 chunk 279.88 KB gzip
+  - M3：IndexedDB 四 store、仓储、ID/时钟、5 个用例、内存 fake；级联/替换测试通过
+  - M4：组合根、ServicesProvider、歌曲库（创建/示例/列表/删除/空状态/错误重试）
+  - M5：学习页、逐字 Ruby、声调数字着色、六声调图例、响应式、读屏文本、整段录制占位
+  - M6：`WebMediaRecorder`、`HtmlAudioPlayback`、`useRecorder`/`usePlayback`、录音/回放/重录/删除
+  - OpenSpec：`v1-foundation` 已归档；新增 `v1-ui-recording`（proposal/specs/design/tasks，strict 校验通过）
+  - `pnpm verify` 通过：typecheck + lint + 36 tests + dependency-cruiser + build
 - 下一步：
-  - 归档 `v1-foundation`，创建 UI/录音与 release 的 OpenSpec 记录
-  - M7：README/NOTICE 完善、整段录制占位、最终可访问性检查、浏览器麦克风实测
-  - （可选）把 Git 身份改为你的个人 `user.name` / `user.email`
+  - 在真实浏览器打开 `pnpm dev`，按 `docs/DEVELOPMENT_PLAN.md` 的手动清单验收
+  - 用真实麦克风录音/回放（虚拟机麦克风是否透传待确认）
+  - 归档 `v1-ui-recording`，创建并归档 `v1-release`，打 tag `v0.1.0`
+  - 如需个人提交身份，替换仓库本地临时身份 `CantoneSing Dev <dev@cantonesing.local>`
 - 阻塞/需要用户：
-  - OpenSpec `/openspec-*` skills 需要重启 Claude Code 或新开会话后生效
-  - SessionStart hook 在本会话创建，可能需 `/hooks` 或重启后才会加载
-  - 麦克风是否在虚拟机中可用需实测（说话 + 回放）
-- 最近验证：`pnpm verify` 通过（typecheck、lint、36 个测试、dependency-cruiser、build），2026-12-12
-- 活动 OpenSpec change：`v1-foundation`（实现完成，待归档）
-- 已知风险：VM 麦克风可能未透传；Firefox 130 录音 MIME 以运行时为准；TS 必须保持 5.9.x
+  - 浏览器自动化：Chromium 下载长时间无进度（已停止），系统 Firefox headless 截图挂起；需要你本地打开页面或提供可用的浏览器/Playwright 资源
+  - 麦克风实测需要你说话并确认回放
+  - OpenSpec `/openspec-*` skills 需重启 Claude Code 或新开会话后生效
+  - SessionStart hook 可能需 `/hooks` 或重启后加载
+- 最近验证：`pnpm verify` 通过（36 tests，2026-12-12）；`pnpm check:spec` 通过（4 specs + 1 change）
+- 活动 OpenSpec change：`v1-ui-recording`（任务 4.1 浏览器验收待完成）
+- 已归档 OpenSpec change：`2026-12-12-v1-foundation`
+- 已知风险：VM 麦克风可能未透传；Firefox 130 的实际录音 MIME/播放需实测；TS 必须保持 5.9.x
