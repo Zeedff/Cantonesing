@@ -7,12 +7,16 @@ import { LocalStorageSpeechSettingsStore } from '@adapters/settings/LocalStorage
 import { IdbSongRepository } from '@adapters/storage/IdbSongRepository'
 import { CryptoIdGenerator } from '@adapters/system/CryptoIdGenerator'
 import { BrowserFileSaver } from '@adapters/system/BrowserFileSaver'
+import { BrowserFilePicker } from '@adapters/system/BrowserFilePicker'
 import { SystemClock } from '@adapters/system/SystemClock'
 import {
   createCreateSong,
   createDeleteRecording,
   createDeleteSong,
   createGetStudyView,
+  createDeleteReferenceTrack,
+  createGetReferenceTrack,
+  createImportReferenceTrack,
   createListSongSummaries,
   createExportFullRecording,
   createPronunciationService,
@@ -39,6 +43,9 @@ export function createServices(): AppServices {
     saveFullRecording: createSaveFullRecording({ repo, ids, clock }),
     exportFullRecording: createExportFullRecording({ fileSaver: new BrowserFileSaver() }),
     deleteRecording: createDeleteRecording({ repo }),
+    importReferenceTrack: createImportReferenceTrack({ repo, clock }),
+    getReferenceTrack: createGetReferenceTrack({ repo }),
+    deleteReferenceTrack: createDeleteReferenceTrack({ repo }),
     pronunciation: createPronunciationService({
       syllables,
       natural,
@@ -47,5 +54,6 @@ export function createServices(): AppServices {
     speechSettings,
     recorder: new WebMediaRecorder(),
     playback: new HtmlAudioPlayback(),
+    filePicker: new BrowserFilePicker(),
   }
 }

@@ -11,6 +11,7 @@ export interface StudyView {
   recordings: Recording[]
   recordedLineCount: number
   totalLineCount: number
+  hasReferenceTrack: boolean
 }
 
 export interface SongSummary {

@@ -1,4 +1,7 @@
-import type { AudioPlayback, AudioRecorder, SpeechSettingsStore } from '@domain'
+import type { AudioPlayback, AudioRecorder, LocalFilePicker, SpeechSettingsStore } from '@domain'
+import type { DeleteReferenceTrack } from './referenceTracks/deleteReferenceTrack'
+import type { GetReferenceTrack } from './referenceTracks/getReferenceTrack'
+import type { ImportReferenceTrack } from './referenceTracks/importReferenceTrack'
 import type { PronunciationService } from './pronunciation/getPronunciation'
 import type { DeleteRecording } from './recordings/deleteRecording'
 import type { SaveLineRecording } from './recordings/saveLineRecording'
@@ -18,8 +21,12 @@ export interface AppServices {
   saveFullRecording: SaveFullRecording
   exportFullRecording: ExportFullRecording
   deleteRecording: DeleteRecording
+  importReferenceTrack: ImportReferenceTrack
+  getReferenceTrack: GetReferenceTrack
+  deleteReferenceTrack: DeleteReferenceTrack
   pronunciation: PronunciationService
   speechSettings: SpeechSettingsStore
   recorder: AudioRecorder
   playback: AudioPlayback
+  filePicker: LocalFilePicker
 }

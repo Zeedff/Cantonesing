@@ -3,6 +3,7 @@ import type { AnnotatedChar, RecordedClip, Recording } from '@domain'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { FullRecordingEntry } from '../components/audio/FullRecordingEntry'
+import { ReferenceTrackEntry } from '../components/audio/ReferenceTrackEntry'
 import { ToneLegend } from '../components/lyrics/ToneLegend'
 import { LyricLineCard } from '../components/lyrics/LyricLineCard'
 import { PronunciationSettingsDialog } from '../components/settings/PronunciationSettingsDialog'
@@ -336,6 +337,11 @@ export function SongPage() {
         <ToneLegend />
 
         <FullRecordingEntry songId={view.song.id} recording={fullRecording} />
+
+        <ReferenceTrackEntry
+          songId={view.song.id}
+          hasReferenceTrack={view.hasReferenceTrack}
+        />
 
         <section className={styles.lines} aria-label="歌词与录音">
           {view.lines.map((line) => {

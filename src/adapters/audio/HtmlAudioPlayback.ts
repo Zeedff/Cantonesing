@@ -1,45 +1,115 @@
 import {
   PlaybackError,
   type AudioPlayback,
+  type PlaybackProgress,
   type PlaybackState,
   type RecordedClip,
 } from '@domain'
 
+function sameClip(a: RecordedClip, b: RecordedClip): boolean {
+  return a.bytes === b.bytes && a.mimeType === b.mimeType
+}
+
 export class HtmlAudioPlayback implements AudioPlayback {
   private audio: HTMLAudioElement | null = null
   private url: string | null = null
+  private loadedClip: RecordedClip | null = null
   private state: PlaybackState = 'idle'
+  private currentTimeMs = 0
+  private durationMs: number | null = null
+  private pendingSeekMs: number | null = null
   private readonly listeners = new Set<(state: PlaybackState) => void>()
+  private readonly progressListeners = new Set<(progress: PlaybackProgress) => void>()
 
-  async play(clip: RecordedClip, options: { playbackRate?: number } = {}): Promise<void> {
+  async load(clip: RecordedClip): Promise<void> {
     this.stop()
-
     this.setState('loading')
-    const blob = new Blob([clip.bytes], { type: clip.mimeType })
-    const url = URL.createObjectURL(blob)
-    this.url = url
+    const audio = this.createAudio(clip)
+    audio.preload = 'metadata'
 
-    const audio = new Audio(url)
-    this.audio = audio
-    audio.preservesPitch = true
-    audio.playbackRate = Math.max(0.5, Math.min(2, options.playbackRate ?? 1))
-
-    audio.addEventListener('playing', () => this.setState('playing'))
-    audio.addEventListener('pause', () => {
-      if (this.audio && !this.audio.ended) this.setState('paused')
+    const metadata = new Promise<void>((resolve, reject) => {
+      const onLoaded = () => {
+        cleanup()
+        resolve()
+      }
+      const onError = () => {
+        cleanup()
+        const error = new PlaybackError('这个浏览器无法播放该音频格式。', { cause: 'decode' })
+        this.setState('error')
+        reject(error)
+      }
+      const cleanup = () => {
+        audio.removeEventListener('loadedmetadata', onLoaded)
+        audio.removeEventListener('error', onError)
+      }
+      audio.addEventListener('loadedmetadata', onLoaded)
+      audio.addEventListener('error', onError)
     })
-    audio.addEventListener('ended', () => {
-      this.setState('ended')
-      this.releaseUrl()
-    })
-    audio.addEventListener('error', () => this.setState('error'))
 
+    audio.load()
+    try {
+      await metadata
+    } catch (error) {
+      this.stop()
+      throw error
+    }
+    if (this.audio === audio && this.state === 'loading' && audio.paused) this.setState('ready')
+  }
+
+  async play(
+    clip: RecordedClip,
+    options: { playbackRate?: number; startAtMs?: number } = {},
+  ): Promise<void> {
+    if (this.audio && this.loadedClip && sameClip(this.loadedClip, clip)) {
+      await this.playLoaded(this.audio, options)
+      return
+    }
+
+    this.stop()
+    this.setState('loading')
+    const audio = this.createAudio(clip)
     try {
       await audio.play()
     } catch (error) {
       this.setState('error')
       this.stop()
-      throw new PlaybackError('无法播放这段录音，请重试。', { cause: error })
+      throw new PlaybackError('无法播放这个音频，请检查浏览器是否支持该格式。', { cause: error })
+    }
+  }
+
+  pause(): void {
+    if (this.audio && !this.audio.paused) this.audio.pause()
+  }
+
+  async resume(): Promise<void> {
+    if (!this.audio) return
+    try {
+      await this.audio.play()
+    } catch (error) {
+      this.setState('error')
+      throw new PlaybackError('无法继续播放这个音频，请重试。', { cause: error })
+    }
+  }
+
+  seek(timeMs: number): void {
+    if (!this.audio) return
+    if (this.durationMs === null) {
+      this.pendingSeekMs = Math.max(0, timeMs)
+      this.currentTimeMs = this.pendingSeekMs
+      this.emitProgress()
+      return
+    }
+
+    try {
+      const next = Math.max(0, Math.min(timeMs, this.durationMs))
+      this.audio.currentTime = next / 1000
+      this.currentTimeMs = next
+      if (this.state === 'ended') this.setState('paused')
+      this.emitProgress()
+    } catch {
+      // Some browsers reject seeking before metadata; the next metadata event
+      // will apply the pending position.
+      this.pendingSeekMs = Math.max(0, timeMs)
     }
   }
 
@@ -51,11 +121,24 @@ export class HtmlAudioPlayback implements AudioPlayback {
       this.audio = null
     }
     this.releaseUrl()
+    this.loadedClip = null
+    this.currentTimeMs = 0
+    this.durationMs = null
+    this.pendingSeekMs = null
+    this.emitProgress()
     this.setState('idle')
   }
 
   getState(): PlaybackState {
     return this.state
+  }
+
+  getCurrentTimeMs(): number {
+    return this.currentTimeMs
+  }
+
+  getDurationMs(): number | null {
+    return this.durationMs
   }
 
   subscribe(listener: (state: PlaybackState) => void): () => void {
@@ -66,9 +149,108 @@ export class HtmlAudioPlayback implements AudioPlayback {
     }
   }
 
+  subscribeProgress(listener: (progress: PlaybackProgress) => void): () => void {
+    this.progressListeners.add(listener)
+    listener({ currentTimeMs: this.currentTimeMs, durationMs: this.durationMs })
+    return () => {
+      this.progressListeners.delete(listener)
+    }
+  }
+
   dispose(): void {
     this.stop()
     this.listeners.clear()
+    this.progressListeners.clear()
+  }
+
+  private createAudio(clip: RecordedClip): HTMLAudioElement {
+    const blob = new Blob([clip.bytes], { type: clip.mimeType })
+    const url = URL.createObjectURL(blob)
+    this.url = url
+
+    const audio = new Audio(url)
+    this.audio = audio
+    this.loadedClip = clip
+    audio.preservesPitch = true
+
+    const isCurrent = () => this.audio === audio
+
+    audio.addEventListener('loadedmetadata', () => {
+      if (!isCurrent()) return
+      this.durationMs =
+        Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration * 1000 : null
+      if (this.pendingSeekMs !== null) {
+        try {
+          audio.currentTime = Math.min(this.pendingSeekMs, this.durationMs ?? this.pendingSeekMs) / 1000
+        } catch {
+          // Ignore; duration/progress still become available.
+        }
+        this.currentTimeMs = audio.currentTime * 1000
+        this.pendingSeekMs = null
+      } else {
+        this.currentTimeMs = audio.currentTime * 1000
+      }
+      this.emitProgress()
+    })
+    audio.addEventListener('durationchange', () => {
+      if (!isCurrent()) return
+      this.durationMs =
+        Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration * 1000 : null
+      this.emitProgress()
+    })
+    audio.addEventListener('timeupdate', () => {
+      if (!isCurrent()) return
+      this.currentTimeMs = audio.currentTime * 1000
+      this.emitProgress()
+    })
+    audio.addEventListener('playing', () => {
+      if (isCurrent()) this.setState('playing')
+    })
+    audio.addEventListener('pause', () => {
+      if (isCurrent() && !audio.ended) this.setState('paused')
+    })
+    audio.addEventListener('ended', () => {
+      if (!isCurrent()) return
+      this.currentTimeMs = Number.isFinite(audio.duration) ? audio.duration * 1000 : 0
+      this.emitProgress()
+      this.setState('ended')
+    })
+    audio.addEventListener('error', () => {
+      if (isCurrent()) this.setState('error')
+    })
+
+    return audio
+  }
+
+  private async playLoaded(
+    audio: HTMLAudioElement,
+    options: { playbackRate?: number; startAtMs?: number },
+  ): Promise<void> {
+    this.setState('loading')
+    audio.playbackRate = Math.max(0.5, Math.min(2, options.playbackRate ?? 1))
+    if (options.startAtMs !== undefined) {
+      const target = Math.max(0, options.startAtMs)
+      if (this.durationMs === null) {
+        this.pendingSeekMs = target
+        this.currentTimeMs = target
+        this.emitProgress()
+      } else {
+        try {
+          audio.currentTime = Math.min(target, this.durationMs) / 1000
+          this.currentTimeMs = audio.currentTime * 1000
+          this.emitProgress()
+        } catch {
+          this.pendingSeekMs = target
+        }
+      }
+    }
+
+    try {
+      await audio.play()
+    } catch (error) {
+      this.setState('error')
+      throw new PlaybackError('无法播放这个音频，请检查浏览器是否支持该格式。', { cause: error })
+    }
   }
 
   private releaseUrl(): void {
@@ -76,6 +258,11 @@ export class HtmlAudioPlayback implements AudioPlayback {
       URL.revokeObjectURL(this.url)
       this.url = null
     }
+  }
+
+  private emitProgress(): void {
+    const progress = { currentTimeMs: this.currentTimeMs, durationMs: this.durationMs }
+    for (const listener of this.progressListeners) listener(progress)
   }
 
   private setState(state: PlaybackState): void {

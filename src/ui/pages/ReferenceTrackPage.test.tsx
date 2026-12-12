@@ -1,0 +1,229 @@
+import type { AppServices } from '@application'
+import type { PickedAudioFile } from '@domain'
+import { act, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { FakeDictionary } from '../../test/fakes/FakeDictionary'
+import { createTestServices } from '../../test/fakes/testServices'
+import { ServicesProvider } from '../providers/ServicesProvider'
+import { ReferenceTrackPage } from './ReferenceTrackPage'
+
+function dictionary(): FakeDictionary {
+  return new FakeDictionary()
+    .set('銀行', [
+      { char: '銀', reading: 'ngan4' },
+      { char: '行', reading: 'hong4' },
+    ])
+    .set('行走', [
+      { char: '行', reading: 'hang4' },
+      { char: '走', reading: 'zau2' },
+    ])
+}
+
+async function seedSong(services: AppServices): Promise<string> {
+  const song = await services.createSong({ title: '测试歌曲', lyricsText: '銀行\n行走' })
+  return song.id
+}
+
+function audioFile(name = 'reference.mp3'): PickedAudioFile {
+  return {
+    fileName: name,
+    mimeType: 'audio/mpeg',
+    sizeBytes: 4,
+    bytes: new Uint8Array([1, 2, 3, 4]).buffer,
+  }
+}
+
+function renderPage(services: AppServices, songId: string) {
+  return render(
+    <ServicesProvider services={services}>
+      <MemoryRouter initialEntries={[`/songs/${songId}/reference`]}>
+        <Routes>
+          <Route path="/songs/:songId/reference" element={<ReferenceTrackPage />} />
+          <Route path="/songs/:songId" element={<div>Song page stub</div>} />
+        </Routes>
+      </MemoryRouter>
+    </ServicesProvider>,
+  )
+}
+
+async function importAudioOnly(
+  services: ReturnType<typeof createTestServices>,
+  songId: string,
+  user: ReturnType<typeof userEvent.setup>,
+) {
+  services.filePickerFake.audio = audioFile()
+  renderPage(services, songId)
+  await screen.findByRole('heading', { name: '跟原曲' })
+  await user.click(screen.getByRole('button', { name: '选择音频文件' }))
+  expect(await screen.findByText('reference.mp3')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: '保存参考音' }))
+  return screen.findByRole('group', { name: '原曲播放控制' })
+}
+
+describe('ReferenceTrackPage', () => {
+  it('imports local audio only, plays and pauses it, and removes it', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const user = userEvent.setup()
+
+    const player = await importAudioOnly(services, songId, user)
+
+    expect(await screen.findByText('未导入 LRC，不做逐句高亮。你仍可播放原曲并对照歌词。')).toBeInTheDocument()
+    await user.click(within(player).getByRole('button', { name: '播放原曲' }))
+    expect(services.player.lastPlayed?.mimeType).toBe('audio/mpeg')
+    expect(await within(player).findByRole('button', { name: '暂停原曲' })).toBeInTheDocument()
+
+    await user.click(within(player).getByRole('button', { name: '暂停原曲' }))
+    expect(await within(player).findByRole('button', { name: '播放原曲' })).toBeInTheDocument()
+
+    await user.click(within(player).getByRole('button', { name: '替换音频' }))
+    expect(await screen.findByRole('heading', { name: '替换或更新参考音' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '取消' }))
+    expect(screen.queryByRole('heading', { name: '替换或更新参考音' })).not.toBeInTheDocument()
+
+    await user.click(within(player).getByRole('button', { name: '移除参考音' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: '移除参考音' }))
+
+    expect(await screen.findByRole('heading', { name: '从本机选择音频' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: '原曲播放控制' })).not.toBeInTheDocument()
+  })
+
+  it('aligns an LRC timeline, highlights the active line, and seeks by clicking a line', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    services.filePickerFake.audio = audioFile()
+    services.filePickerFake.lrc = {
+      fileName: 'reference.lrc',
+      text: '[00:01.00]銀行\n[00:03.00]行走',
+    }
+    const user = userEvent.setup()
+
+    renderPage(services, songId)
+    await screen.findByRole('heading', { name: '跟原曲' })
+    await user.click(screen.getByRole('button', { name: '选择音频文件' }))
+    await user.click(screen.getByRole('button', { name: '选择 LRC 文件' }))
+    expect(await screen.findByText('reference.lrc')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '保存参考音' }))
+
+    const player = await screen.findByRole('group', { name: '原曲播放控制' })
+    expect(within(player).getByText('LRC 2 / 2 句可高亮')).toBeInTheDocument()
+
+    const firstLine = screen.getByRole('button', { name: '跳到 0:01：銀行' })
+    expect(firstLine).not.toHaveAttribute('aria-current')
+
+    await user.click(within(player).getByRole('button', { name: '播放原曲' }))
+    act(() => services.player.advance(1_200))
+
+    expect(firstLine).toHaveAttribute('aria-current', 'true')
+
+    const secondLine = screen.getByRole('button', { name: '跳到 0:03：行走' })
+    await user.click(secondLine)
+    expect(services.player.getCurrentTimeMs()).toBe(3_000)
+    expect(secondLine).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('does not auto-scroll after a manual scroll', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    services.filePickerFake.audio = audioFile()
+    services.filePickerFake.lrc = {
+      fileName: 'reference.lrc',
+      text: '[00:01.00]銀行\n[00:03.00]行走',
+    }
+    const user = userEvent.setup()
+
+    renderPage(services, songId)
+    await screen.findByRole('heading', { name: '跟原曲' })
+    await user.click(screen.getByRole('button', { name: '选择音频文件' }))
+    await user.click(screen.getByRole('button', { name: '选择 LRC 文件' }))
+    await user.click(screen.getByRole('button', { name: '保存参考音' }))
+
+    const player = await screen.findByRole('group', { name: '原曲播放控制' })
+    const firstLine = screen.getByRole('button', { name: '跳到 0:01：銀行' })
+    const scrollIntoView = vi.fn()
+    firstLine.scrollIntoView = scrollIntoView
+
+    await user.click(within(player).getByRole('button', { name: '播放原曲' }))
+    window.dispatchEvent(new Event('scroll'))
+    act(() => services.player.advance(1_200))
+
+    expect(scrollIntoView).not.toHaveBeenCalled()
+  })
+
+  it('replaces the audio file and keeps its bytes local', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const user = userEvent.setup()
+
+    const player = await importAudioOnly(services, songId, user)
+    await user.click(within(player).getByRole('button', { name: '替换音频' }))
+    await screen.findByRole('heading', { name: '替换或更新参考音' })
+
+    services.filePickerFake.audio = {
+      fileName: 'second.ogg',
+      mimeType: 'audio/ogg',
+      sizeBytes: 3,
+      bytes: new Uint8Array([9, 9, 9]).buffer,
+    }
+    await user.click(screen.getByRole('button', { name: '选择音频文件' }))
+    await user.click(screen.getByRole('button', { name: '保存更改' }))
+
+    expect(await within(player).findByText('second.ogg')).toBeInTheDocument()
+    await expect(services.getReferenceTrack(songId)).resolves.toMatchObject({
+      fileName: 'second.ogg',
+      mimeType: 'audio/ogg',
+    })
+    const stored = await services.getReferenceTrack(songId)
+    expect([...new Uint8Array(stored?.bytes ?? new ArrayBuffer(0))]).toEqual([9, 9, 9])
+  })
+
+  it('adds an LRC to an existing audio track without re-reading the audio', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const user = userEvent.setup()
+
+    const player = await importAudioOnly(services, songId, user)
+    await user.click(within(player).getByRole('button', { name: '替换音频' }))
+    await screen.findByRole('heading', { name: '替换或更新参考音' })
+
+    services.filePickerFake.lrc = {
+      fileName: 'later.lrc',
+      text: '[00:01.00]銀行\n[00:03.00]行走',
+    }
+    await user.click(screen.getByRole('button', { name: '选择 LRC 文件' }))
+    await user.click(screen.getByRole('button', { name: '保存更改' }))
+
+    expect(await within(player).findByText('LRC 2 / 2 句可高亮')).toBeInTheDocument()
+    await expect(services.getReferenceTrack(songId)).resolves.toMatchObject({
+      fileName: 'reference.mp3',
+      lineTimings: [
+        { lineId: expect.any(String), startMs: 1000, endMs: 3000 },
+        { lineId: expect.any(String), startMs: 3000, endMs: null },
+      ],
+    })
+  })
+
+  it('reports LRC lines that could not be matched without changing the lyrics', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    services.filePickerFake.audio = audioFile()
+    services.filePickerFake.lrc = {
+      fileName: 'partial.lrc',
+      text: '[00:01]翻译行\n[00:03]行走',
+    }
+    const user = userEvent.setup()
+
+    renderPage(services, songId)
+    await screen.findByRole('heading', { name: '跟原曲' })
+    await user.click(screen.getByRole('button', { name: '选择音频文件' }))
+    await user.click(screen.getByRole('button', { name: '选择 LRC 文件' }))
+    await user.click(screen.getByRole('button', { name: '保存参考音' }))
+
+    expect(await screen.findByText(/有 1 行 LRC 未能与歌词对应/)).toBeInTheDocument()
+    expect(screen.getByText(/粤拼：ngan4 hong4/)).toBeInTheDocument()
+    expect(screen.getByText(/粤拼：hang4 zau2/)).toBeInTheDocument()
+  })
+})

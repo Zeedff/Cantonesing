@@ -3,6 +3,9 @@ import {
   createDeleteRecording,
   createDeleteSong,
   createGetStudyView,
+  createDeleteReferenceTrack,
+  createGetReferenceTrack,
+  createImportReferenceTrack,
   createListSongSummaries,
   createExportFullRecording,
   createPronunciationService,
@@ -12,6 +15,7 @@ import {
 } from '@application'
 import type { PronunciationDictionary } from '@domain'
 import { FakeDictionary } from './FakeDictionary'
+import { FakeFilePicker } from './FakeFilePicker'
 import { FakePlayer } from './FakePlayer'
 import { FakePronunciationSource, FakeSpeechSettingsStore } from './FakePronunciation'
 import { FakeRecorder } from './FakeRecorder'
@@ -33,6 +37,7 @@ export interface TestServices extends AppServices {
   player: FakePlayer
   recorderFake: FakeRecorder
   fileSaver: FakeFileSaver
+  filePickerFake: FakeFilePicker
 }
 
 export function createTestServices(
@@ -47,6 +52,7 @@ export function createTestServices(
   const player = new FakePlayer()
   const recorderFake = new FakeRecorder()
   const fileSaver = new FakeFileSaver()
+  const filePickerFake = new FakeFilePicker()
 
   return {
     listSongSummaries: createListSongSummaries({ repo }),
@@ -57,6 +63,9 @@ export function createTestServices(
     saveFullRecording: createSaveFullRecording({ repo, ids, clock }),
     exportFullRecording: createExportFullRecording({ fileSaver }),
     deleteRecording: createDeleteRecording({ repo }),
+    importReferenceTrack: createImportReferenceTrack({ repo, clock }),
+    getReferenceTrack: createGetReferenceTrack({ repo }),
+    deleteReferenceTrack: createDeleteReferenceTrack({ repo }),
     pronunciation: createPronunciationService({
       syllables: pronunciationSource,
       natural: naturalPronunciationSource,
@@ -65,11 +74,13 @@ export function createTestServices(
     speechSettings,
     recorder: recorderFake,
     playback: player,
+    filePicker: filePickerFake,
     pronunciationSource,
     naturalPronunciationSource,
     speechSettingsStore: speechSettings,
     player,
     recorderFake,
     fileSaver,
+    filePickerFake,
   }
 }

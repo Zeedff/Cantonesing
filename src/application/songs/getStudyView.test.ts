@@ -60,6 +60,7 @@ describe('getStudyView', () => {
     expect(view.lines[0].annotation.chars.map((char) => char.reading)).toEqual(['ngan4', 'hong4'])
     expect(view.lines[1].annotation.chars.map((char) => char.reading)).toEqual(['hang4', 'zau2'])
     expect(view.recordings).toHaveLength(1)
+    expect(view.hasReferenceTrack).toBe(false)
   })
 
   it('does not count reference recordings as user recordings', async () => {
@@ -86,6 +87,29 @@ describe('getStudyView', () => {
     expect(view.recordedLineCount).toBe(0)
     expect(view.recordings).toHaveLength(1)
     expect(view.recordings[0].scope).toEqual({ kind: 'full' })
+  })
+
+  it('reports whether a reference track exists without loading its bytes', async () => {
+    const repo = new InMemorySongRepository()
+    await repo.saveSong(song)
+    await repo.putReferenceTrack({
+      songId: song.id,
+      bytes: new ArrayBuffer(1),
+      mimeType: 'audio/mpeg',
+      fileName: 'reference.mp3',
+      durationMs: null,
+      sizeBytes: 1,
+      lineTimings: [],
+      unmatchedLrcCount: 0,
+      createdAt: 1,
+      updatedAt: 1,
+      schemaVersion: 2,
+    })
+
+    const view = await createGetStudyView({ repo, dictionary: dictionary() })(song.id)
+
+    expect(view.hasReferenceTrack).toBe(true)
+    expect('bytes' in view).toBe(false)
   })
 
   it('throws a typed error for an unknown song', async () => {

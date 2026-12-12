@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { AnalysisRecord, Recording, Song } from '@domain'
+import type { AnalysisRecord, Recording, ReferenceTrack, Song } from '@domain'
+import { openDB } from 'idb'
 import { IdbSongRepository, openCantoneSingDb } from './IdbSongRepository'
 
 let dbCounter = 0
@@ -43,6 +44,24 @@ function makeRecording(overrides: Partial<Recording> = {}): Recording {
   }
 }
 
+function makeReferenceTrack(overrides: Partial<ReferenceTrack> = {}): ReferenceTrack {
+  return {
+    songId: 'song-1',
+    bytes: new Uint8Array([5, 6, 7]).buffer,
+    mimeType: 'audio/mpeg',
+    fileName: 'song.mp3',
+    durationMs: null,
+    sizeBytes: 3,
+    lrcText: '[00:01]第一句',
+    lineTimings: [{ lineId: 'line-1', startMs: 1000, endMs: null }],
+    unmatchedLrcCount: 0,
+    createdAt: 400,
+    updatedAt: 400,
+    schemaVersion: 2,
+    ...overrides,
+  }
+}
+
 function makeAnalysis(overrides: Partial<AnalysisRecord> = {}): AnalysisRecord {
   return {
     id: 'analysis-1',
@@ -56,12 +75,68 @@ function makeAnalysis(overrides: Partial<AnalysisRecord> = {}): AnalysisRecord {
 }
 
 describe('IdbSongRepository', () => {
-  it('creates the v1 schema and schema version metadata', async () => {
+  it('creates the v2 schema and schema version metadata', async () => {
     const db = await openCantoneSingDb(uniqueDbName())
 
-    expect([...db.objectStoreNames].sort()).toEqual(['analyses', 'meta', 'recordings', 'songs'])
-    expect(await db.get('meta', 'schemaVersion')).toEqual({ key: 'schemaVersion', value: 1 })
+    expect([...db.objectStoreNames].sort()).toEqual([
+      'analyses',
+      'meta',
+      'recordings',
+      'referenceTracks',
+      'songs',
+    ])
+    expect(await db.get('meta', 'schemaVersion')).toEqual({ key: 'schemaVersion', value: 2 })
     db.close()
+  })
+
+  it('migrates a realistic v1 database without losing data or indexes', async () => {
+    const dbName = uniqueDbName()
+    const legacy = await openDB(dbName, 1, {
+      upgrade(database) {
+        const songs = database.createObjectStore('songs', { keyPath: 'id' })
+        songs.createIndex('by-updated', 'updatedAt')
+
+        const recordings = database.createObjectStore('recordings', { keyPath: 'id' })
+        recordings.createIndex('by-song', 'songId')
+        recordings.createIndex('by-line', 'lineId')
+        recordings.createIndex('by-song-scope', ['songId', 'scopeKind'])
+        recordings.createIndex('by-line-kind', ['lineId', 'kind'])
+        recordings.createIndex('by-created', 'createdAt')
+
+        const analyses = database.createObjectStore('analyses', { keyPath: 'id' })
+        analyses.createIndex('by-recording', 'recordingId')
+
+        database.createObjectStore('meta', { keyPath: 'key' })
+      },
+    })
+    await legacy.put('songs', makeSong())
+    await legacy.put('recordings', {
+      ...makeRecording(),
+      scopeKind: 'line',
+      lineId: 'line-1',
+    })
+    await legacy.put('analyses', makeAnalysis())
+    await legacy.put('meta', { key: 'schemaVersion', value: 1 })
+    legacy.close()
+
+    const upgraded = await openCantoneSingDb(dbName)
+    expect([...upgraded.objectStoreNames]).toContain('referenceTracks')
+    expect(await upgraded.get('meta', 'schemaVersion')).toEqual({ key: 'schemaVersion', value: 2 })
+    upgraded.close()
+
+    const repo = new IdbSongRepository(dbName)
+    await expect(repo.listSongs()).resolves.toEqual([makeSong()])
+    await expect(repo.listRecordings('song-1')).resolves.toHaveLength(1)
+    await expect(repo.listAnalyses('recording-1')).resolves.toHaveLength(1)
+
+    await repo.putReferenceTrack(makeReferenceTrack())
+    await repo.deleteSong('song-1')
+
+    await expect(repo.listSongs()).resolves.toEqual([])
+    await expect(repo.listRecordings('song-1')).resolves.toEqual([])
+    await expect(repo.listAnalyses('recording-1')).resolves.toEqual([])
+    await expect(repo.getReferenceTrack('song-1')).resolves.toBeNull()
+    await repo.close()
   })
 
   it('persists songs across repository instances', async () => {
@@ -119,17 +194,34 @@ describe('IdbSongRepository', () => {
     await repo.close()
   })
 
-  it('cascades song deletion to recordings and analyses', async () => {
+  it('round-trips a reference track and reports existence', async () => {
+    const repo = new IdbSongRepository(uniqueDbName())
+    await repo.putReferenceTrack(makeReferenceTrack())
+
+    await expect(repo.hasReferenceTrack('song-1')).resolves.toBe(true)
+    const track = await repo.getReferenceTrack('song-1')
+    expect(track?.fileName).toBe('song.mp3')
+    expect([...new Uint8Array(track?.bytes ?? new ArrayBuffer(0))]).toEqual([5, 6, 7])
+
+    await repo.deleteReferenceTrack('song-1')
+    await expect(repo.hasReferenceTrack('song-1')).resolves.toBe(false)
+    await expect(repo.getReferenceTrack('song-1')).resolves.toBeNull()
+    await repo.close()
+  })
+
+  it('cascades song deletion to recordings, analyses, and reference tracks', async () => {
     const repo = new IdbSongRepository(uniqueDbName())
     await repo.saveSong(makeSong())
     await repo.replaceRecording(makeRecording())
     await repo.putAnalysis(makeAnalysis())
+    await repo.putReferenceTrack(makeReferenceTrack())
 
     await repo.deleteSong('song-1')
 
     await expect(repo.getSong('song-1')).resolves.toBeNull()
     await expect(repo.listRecordings('song-1')).resolves.toEqual([])
     await expect(repo.listAnalyses('recording-1')).resolves.toEqual([])
+    await expect(repo.getReferenceTrack('song-1')).resolves.toBeNull()
     await repo.close()
   })
 })

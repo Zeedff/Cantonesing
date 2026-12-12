@@ -6,6 +6,33 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ### Added
 
+- Local reference track per song: choose an original/backing audio file from this device, optionally add an LRC timeline, and open a dedicated “跟原曲” page. Audio and LRC stay in IndexedDB and are never uploaded; no URL, streaming, DRM, or bundled songs.
+- Best-effort LRC parsing and alignment: standard timestamps, fractions, multiple tags, BOM/CRLF, `offset`, enhanced word tags, duplicate-line consumption, ordinal fallback, and unmatched-line reporting without changing the lyrics.
+- Sticky sleeve-style player with play/pause, seek, current time/duration, replace/update, confirmed removal, active-line highlight, click-to-seek, and auto-scroll that yields to manual scrolling and reduced motion.
+- IndexedDB v2 migration with a guarded upgrade, `referenceTracks` store, and cascade deletion; `LocalFilePicker` port/adapter with 100 MB audio and 2 MB LRC limits.
+- Shared playback port now supports pause, resume, seek, current time, duration, and progress subscriptions.
+
+### Changed
+
+- Study page “跟原曲” entry shows whether a local reference track is imported without loading its audio bytes.
+
+## [0.3.1] - 2026-12-12
+
+### Added
+
+- Export the current song's full-passage recording in its original format (usually WebM/Opus, or the actual recorded MIME), with no per-line or bulk export.
+
+## [0.3.0] - 2026-12-12
+
+### Added
+
+- Dedicated full-passage recording page with all lyrics visible and sticky controls: record, play, re-record, delete, and original-format export; capped at 5 minutes.
+- Full-passage entry card above the study-page lyrics.
+
+## [0.2.0] - 2026-12-12
+
+### Added
+
 - Standard Cantonese reference playback: offline jyutnet syllable audio per character, silence-trimmed line playback, optional Azure natural line speech with HiuMaan/WanLung/HiuGaai voices, local pronunciation settings, and 1.0×–1.6× fixed speed control centered on a 1.3× “适中” default.
 
 ## [0.1.0] - 2026-12-12

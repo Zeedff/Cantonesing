@@ -32,6 +32,7 @@ function renderSong(services: AppServices, songId: string) {
         <Routes>
           <Route path="/songs/:songId" element={<SongPage />} />
           <Route path="/songs/:songId/full-recording" element={<div>Full recording page stub</div>} />
+          <Route path="/songs/:songId/reference" element={<div>Reference page stub</div>} />
         </Routes>
       </MemoryRouter>
     </ServicesProvider>,
@@ -53,6 +54,7 @@ describe('SongPage', () => {
     expect(screen.getByText('已录 0 / 2 句')).toBeInTheDocument()
     expect(screen.getByText('第一次录音前')).toBeInTheDocument()
     expect(screen.getByText('整段录制')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '进入跟原曲' })).toBeInTheDocument()
 
     const lineButtons = await screen.findAllByRole('button', { name: '播放整行标准读音' })
     await user.click(lineButtons[0])

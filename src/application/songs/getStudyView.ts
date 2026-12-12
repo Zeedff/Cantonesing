@@ -17,7 +17,7 @@ export function createGetStudyView({ repo, dictionary }: GetStudyViewDeps) {
     const song = await repo.getSong(songId)
     if (!song) throw new NotFoundError('Song', songId)
 
-    const [recordings, lines] = await Promise.all([
+    const [recordings, lines, hasReferenceTrack] = await Promise.all([
       repo.listRecordings(songId),
       Promise.all(
         song.lines.map(async (line) => {
@@ -25,6 +25,7 @@ export function createGetStudyView({ repo, dictionary }: GetStudyViewDeps) {
           return { line, annotation: annotateLine(line.text, readings, line.overrides) }
         }),
       ),
+      repo.hasReferenceTrack(songId),
     ])
 
     const recordedLineIds = new Set(
@@ -39,6 +40,7 @@ export function createGetStudyView({ repo, dictionary }: GetStudyViewDeps) {
       recordings,
       recordedLineCount: song.lines.filter((line) => recordedLineIds.has(line.id)).length,
       totalLineCount: song.lines.length,
+      hasReferenceTrack,
     }
   }
 }

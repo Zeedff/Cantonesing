@@ -1,4 +1,5 @@
 import type { AnalysisRecord, Recording } from '../model/audio'
+import type { ReferenceTrack } from '../model/referenceTrack'
 import type { Id, Song } from '../model/song'
 
 export interface SongRepository {
@@ -13,4 +14,9 @@ export interface SongRepository {
 
   putAnalysis(analysis: AnalysisRecord): Promise<void>
   listAnalyses(recordingId: Id): Promise<AnalysisRecord[]>
+
+  getReferenceTrack(songId: Id): Promise<ReferenceTrack | null>
+  hasReferenceTrack(songId: Id): Promise<boolean>
+  putReferenceTrack(track: ReferenceTrack): Promise<void>
+  deleteReferenceTrack(songId: Id): Promise<void>
 }

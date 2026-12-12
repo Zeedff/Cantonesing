@@ -6,9 +6,9 @@ This file is the **single source of truth** for how this repository is built and
 
 CantoneSing is a local-first Cantonese song learning app. Users paste lyrics, see per-character Jyutping with tone numbers, record/play back their pronunciation line by line, and can hear a standard reference: offline syllable audio per character and optional Azure natural speech per line. A future phase adds pitch comparison and mobile packaging.
 
-**v1 scope:** plain-text lyrics (one line per line), per-character Jyutping, per-line record/playback/re-record/delete, standard pronunciation reference (offline jyutnet + optional Azure), local persistence, responsive browser UI.
+**Current scope (v0.4):** plain-text lyrics (one line per line), per-character Jyutping, per-line record/playback/re-record/delete, standard pronunciation reference (offline jyutnet + optional Azure), local persistence, responsive browser UI, whole-passage recording + original-format export, and one user-imported local reference track per song with an optional LRC timeline.
 
-**v1 non-goals:** LRC/timestamps, backing/original-song audio, pitch comparison, whole-song recording (schema supports it), accounts/cloud sync, manual pronunciation overrides UI, data export.
+**Non-goals:** online/streaming/DRM audio import, bundled copyrighted songs or lyrics, pitch comparison, accounts/cloud sync, manual pronunciation overrides UI, bulk data export/import.
 
 ## Stack and commands
 
@@ -69,9 +69,10 @@ openspec/       specs + changes (behavior contracts)
 
 ## Data and persistence
 
-- IndexedDB `cantonesing`, v1 stores: `songs`, `recordings`, `analyses` (empty in v1), `meta`.
+- IndexedDB `cantonesing`, v2 stores: `songs`, `recordings`, `analyses` (empty in v1), `referenceTracks`, `meta`.
 - Recordings store encoded audio as `ArrayBuffer` plus `mimeType`, duration, sample rate, channel count. Reconstruct `Blob` only in playback adapter.
-- Deleting a song cascades to its recordings and analyses. Replacing a recording deletes the old one and its analyses in one transaction.
+- Deleting a song cascades to its recordings, analyses, and reference track. Replacing a recording deletes the old one and its analyses in one transaction.
+- A reference track is user-supplied local audio plus optional LRC; one per song, keyed by `songId`, never uploaded and never bundled. LRC alignment is best-effort and never changes the stored lyrics.
 - Any schema change requires an IndexedDB version bump, migration tests, and an ADR.
 - Jyutping data comes from `to-jyutping` (BSD-2-Clause) and Rime-Cantonese (CC BY 4.0). Attribution lives in `NOTICE.md` and the About UI.
 
@@ -142,12 +143,12 @@ If the user reports real-use friction, handle it through a `polish-*` change bef
 - WebM recordings may report `Infinity` duration until metadata tricks; use the recorder timer duration.
 - Safari/iOS will record MP4/AAC; always store the actual MIME type.
 - Jyutping is lexical (dictionary tone), not tone-sandhi-adjusted; say so in the UI legend and README.
-- Standard pronunciation is offline by default (jyutnet syllable bank); optional Azure line TTS sends only line text to Microsoft when the user configures a key. User recordings never leave the device. The dictionary is bundled and lazy-loaded.
+- Standard pronunciation is offline by default (jyutnet syllable bank); optional Azure line TTS sends only line text to Microsoft when the user configures a key. User recordings and reference tracks never leave the device. The dictionary is bundled and lazy-loaded.
 
 ## Resources
 
 - `docs/DEVELOPMENT_PLAN.md`: full plan and status table.
 - `docs/STATUS.md`: current state.
-- `docs/adr/`: decisions (0001 layers, 0002 standard pronunciation).
+- `docs/adr/`: decisions (0001 layers, 0002 standard pronunciation, 0003 local reference track).
 - `openspec/`: behavior specs.
 - `NOTICE.md`: licenses and attribution.

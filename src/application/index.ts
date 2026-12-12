@@ -24,5 +24,17 @@ export type { SaveFullRecording, SaveFullRecordingInput } from './recordings/sav
 export { createDeleteRecording } from './recordings/deleteRecording'
 export type { DeleteRecording } from './recordings/deleteRecording'
 
+export { createImportReferenceTrack } from './referenceTracks/importReferenceTrack'
+export type {
+  ImportReferenceTrack,
+  ImportReferenceTrackInput,
+  ImportReferenceTrackResult,
+  ReferenceAudioInput,
+} from './referenceTracks/importReferenceTrack'
+export { createGetReferenceTrack } from './referenceTracks/getReferenceTrack'
+export type { GetReferenceTrack } from './referenceTracks/getReferenceTrack'
+export { createDeleteReferenceTrack } from './referenceTracks/deleteReferenceTrack'
+export type { DeleteReferenceTrack } from './referenceTracks/deleteReferenceTrack'
+
 export { createPronunciationService } from './pronunciation/getPronunciation'
 export type { PronunciationService, PronunciationDeps } from './pronunciation/getPronunciation'

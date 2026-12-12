@@ -3,13 +3,14 @@ import {
   type AnalysisRecord,
   type Id,
   type Recording,
+  type ReferenceTrack,
   type Song,
   type SongRepository,
 } from '@domain'
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 
 const DEFAULT_DB_NAME = 'cantonesing'
-const DB_VERSION = 1
+const DB_VERSION = 2
 
 interface StoredRecording extends Recording {
   scopeKind: Recording['scope']['kind']
@@ -38,6 +39,10 @@ interface CantoneSingDB extends DBSchema {
     value: AnalysisRecord
     indexes: { 'by-recording': Id }
   }
+  referenceTracks: {
+    key: Id
+    value: ReferenceTrack
+  }
   meta: {
     key: string
     value: { key: string; value: unknown }
@@ -46,21 +51,28 @@ interface CantoneSingDB extends DBSchema {
 
 export async function openCantoneSingDb(dbName = DEFAULT_DB_NAME): Promise<IDBPDatabase<CantoneSingDB>> {
   return openDB<CantoneSingDB>(dbName, DB_VERSION, {
-    upgrade(database, _oldVersion, _newVersion, transaction) {
-      const songs = database.createObjectStore('songs', { keyPath: 'id' })
-      songs.createIndex('by-updated', 'updatedAt')
+    upgrade(database, oldVersion, _newVersion, transaction) {
+      if (oldVersion < 1) {
+        const songs = database.createObjectStore('songs', { keyPath: 'id' })
+        songs.createIndex('by-updated', 'updatedAt')
 
-      const recordings = database.createObjectStore('recordings', { keyPath: 'id' })
-      recordings.createIndex('by-song', 'songId')
-      recordings.createIndex('by-line', 'lineId')
-      recordings.createIndex('by-song-scope', ['songId', 'scopeKind'])
-      recordings.createIndex('by-line-kind', ['lineId', 'kind'])
-      recordings.createIndex('by-created', 'createdAt')
+        const recordings = database.createObjectStore('recordings', { keyPath: 'id' })
+        recordings.createIndex('by-song', 'songId')
+        recordings.createIndex('by-line', 'lineId')
+        recordings.createIndex('by-song-scope', ['songId', 'scopeKind'])
+        recordings.createIndex('by-line-kind', ['lineId', 'kind'])
+        recordings.createIndex('by-created', 'createdAt')
 
-      const analyses = database.createObjectStore('analyses', { keyPath: 'id' })
-      analyses.createIndex('by-recording', 'recordingId')
+        const analyses = database.createObjectStore('analyses', { keyPath: 'id' })
+        analyses.createIndex('by-recording', 'recordingId')
 
-      database.createObjectStore('meta', { keyPath: 'key' })
+        database.createObjectStore('meta', { keyPath: 'key' })
+      }
+
+      if (oldVersion < 2) {
+        database.createObjectStore('referenceTracks', { keyPath: 'songId' })
+      }
+
       transaction.objectStore('meta').put({ key: 'schemaVersion', value: DB_VERSION })
     },
   })
@@ -134,7 +146,7 @@ export class IdbSongRepository implements SongRepository {
 
   async deleteSong(id: Id): Promise<void> {
     await this.run(async (db) => {
-      const tx = db.transaction(['songs', 'recordings', 'analyses'], 'readwrite')
+      const tx = db.transaction(['songs', 'recordings', 'analyses', 'referenceTracks'], 'readwrite')
       const recordings = tx.objectStore('recordings')
       const analyses = tx.objectStore('analyses')
 
@@ -152,6 +164,7 @@ export class IdbSongRepository implements SongRepository {
         recordingCursor = await recordingCursor.continue()
       }
 
+      await tx.objectStore('referenceTracks').delete(id)
       await tx.objectStore('songs').delete(id)
       await tx.done
     })
@@ -203,6 +216,22 @@ export class IdbSongRepository implements SongRepository {
 
   async listAnalyses(recordingId: Id): Promise<AnalysisRecord[]> {
     return this.run((db) => db.getAllFromIndex('analyses', 'by-recording', recordingId))
+  }
+
+  async getReferenceTrack(songId: Id): Promise<ReferenceTrack | null> {
+    return this.run(async (db) => (await db.get('referenceTracks', songId)) ?? null)
+  }
+
+  async hasReferenceTrack(songId: Id): Promise<boolean> {
+    return this.run(async (db) => (await db.count('referenceTracks', songId)) > 0)
+  }
+
+  async putReferenceTrack(track: ReferenceTrack): Promise<void> {
+    await this.run((db) => db.put('referenceTracks', track))
+  }
+
+  async deleteReferenceTrack(songId: Id): Promise<void> {
+    await this.run((db) => db.delete('referenceTracks', songId))
   }
 
   async close(): Promise<void> {

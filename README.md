@@ -2,13 +2,14 @@
 
 A local-first web app for learning Cantonese songs: paste lyrics, read per-character Jyutping, and record/play back your pronunciation line by line.
 
-## Features (v1)
+## Features
 
 - Paste plain-text lyrics, one line per lyric line.
 - Per-character Jyutping with tone numbers and tone-colored digits.
 - Six-tone legend with LSHK tone numbers; readings are lexical (no tone-sandhi rewriting).
 - Per-line recording, playback, re-record, and delete.
 - One full-passage recording per song on a dedicated screen with all lyrics visible (start/stop, playback, re-record, delete, export the original file; 5-minute limit).
+- “跟原曲”: import your own local audio file (and optionally an LRC timeline) onto a dedicated follow-along page with play/pause, seek (even before first play), active-line highlighting, click-to-seek, and auto-scroll. Reference audio is optional and never uploaded.
 - Standard pronunciation: tap a character for its offline Jyutping syllable, or play the whole line (Azure natural speech when configured, otherwise silence-trimmed offline syllable playback); adjustable 1.0×–1.6× with a 1.3× default “适中” pace.
 - Responsive library and study pages, dark mode, keyboard focus, reduced-motion support.
 - By default everything stays in your browser (IndexedDB); no account and no backend. Optional Azure natural line speech sends only line text when a key is configured.
@@ -42,6 +43,7 @@ pnpm check:spec  # OpenSpec strict validation
 - [`docs/STATUS.md`](docs/STATUS.md) — current milestone, next steps, blockers, verification
 - [`docs/adr/0001-layered-architecture.md`](docs/adr/0001-layered-architecture.md) — why the layers exist
 - [`docs/adr/0002-standard-pronunciation.md`](docs/adr/0002-standard-pronunciation.md) — offline + Azure pronunciation design
+- [`docs/adr/0003-local-reference-track.md`](docs/adr/0003-local-reference-track.md) — local reference audio, LRC alignment, and storage v2
 - [`docs/POLISH.md`](docs/POLISH.md) — user-in-the-loop polish rounds
 - [`openspec/`](openspec/) — behavior specs and archived changes
 - [`.agents/skills/apple-design`](.agents/skills/apple-design) — MIT Apple HIG reference skill used for UI reviews
@@ -61,7 +63,7 @@ domain (pure) → application (use cases) → adapters (browser/IDB/dictionary/a
 
 ## Data and privacy
 
-Songs and recordings are stored locally in IndexedDB. User recordings never leave the browser. Clearing site data deletes them; export/import is planned.
+Songs, recordings, and any imported reference audio/LRC are stored locally in IndexedDB. User recordings and reference files never leave the browser. Clearing site data deletes them; only the current song's full-passage recording can be exported. Reference audio and LRC must be files you have the right to use: CantoneSing does not fetch, stream, bundle, or distribute music, and does not bypass DRM.
 
 Standard pronunciation is offline by default using the jyutnet syllable bank. If you configure an Azure Speech key in “发音设置”, whole-line text is sent to Microsoft Azure for natural speech; character-level audio stays offline. The key is stored only in this browser's localStorage and can be cleared. See [`docs/adr/0002-standard-pronunciation.md`](docs/adr/0002-standard-pronunciation.md).
 
@@ -76,7 +78,7 @@ Standard character audio uses the [jyutnet Cantonese syllable bank](https://gith
 ## Roadmap
 
 1. ~~Whole-song recording/playback~~ (done in v0.3).
-2. LRC import + reference/backing audio.
+2. ~~LRC import + local reference/backing audio~~ (done in v0.4).
 3. Pitch comparison per line (Web Audio decode + pitch extraction).
 4. Pronunciation overrides and tone-mark display.
 5. Capacitor mobile packaging and data export/import.

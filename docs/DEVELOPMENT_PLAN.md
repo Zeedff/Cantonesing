@@ -70,6 +70,20 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | R6 | 归档 change + v0.3.0 | 完成 |
 | R7 | 整段录音导出（原始格式、当前歌曲、只导出） | 完成 |
 
+### v0.4 跟原曲 + LRC 清单
+
+| # | 事项 | 状态 |
+| --- | --- | --- |
+| L1 | `ReferenceTrack`/`LineTiming` 模型与 LRC 纯函数解析/对齐/当前句 | 完成 |
+| L2 | IndexedDB v2 分段迁移、`referenceTracks`、级联删除、迁移测试、ADR 0003 | 完成 |
+| L3 | 导入/读取/删除参考音用例；学习页只读 `hasReferenceTrack` | 完成 |
+| L4 | `AudioPlayback` 扩展 pause/resume/seek/time/progress；`useReferencePlayback` | 完成 |
+| L5 | `LocalFilePicker` 端口 + 浏览器适配器（音频 100 MB / LRC 2 MB） | 完成 |
+| L6 | 学习页“跟原曲”入口 + `/songs/:songId/reference` 页面 | 完成 |
+| L7 | 导入/仅音频/仅 LRC 更新、sticky 播放条、拖动、当前句高亮、点击跳转、替换/移除、版权提示 | 完成 |
+| L8 | 自动化测试、`pnpm verify`、`pnpm check:spec` | 完成（93 tests） |
+| L9 | 真实浏览器 320/375/桌面验收；归档 change；发布 v0.4.0 | 待用户确认 |
+
 ### 体验打磨清单（持续，每个阶段之间）
 
 | 轮次 | 用户实测反馈 | 处理 | 状态 |
@@ -521,10 +535,10 @@ IndexedDB v1 建四个 store：`songs`（keyPath `id`，索引 `by-updated`）�
 - 文档职责固定：README 面向用户；`docs/DEVELOPMENT_PLAN.md` 是路线图与状态表；`docs/STATUS.md` 是当前快照；`AGENTS.md`/`CLAUDE.md` 面向代理；`openspec/specs` 是行为契约；`docs/adr` 是决策记录。
 - 定期检查依赖安全与弃用；本地 Git 保证可回溯，建议后续接远程仓库并加数据导出。
 
-## 后续路线（不在 v1）
+## 后续路线
 
-1. 整段录制/回放（数据模型已支持 `scope.kind === 'full'`）。
-2. LRC 导入与原曲/伴奏播放，为音准比对提供时间轴和参考音。
-3. 音准比对：`PitchAnalyzer` 接口 + Web Audio 解码 + YIN/pitchy（或 Basic Pitch）提取音高，逐句对比与打分。
+1. ~~整段录制/回放~~（v0.3 完成，含原始格式导出）。
+2. ~~LRC 导入与本机原曲/伴奏播放~~（v0.4 完成）。
+3. 音准比对：`PitchAnalyzer` 接口 + Web Audio 解码 + YIN/pitchy（或 Basic Pitch）提取音高，逐句对比与打分；v0.4 的 `LineTiming` 可作为时间轴。
 4. 多音字候选选择、自定义读音覆盖、声调符号显示切换。
-5. Capacitor 打包移动端，替换 recorder/storage 适配器；数据导入导出。
+5. Capacitor 打包移动端，替换 recorder/storage/file-picker 适配器；数据导入导出。

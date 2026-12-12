@@ -1,9 +1,10 @@
-import type { AnalysisRecord, Id, Recording, Song, SongRepository } from '@domain'
+import type { AnalysisRecord, Id, Recording, ReferenceTrack, Song, SongRepository } from '@domain'
 
 export class InMemorySongRepository implements SongRepository {
   private readonly songs = new Map<Id, Song>()
   private readonly recordings = new Map<Id, Recording>()
   private readonly analyses = new Map<Id, AnalysisRecord>()
+  private readonly referenceTracks = new Map<Id, ReferenceTrack>()
 
   async listSongs(): Promise<Song[]> {
     return [...this.songs.values()].sort((a, b) => b.updatedAt - a.updatedAt)
@@ -19,6 +20,8 @@ export class InMemorySongRepository implements SongRepository {
 
   async deleteSong(id: Id): Promise<void> {
     this.songs.delete(id)
+
+    this.referenceTracks.delete(id)
 
     for (const [recordingId, recording] of this.recordings) {
       if (recording.songId !== id) continue
@@ -52,6 +55,22 @@ export class InMemorySongRepository implements SongRepository {
 
   async listAnalyses(recordingId: Id): Promise<AnalysisRecord[]> {
     return [...this.analyses.values()].filter((analysis) => analysis.recordingId === recordingId)
+  }
+
+  async getReferenceTrack(songId: Id): Promise<ReferenceTrack | null> {
+    return this.referenceTracks.get(songId) ?? null
+  }
+
+  async hasReferenceTrack(songId: Id): Promise<boolean> {
+    return this.referenceTracks.has(songId)
+  }
+
+  async putReferenceTrack(track: ReferenceTrack): Promise<void> {
+    this.referenceTracks.set(track.songId, track)
+  }
+
+  async deleteReferenceTrack(songId: Id): Promise<void> {
+    this.referenceTracks.delete(songId)
   }
 
   private deleteAnalysesFor(recordingId: Id): void {

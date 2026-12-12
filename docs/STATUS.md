@@ -1,24 +1,31 @@
 # CantoneSing Status
 
-- 当前里程碑：**v0.3.1 已发布** — 整段录音导出通过用户验收
+- 当前里程碑：**v0.4.0 跟原曲 + LRC 已实现，等待真实浏览器验收**
 - 已完成：
   - v0.1.0 的歌曲库、逐字粤拼、按句录音/回放、本地持久化、Apple HIG 打磨
   - jyutnet 离线粤语音节库（5,358 个香港男声，CC BY 4.0，约 22 MB）；`pnpm setup:audio`
-  - `PronunciationSource` / `SpeechSettingsStore` 端口；单字精确读音、整行离线拼接、内存缓存
-  - 学习页行级喇叭、点字发声、roving tabindex、与录音共享单播放器
-  - 标准发音固定语速 1.0/1.15/1.3/1.45/1.6（默认 1.3× “适中”）；离线音节裁静音、拼接间隔 15ms；用户录音回放不受影响
-  - 整段录制/回放：独立页面（歌词上方入口），顶部 sticky 录音条 + 全部歌词；开始/停止、计时/电平、回放、重录、删除；最长 5 分钟；一条 full take；与按句录音/标准音互斥
-  - 整段录音导出：仅当前歌曲的 full take，原始 WebM/Opus（或实际 MIME）下载；无逐句/批量导出、无导入
-  - 音色设置已明确：仅整行 Azure 自然语音可换音色；无 key 时选择器禁用并说明离线男声；新增“保存并试听”，保存/清 key 会停止当前播放
-  - Azure 整行自然语音（默认 `zh-HK-HiuMaanNeural`，可切 WanLung/HiuGaai）；发音设置弹窗、本地 key、失败回退
-  - `pnpm verify` 通过：typecheck + lint + **55 tests** + dependency-cruiser + build；Azure SDK 懒加载 chunk 约 78 KB gzip
-  - `pnpm check:spec` 通过（含 `standard-pronunciation` change）
+  - 标准发音：单字精确读音、整行离线拼接；可选 Azure 自然语音（默认 `zh-HK-HiuMaanNeural`）；固定 1.0/1.15/1.3/1.45/1.6 语速，默认 1.3×
+  - 整段录制独立页面：sticky 控制、全部歌词、5 分钟上限、回放/重录/删除、原始格式导出
+  - v0.4 跟原曲：每首歌一条本机参考音，可选 LRC；独立 `/songs/:songId/reference` 页面
+  - LRC 纯函数解析/对齐：多时间戳、offset、BOM/CRLF、增强标签、重复行顺序消费、序号回退、未匹配计数；不改原歌词
+  - 参考音播放：共享播放器预加载元数据，支持播放/暂停、播放前及结束后 seek、时间/时长/进度；sticky 播放条、当前句高亮、点击跳转、自动滚动（避让滚轮/触摸/键盘/滚动条与减少动态）
+  - 本机文件导入：`LocalFilePicker` 端口 + 浏览器适配器；音频上限 100 MB，LRC 上限 2 MB；仅本地、不上传
+  - IndexedDB v2：分段升级、`referenceTracks` store、删歌级联；v1→v2 迁移测试；ADR 0003
+  - 学习页“跟原曲”入口显示已导入/未导入，不加载音频字节
+  - 参考音支持仅更新 LRC，不必重新读取大音频
+  - Azure key 仍只存本机；参考音/LRC 与用户录音都不上传
+- 验证：
+  - `pnpm verify` 通过：typecheck + lint + **93 tests** + dependency-cruiser + build
+  - `pnpm check:spec` 通过（活动 change：`local-reference-track`）
+  - 尚未完成的验收：真实浏览器 320/375/桌面、音频格式兼容、LRC 高亮/滚动/拖动、刷新持久化、替换/移除
 - 下一步：
-  - 下一阶段讨论：LRC + 用户本地原曲/伴奏（可选导入）或移动端准备
-  - Azure 实测可在以后有 key 时补做
+  - 用户在 Firefox 实测“跟原曲”页面；确认后归档 `local-reference-track` 并打 tag `v0.4.0`
+  - 若发现间距/滚动/播放条摩擦，按契约开 `polish-*` change，不混入功能分支
+  - 之后进入音准比对（复用 `LineTiming`）或移动端准备
 - 阻塞/需要用户：
-  - Azure key + region（可选，当前延后）
-- 最近验证：`pnpm verify`（63 tests）与 `pnpm check:spec` 通过，2026-12-12
-- 活动 OpenSpec change：无
+  - 真实浏览器验收与视觉确认
+  - Azure key + region（可选，仍延后）
+- 最近验证：自动化已通过，待浏览器验收，2026-12-12
+- 活动 OpenSpec change：`local-reference-track`
 - 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`
-- 已知限制：jyutnet 只有男声、整行拼接不自然；Azure 整行文本会发送到 Microsoft；Safari/iOS <18.4 的 Ogg Opus 待适配
+- 已知限制：jyutnet 只有男声；Azure 整行文本会发送到 Microsoft；Safari/iOS <18.4 的 Ogg Opus 待适配；参考音不做转码，浏览器不支持的编码会提示；LRC 简繁/翻译行只做尽力匹配
