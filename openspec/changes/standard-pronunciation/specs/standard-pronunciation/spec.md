@@ -98,7 +98,7 @@ If the jyutnet bank is not installed, a syllable is missing, or the browser cann
 
 ### Requirement: Standard playback speed is adjustable
 
-The system SHALL offer fixed standard-pronunciation speeds (0.75×, 0.9×, 1.0×, 1.15×, 1.3×), default to 1.0× natural speed, and SHALL keep user-recording playback at 1.0×.
+The system SHALL offer fixed standard-pronunciation speeds (1.0×, 1.15×, 1.3×, 1.45×, 1.6×), default to 1.3× “适中” speed, and SHALL keep user-recording playback at 1.0×.
 
 #### Scenario: Choose a slower learning speed
 

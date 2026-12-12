@@ -6,7 +6,7 @@
   - jyutnet 离线粤语音节库（5,358 个香港男声，CC BY 4.0，约 22 MB）；`pnpm setup:audio`
   - `PronunciationSource` / `SpeechSettingsStore` 端口；单字精确读音、整行离线拼接、内存缓存
   - 学习页行级喇叭、点字发声、roving tabindex、与录音共享单播放器
-  - 标准发音固定语速 0.75/0.9/1.0/1.15/1.3（默认 1.0×）；离线音节裁静音、拼接间隔 15ms；用户录音回放不受影响
+  - 标准发音固定语速 1.0/1.15/1.3/1.45/1.6（默认 1.3× “适中”）；离线音节裁静音、拼接间隔 15ms；用户录音回放不受影响
   - Azure 整行自然语音（默认 `zh-HK-HiuMaanNeural`，可切 WanLung/HiuGaai）；发音设置弹窗、本地 key、失败回退
   - `pnpm verify` 通过：typecheck + lint + **55 tests** + dependency-cruiser + build；Azure SDK 懒加载 chunk 约 78 KB gzip
   - `pnpm check:spec` 通过（含 `standard-pronunciation` change）

@@ -20,7 +20,7 @@
 - [x] 4.1 Add `microsoft-cognitiveservices-speech-sdk` (MIT) and `AzureSpeechPronunciationSource` with lazy import, default `zh-HK-HiuMaanNeural`, MP3 output, and typed errors; verify with the adapter test using an injected fake SDK.
 - [x] 4.2 Add the pronunciation settings dialog (key, region, voice, prefer-natural-line, clear key) and wire it to local settings + cache invalidation.
 - [x] 4.3 Run `pnpm verify` and `pnpm check:spec`; confirm 55 tests pass and the Azure SDK stays in a lazy chunk.
-- [x] 4.4 Add fixed standard-playback speed settings (0.75/0.9/1.0/1.15/1.3, default 1.0×) with user recordings unaffected; verify the settings test and `usePlayback` rate wiring.
+- [x] 4.4 Add fixed standard-playback speed settings (1.0/1.15/1.3/1.45/1.6, default 1.3×) with user recordings unaffected; verify the settings test and `usePlayback` rate wiring.
 
 ## 5. Browser verification
 

@@ -19,11 +19,11 @@ export interface SpeechSettings {
 }
 
 export const PRONUNCIATION_RATES = [
-  { value: 0.75, label: '0.75× · 慢速' },
-  { value: 0.9, label: '0.9× · 稍慢' },
-  { value: 1.0, label: '1.0× · 自然' },
-  { value: 1.15, label: '1.15× · 稍快' },
-  { value: 1.3, label: '1.3× · 快速' },
+  { value: 1.0, label: '1.0× · 慢速' },
+  { value: 1.15, label: '1.15× · 稍慢' },
+  { value: 1.3, label: '1.3× · 适中（默认）' },
+  { value: 1.45, label: '1.45× · 稍快' },
+  { value: 1.6, label: '1.6× · 快速' },
 ] as const
 
 export const AZURE_CANTONESE_VOICES = [
@@ -37,5 +37,5 @@ export const DEFAULT_SPEECH_SETTINGS: SpeechSettings = {
   azureRegion: 'eastasia',
   azureVoiceId: 'zh-HK-HiuMaanNeural',
   preferNaturalLine: true,
-  pronunciationRate: 1.0,
+  pronunciationRate: 1.3,
 }

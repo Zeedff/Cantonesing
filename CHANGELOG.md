@@ -6,7 +6,7 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ### Added
 
-- Standard Cantonese reference playback: offline jyutnet syllable audio per character, silence-trimmed line playback, optional Azure natural line speech with HiuMaan/WanLung/HiuGaai voices, local pronunciation settings, and 0.75×–1.3× fixed speed control.
+- Standard Cantonese reference playback: offline jyutnet syllable audio per character, silence-trimmed line playback, optional Azure natural line speech with HiuMaan/WanLung/HiuGaai voices, local pronunciation settings, and 1.0×–1.6× fixed speed control centered on a 1.3× “适中” default.
 
 ## [0.1.0] - 2026-12-12
 
