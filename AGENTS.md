@@ -151,6 +151,7 @@ If the user reports real-use friction, handle it through a `polish-*` change bef
 
 - `docs/DEVELOPMENT_PLAN.md`: full plan and status table.
 - `docs/STATUS.md`: current state.
+- `docs/UI_MAP.md`: canonical page and control names used by users and agents.
 - `docs/adr/`: decisions (0001 layers, 0002 standard pronunciation, 0003 local reference track).
 - `openspec/`: behavior specs.
 - `NOTICE.md`: licenses and attribution.

@@ -43,6 +43,7 @@ pnpm check:spec  # OpenSpec strict validation
 - [`AGENTS.md`](AGENTS.md) — the authoritative project contract for humans and coding agents
 - [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) — full plan and live execution table
 - [`docs/STATUS.md`](docs/STATUS.md) — current milestone, next steps, blockers, verification
+- [`docs/UI_MAP.md`](docs/UI_MAP.md) — canonical page/feature names and where each control lives
 - [`docs/adr/0001-layered-architecture.md`](docs/adr/0001-layered-architecture.md) — why the layers exist
 - [`docs/adr/0002-standard-pronunciation.md`](docs/adr/0002-standard-pronunciation.md) — offline + Azure pronunciation design
 - [`docs/adr/0003-local-reference-track.md`](docs/adr/0003-local-reference-track.md) — local reference audio, LRC alignment, and storage v2
