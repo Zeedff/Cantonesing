@@ -22,6 +22,7 @@ class FakeAudio extends EventTarget {
 
   play = vi.fn(async () => {
     if (!this.metadataReady) {
+      this.dispatchEvent(new Event('emptied'))
       this.metadataReady = true
       this.dispatchEvent(new Event('loadedmetadata'))
     }
@@ -41,6 +42,7 @@ class FakeAudio extends EventTarget {
         this.dispatchEvent(new Event('error'))
         return
       }
+      this.dispatchEvent(new Event('emptied'))
       this.metadataReady = true
       this.dispatchEvent(new Event('loadedmetadata'))
     })

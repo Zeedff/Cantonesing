@@ -18,6 +18,7 @@ export class HtmlAudioPlayback implements AudioPlayback {
   private currentTimeMs = 0
   private durationMs: number | null = null
   private pendingSeekMs: number | null = null
+  private readonly pendingCancels = new Set<() => void>()
   private readonly listeners = new Set<(state: PlaybackState) => void>()
   private readonly progressListeners = new Set<(progress: PlaybackProgress) => void>()
 
@@ -43,13 +44,11 @@ export class HtmlAudioPlayback implements AudioPlayback {
       const cleanup = () => {
         audio.removeEventListener('loadedmetadata', onLoaded)
         audio.removeEventListener('error', onError)
-        audio.removeEventListener('emptied', onCancelled)
-        audio.removeEventListener('abort', onCancelled)
+        this.pendingCancels.delete(onCancelled)
       }
+      this.pendingCancels.add(onCancelled)
       audio.addEventListener('loadedmetadata', onLoaded)
       audio.addEventListener('error', onError)
-      audio.addEventListener('emptied', onCancelled)
-      audio.addEventListener('abort', onCancelled)
     })
 
     audio.load()
@@ -129,6 +128,8 @@ export class HtmlAudioPlayback implements AudioPlayback {
   }
 
   stop(): void {
+    for (const cancel of [...this.pendingCancels]) cancel()
+    this.pendingCancels.clear()
     if (this.audio) {
       this.audio.pause()
       this.audio.removeAttribute('src')

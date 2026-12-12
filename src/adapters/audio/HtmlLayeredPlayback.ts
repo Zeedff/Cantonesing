@@ -12,32 +12,6 @@ function audioFromClip(clip: { bytes: ArrayBuffer; mimeType: string }): { audio:
   return { audio: new Audio(url), url }
 }
 
-function waitForMetadata(audio: HTMLAudioElement): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const onLoaded = () => {
-      cleanup()
-      resolve()
-    }
-    const onError = () => {
-      cleanup()
-      reject(new PlaybackError('这个浏览器无法播放该音频格式。', { cause: 'decode' }))
-    }
-    const onCancelled = () => {
-      cleanup()
-      reject(new PlaybackError('播放已取消。', { cause: 'cancelled' }))
-    }
-    const cleanup = () => {
-      audio.removeEventListener('loadedmetadata', onLoaded)
-      audio.removeEventListener('error', onError)
-      audio.removeEventListener('emptied', onCancelled)
-      audio.removeEventListener('abort', onCancelled)
-    }
-    audio.addEventListener('loadedmetadata', onLoaded)
-    audio.addEventListener('error', onError)
-    audio.addEventListener('emptied', onCancelled)
-    audio.addEventListener('abort', onCancelled)
-  })
-}
 
 export class HtmlLayeredPlayback implements LayeredPlayback {
   private vocal: HTMLAudioElement | null = null
@@ -53,6 +27,7 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
   private backingEnabled = true
   private backingVolume = 0.7
   private state: PlaybackState = 'idle'
+  private readonly pendingCancels = new Set<() => void>()
   private readonly listeners = new Set<(state: PlaybackState) => void>()
   private readonly progressListeners = new Set<(progress: LayeredProgress) => void>()
 
@@ -115,8 +90,8 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
 
     try {
       const metadata = [
-        waitForMetadata(vocal),
-        ...(backing ? [waitForMetadata(backing)] : []),
+        this.waitForMetadata(vocal),
+        ...(backing ? [this.waitForMetadata(backing)] : []),
       ]
       vocal.load()
       backing?.load()
@@ -209,6 +184,8 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
   }
 
   stop(): void {
+    for (const cancel of [...this.pendingCancels]) cancel()
+    this.pendingCancels.clear()
     if (this.vocal) {
       this.vocal.pause()
       this.vocal.removeAttribute('src')
@@ -262,6 +239,31 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
     return () => {
       this.progressListeners.delete(listener)
     }
+  }
+
+  private waitForMetadata(audio: HTMLAudioElement): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const onLoaded = () => {
+        cleanup()
+        resolve()
+      }
+      const onError = () => {
+        cleanup()
+        reject(new PlaybackError('这个浏览器无法播放该音频格式。', { cause: 'decode' }))
+      }
+      const onCancelled = () => {
+        cleanup()
+        reject(new PlaybackError('播放已取消。', { cause: 'cancelled' }))
+      }
+      const cleanup = () => {
+        audio.removeEventListener('loadedmetadata', onLoaded)
+        audio.removeEventListener('error', onError)
+        this.pendingCancels.delete(onCancelled)
+      }
+      this.pendingCancels.add(onCancelled)
+      audio.addEventListener('loadedmetadata', onLoaded)
+      audio.addEventListener('error', onError)
+    })
   }
 
   private refreshDuration(): void {
