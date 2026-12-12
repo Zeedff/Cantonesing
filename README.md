@@ -8,12 +8,12 @@ A local-first web app for learning Cantonese songs: paste lyrics, read per-chara
 - Per-character Jyutping with tone numbers and tone-colored digits.
 - Six-tone legend with LSHK tone numbers; readings are lexical (no tone-sandhi rewriting).
 - Per-line recording, playback, re-record, and delete.
-- “跟原曲”: import your own local audio file (and optionally an LRC timeline) onto a dedicated follow-along page with play/pause, seek (even before first play), active-line highlighting, click-to-seek, and auto-scroll. Reference audio is optional and never uploaded.
-- Sing along with the reference: record a full take or re-record any timed line while the backing plays. Replay voice + backing together, lower or mute the backing to hear only your voice, and listen to any line's original segment. Per-line takes are shared with the study page.
-- Clear all recordings for the current song from the top of the study or follow-along page with confirmation; the song, lyrics, and imported reference stay.
-- On the follow-along page, every line also has standard Jyutping pronunciation (using the same offline/Azure settings as the study page), available even before importing a reference track.
+- “原曲跟唱”: import your own local audio file (and optionally an LRC timeline) onto the dedicated 原曲跟唱 page with play/pause, seek (even before first play), active-line highlighting, click-to-seek, and auto-scroll. Reference audio is optional and never uploaded.
+- Sing along with the reference: record a full take or re-record any timed line while the backing plays. Replay voice + backing together, lower or mute the backing to hear only your voice, and listen to any line's original segment. Per-line takes are shared with the 逐句跟读 page.
+- Clear all recordings for the current song from the top of the 逐句跟读 or 原曲跟唱 page with confirmation; the song, lyrics, and imported reference stay.
+- On the 原曲跟唱 page, every line also has standard Jyutping pronunciation (using the same offline/Azure settings as the study page), available even before importing a reference track.
 - Standard pronunciation: tap a character for its offline Jyutping syllable, or play the whole line (Azure natural speech when configured, otherwise silence-trimmed offline syllable playback); adjustable 1.0×–1.6× with a 1.3× default “适中” pace.
-- Responsive library and study pages, dark mode, keyboard focus, reduced-motion support.
+- Responsive 歌曲库, 逐句跟读, and 原曲跟唱 pages, dark mode, keyboard focus, reduced-motion support.
 - By default everything stays in your browser (IndexedDB); no account and no backend. Optional Azure natural line speech sends only line text when a key is configured.
 
 ## Requirements
@@ -81,7 +81,7 @@ Standard character audio uses the [jyutnet Cantonese syllable bank](https://gith
 
 ## Roadmap
 
-1. ~~Whole-song recording/playback~~ (v0.3; standalone screen/export retired in v0.5 — record a full take on the follow-along page instead).
+1. ~~Whole-song recording/playback~~ (v0.3; standalone screen/export retired in v0.5 — record a full take on the 原曲跟唱 page instead).
 2. ~~LRC import + local reference/backing audio~~ (done in v0.4).
 3. ~~Sing-along recording over the reference with two-layer playback~~ (done in v0.5).
 4. Pitch comparison per line (Web Audio decode + pitch extraction).

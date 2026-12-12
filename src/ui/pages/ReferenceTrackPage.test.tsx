@@ -59,7 +59,7 @@ async function importAudioOnly(
     services.filePickerFake.lrc = { fileName: 'reference.lrc', text: lrcText }
   }
   renderPage(services, songId)
-  await screen.findByRole('heading', { name: '跟原曲' })
+  await screen.findByRole('heading', { name: '原曲跟唱' })
   await user.click(screen.getByRole('button', { name: '选择音频文件' }))
   expect(await screen.findByText('reference.mp3')).toBeInTheDocument()
   if (lrcText) await user.click(screen.getByRole('button', { name: '选择 LRC 文件' }))
@@ -127,7 +127,7 @@ describe('ReferenceTrackPage', () => {
     const user = userEvent.setup()
 
     renderPage(services, songId)
-    await screen.findByRole('heading', { name: '跟原曲' })
+    await screen.findByRole('heading', { name: '原曲跟唱' })
     const clear = screen.getByRole('button', { name: '清除本歌全部录音' })
     expect(clear).toBeEnabled()
     await user.click(clear)
@@ -149,7 +149,7 @@ describe('ReferenceTrackPage', () => {
     const user = userEvent.setup()
 
     renderPage(services, songId)
-    await screen.findByRole('heading', { name: '跟原曲' })
+    await screen.findByRole('heading', { name: '原曲跟唱' })
     await user.click(await screen.findByRole('button', { name: '播放第 1 句标准读音' }))
 
     expect(services.pronunciationPlayer.lastPlayed).not.toBeNull()
@@ -168,7 +168,7 @@ describe('ReferenceTrackPage', () => {
     const user = userEvent.setup()
 
     renderPage(services, songId)
-    await screen.findByRole('heading', { name: '跟原曲' })
+    await screen.findByRole('heading', { name: '原曲跟唱' })
     await user.click(screen.getByRole('button', { name: '选择音频文件' }))
     await user.click(screen.getByRole('button', { name: '选择 LRC 文件' }))
     expect(await screen.findByText('reference.lrc')).toBeInTheDocument()
@@ -176,6 +176,7 @@ describe('ReferenceTrackPage', () => {
 
     const player = await screen.findByRole('group', { name: '原曲播放控制' })
     expect(within(player).getByText('LRC 2 / 2 句可高亮')).toBeInTheDocument()
+    expect(document.title).toContain('原曲跟唱')
 
     const firstLine = screen.getByRole('button', { name: '跳到 0:01：銀行' })
     expect(firstLine).not.toHaveAttribute('aria-current')
@@ -262,7 +263,7 @@ describe('ReferenceTrackPage', () => {
     await importAudioOnly(services, songId, user, '[00:01.00]銀行\n[00:03.00]行走')
     await user.click(screen.getByRole('button', { name: '录制第 1 句' }))
     await user.click(await screen.findByRole('button', { name: '停止跟唱录音' }))
-    expect(await screen.findByText('这一句的跟唱已保存，并同步到学习页。')).toBeInTheDocument()
+    expect(await screen.findByText('这一句的跟唱已保存，并同步到逐句跟读页。')).toBeInTheDocument()
 
     const study = await services.getStudyView(songId)
     const lineTake = study.recordings.find(
@@ -393,7 +394,7 @@ describe('ReferenceTrackPage', () => {
     await importAudioOnly(services, songId, user)
     await user.click(screen.getByRole('button', { name: '录制整段' }))
     await screen.findByRole('button', { name: '停止跟唱录音' })
-    await user.click(screen.getByRole('button', { name: '返回歌词' }))
+    await user.click(screen.getByRole('button', { name: '返回逐句跟读' }))
 
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText(/离开会丢弃这段未保存的录音/)).toBeInTheDocument()
@@ -415,7 +416,7 @@ describe('ReferenceTrackPage', () => {
     const user = userEvent.setup()
 
     renderPage(services, songId)
-    await screen.findByRole('heading', { name: '跟原曲' })
+    await screen.findByRole('heading', { name: '原曲跟唱' })
     await user.click(screen.getByRole('button', { name: '选择音频文件' }))
     await user.click(screen.getByRole('button', { name: '选择 LRC 文件' }))
     await user.click(screen.getByRole('button', { name: '保存参考音' }))
@@ -496,7 +497,7 @@ describe('ReferenceTrackPage', () => {
     const user = userEvent.setup()
 
     renderPage(services, songId)
-    await screen.findByRole('heading', { name: '跟原曲' })
+    await screen.findByRole('heading', { name: '原曲跟唱' })
     await user.click(screen.getByRole('button', { name: '选择音频文件' }))
     await user.click(screen.getByRole('button', { name: '选择 LRC 文件' }))
     await user.click(screen.getByRole('button', { name: '保存参考音' }))

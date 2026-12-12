@@ -6,7 +6,7 @@ This file is the **single source of truth** for how this repository is built and
 
 CantoneSing is a local-first Cantonese song learning app. Users paste lyrics, see per-character Jyutping with tone numbers, record/play back their pronunciation line by line, and can hear a standard reference: offline syllable audio per character and optional Azure natural speech per line. A future phase adds pitch comparison and mobile packaging.
 
-**Current scope (v0.5):** plain-text lyrics (one line per line), per-character Jyutping, per-line record/playback/re-record/delete, standard pronunciation reference (offline jyutnet + optional Azure), local persistence, responsive browser UI, one user-imported local reference track per song with an optional LRC timeline, full/per-line vocal takes played as a separate layer over that reference, per-line standard pronunciation on the follow-along page, and full/per-line takes recorded over that reference. The standalone full-recording page and its export UI are retired.
+**Current scope (v0.5):** plain-text lyrics (one line per line), per-character Jyutping, per-line record/playback/re-record/delete, standard pronunciation reference (offline jyutnet + optional Azure), local persistence, responsive browser UI, one user-imported local reference track per song with an optional LRC timeline, full/per-line vocal takes played as a separate layer over that reference, per-line standard pronunciation on the 原曲跟唱 page, and full/per-line takes recorded over that reference. The two practice pages are named 逐句跟读 and 原曲跟唱. The standalone full-recording page and its export UI are retired.
 
 **Non-goals:** online/streaming/DRM audio import, bundled copyrighted songs or lyrics, pitch comparison, accounts/cloud sync, manual pronunciation overrides UI, bulk data export/import.
 
@@ -73,8 +73,8 @@ openspec/       specs + changes (behavior contracts)
 - Recordings store encoded audio as `ArrayBuffer` plus `mimeType`, duration, sample rate, channel count. Reconstruct `Blob` only in playback adapter.
 - Deleting a song cascades to its recordings, analyses, and reference track. Replacing a recording deletes the old one and its analyses in one transaction.
 - A reference track is user-supplied local audio plus optional LRC; one per song, keyed by `songId`, never uploaded and never bundled. LRC alignment is best-effort and never changes the stored lyrics.
-- Existing `scope.kind = full` recordings from the retired standalone page remain stored for backward compatibility but are not exposed; the follow-along reference take is the current whole-passage path.
-- Reference singing takes reuse the `recordings` store: a per-line take is the same `line` recording used by the study page, and a full take uses `scope.kind = 'reference-full'`. Optional `referenceSync` holds the backing anchor, vocal lead-in skip, and reference version. Takes are never mixed or uploaded.
+- Existing `scope.kind = full` recordings from the retired standalone page remain stored for backward compatibility but are not exposed; the 原曲跟唱 reference take is the current whole-passage path.
+- Reference singing takes reuse the `recordings` store: a per-line take is the same `line` recording used by the 逐句跟读 page, and a full take uses `scope.kind = 'reference-full'`. Optional `referenceSync` holds the backing anchor, vocal lead-in skip, and reference version. Takes are never mixed or uploaded.
 - Any schema change requires an IndexedDB version bump, migration tests, and an ADR.
 - Jyutping data comes from `to-jyutping` (BSD-2-Clause) and Rime-Cantonese (CC BY 4.0). Attribution lives in `NOTICE.md` and the About UI.
 
@@ -119,6 +119,19 @@ OpenSpec is a CLI + Agent Skills layer; it is not an MCP server or a Claude Code
 - Never commit secrets, `.env`, `node_modules`, `dist`, or `.claude/settings.local.json`.
 - Commit attribution: `Co-Authored-By: Claude Code <noreply@anthropic.com>`.
 - Do not rewrite pushed history or force-push shared branches.
+
+## Documentation follows code (hard rule)
+
+Any code, UI, behavior, or schema change MUST update the related docs in the same commit. Do not leave docs describing an earlier page name, flow, or control.
+
+- Page names, routes, control locations: `docs/UI_MAP.md`
+- Current state and verification: `docs/STATUS.md`
+- Milestone/status table: `docs/DEVELOPMENT_PLAN.md`
+- Behavior contracts: `openspec/specs/` (via a change when behavior changes)
+- Architecture/schema decisions: `docs/adr/`
+- User-facing behavior: `README.md` and `CHANGELOG.md`
+
+If a change makes any of these stale, update it or explicitly record the doc gap as a blocker before committing.
 
 ## Session protocol
 

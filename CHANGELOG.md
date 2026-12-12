@@ -4,6 +4,10 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+### Changed
+
+- Rename the study page to “逐句跟读” and the local-reference page to “原曲跟唱”; update entries, back links, copy, and tests.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added

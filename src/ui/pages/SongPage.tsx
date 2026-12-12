@@ -79,7 +79,7 @@ export function SongPage() {
 
   useEffect(() => {
     if (!view) return
-    document.title = `${view.song.title} · CantoneSing`
+    document.title = `${view.song.title} · 逐句跟读 · CantoneSing`
     return () => {
       document.title = 'CantoneSing'
     }
@@ -282,6 +282,7 @@ export function SongPage() {
           </button>
 
           <div className={styles.titleBlock}>
+            <p className={styles.pageName}>逐句跟读</p>
             <h1 className={styles.title}>{view.song.title}</h1>
             <p className={styles.progressText}>
               已录 {view.recordedLineCount} / {view.totalLineCount} 句

@@ -192,7 +192,7 @@ export function ReferenceTrackPage() {
 
   useEffect(() => {
     if (!view) return
-    document.title = `跟原曲 · ${view.song.title} · CantoneSing`
+    document.title = `原曲跟唱 · ${view.song.title} · CantoneSing`
     return () => {
       document.title = 'CantoneSing'
     }
@@ -511,7 +511,7 @@ export function ReferenceTrackPage() {
           referenceSync,
           previousId: context.previousId,
         })
-        setSaveNotice('这一句的跟唱已保存，并同步到学习页。')
+        setSaveNotice('这一句的跟唱已保存，并同步到逐句跟读页。')
       }
       reloadData()
     } catch (error) {
@@ -795,10 +795,10 @@ export function ReferenceTrackPage() {
               }}
             >
               <Icon name="back" size={18} />
-              返回歌词
+              返回逐句跟读
             </button>
             <div className={styles.titleBlock}>
-              <h1 className={styles.title}>跟原曲</h1>
+              <h1 className={styles.title}>原曲跟唱</h1>
               {view ? <p className={styles.songTitle}>{view.song.title}</p> : null}
             </div>
           </div>
@@ -935,7 +935,7 @@ export function ReferenceTrackPage() {
       <div className={styles.page}>
         {header(true)}
         <main className={styles.main}>
-          <ErrorBanner message="缺少歌曲 ID，无法打开跟原曲。" />
+          <ErrorBanner message="缺少歌曲 ID，无法打开原曲跟唱。" />
         </main>
       </div>
     )
@@ -1146,7 +1146,7 @@ export function ReferenceTrackPage() {
             ) : null}
             {track.lrcText && track.lineTimings.length > 0 ? (
               <p className={styles.hint}>
-                点击歌词可跳到该句；每句可试听原声、跟唱或重录。逐句录音会同步替换学习页的同一句录音。
+                点击歌词可跳到该句；每句可试听原声、跟唱或重录。逐句录音会同步替换逐句跟读页的同一句录音。
               </p>
             ) : null}
           </div>
@@ -1327,7 +1327,7 @@ export function ReferenceTrackPage() {
         description={
           pendingRecord?.kind === 'full'
             ? '开始后会用新的整段跟唱替换当前录音。'
-            : '这一句原有的录音会被替换，学习页同一句也会更新。'
+            : '这一句原有的录音会被替换，逐句跟读页同一句也会更新。'
         }
         confirmLabel="开始重录"
         onCancel={() => setPendingRecord(null)}
@@ -1337,7 +1337,7 @@ export function ReferenceTrackPage() {
       <ConfirmDialog
         open={deleteFullOpen}
         title="删除整段跟唱？"
-        description="整段跟唱会从本机删除；逐句录音和学习页数据不受影响。"
+        description="整段跟唱会从本机删除；逐句录音和逐句跟读页数据不受影响。"
         confirmLabel="删除跟唱"
         danger
         busy={deletingFull}
@@ -1349,7 +1349,7 @@ export function ReferenceTrackPage() {
 
       <ConfirmDialog
         open={leaveOpen}
-        title="离开跟原曲？"
+        title="离开原曲跟唱？"
         description={
           savingTake
             ? '录音正在保存。离开后已保存的部分仍会保留。'

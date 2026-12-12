@@ -1,5 +1,5 @@
 import type { AppServices } from '@application'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -47,6 +47,8 @@ describe('SongPage', () => {
     renderSong(services, songId)
 
     expect(await screen.findByRole('heading', { name: '测试歌曲' })).toBeInTheDocument()
+    expect(screen.getByText('逐句跟读')).toBeInTheDocument()
+    await waitFor(() => expect(document.title).toContain('逐句跟读'))
     expect(
       await screen.findByRole('button', { name: '播放「銀」的读音 ngan4' }),
     ).toBeInTheDocument()
@@ -54,7 +56,7 @@ describe('SongPage', () => {
     expect(screen.getByText('第一次录音前')).toBeInTheDocument()
     expect(screen.queryByText('整段录制')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: '清除本歌全部录音' })).toBeDisabled()
-    expect(screen.getByRole('link', { name: '进入跟原曲' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '进入原曲跟唱' })).toBeInTheDocument()
 
     const lineButtons = await screen.findAllByRole('button', { name: '播放整行标准读音' })
     await user.click(lineButtons[0])

@@ -13,13 +13,13 @@ export function ReferenceTrackEntry({
     <Link
       to={`/songs/${songId}/reference`}
       className={styles.entry}
-      aria-label={hasReferenceTrack ? '进入跟原曲，已导入音频' : '进入跟原曲'}
+      aria-label={hasReferenceTrack ? '进入原曲跟唱，已导入音频' : '进入原曲跟唱'}
     >
       <span className={styles.icon} aria-hidden="true">
         <Icon name="disc" size={21} />
       </span>
       <span className={styles.copy}>
-        <span className={styles.title}>跟原曲</span>
+        <span className={styles.title}>原曲跟唱</span>
         <span className={styles.description}>
           {hasReferenceTrack
             ? '播放你导入的原曲，按 LRC 时间轴逐句跟唱'

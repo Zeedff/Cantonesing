@@ -49,6 +49,14 @@
   min-width: 0;
 }
 
+.pageName {
+  color: var(--color-primary);
+  font-family: var(--font-hanzi);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
 .title {
   font-family: var(--font-hanzi);
   font-size: clamp(1.1rem, 2.4vw, 1.35rem);
