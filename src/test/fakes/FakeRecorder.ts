@@ -12,9 +12,11 @@ export class FakeRecorder implements AudioRecorder {
   private running = false
   private options: RecordingOptions = {}
   clip: RecordedClip = DEFAULT_FAKE_CLIP
+  lastOptions: RecordingOptions | null = null
 
   async start(options: RecordingOptions = {}): Promise<void> {
     this.options = options
+    this.lastOptions = options
     this.running = true
   }
 

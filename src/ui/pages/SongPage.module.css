@@ -141,51 +141,6 @@
   gap: var(--space-3);
 }
 
-.fullRecording {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-top: var(--space-2);
-  padding: var(--space-5);
-  border: 1px dashed var(--color-outline);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-surface-raised) 70%, transparent);
-}
-
-.eyebrow {
-  color: var(--color-muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.fullTitle {
-  margin-top: 2px;
-  font-family: var(--font-hanzi);
-  font-size: 1.05rem;
-}
-
-.fullDescription {
-  margin-top: var(--space-1);
-  color: var(--color-muted);
-  font-family: var(--font-hanzi);
-  font-size: 0.86rem;
-}
-
-.fullButton {
-  flex: none;
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-outline);
-  border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-muted);
-  font-size: 0.82rem;
-  opacity: 0.7;
-}
-
 .about {
   display: grid;
   gap: var(--space-2);
@@ -266,11 +221,6 @@
 
   .headerProgress {
     grid-column: 1 / -1;
-  }
-
-  .fullRecording {
-    flex-direction: column;
-    align-items: flex-start;
   }
 
   .micNotice {

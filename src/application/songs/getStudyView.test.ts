@@ -72,6 +72,22 @@ describe('getStudyView', () => {
     expect(view.recordedLineCount).toBe(0)
   })
 
+  it('returns a full user recording without counting it as a recorded line', async () => {
+    const repo = new InMemorySongRepository()
+    await repo.saveSong(song)
+    await repo.replaceRecording({
+      ...clipFor('line-1'),
+      id: 'full-1',
+      scope: { kind: 'full' },
+    })
+
+    const view = await createGetStudyView({ repo, dictionary: dictionary() })(song.id)
+
+    expect(view.recordedLineCount).toBe(0)
+    expect(view.recordings).toHaveLength(1)
+    expect(view.recordings[0].scope).toEqual({ kind: 'full' })
+  })
+
   it('throws a typed error for an unknown song', async () => {
     const repo = new InMemorySongRepository()
 

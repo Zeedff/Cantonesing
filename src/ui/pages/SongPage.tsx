@@ -2,6 +2,7 @@ import type { StudyView } from '@application'
 import type { AnnotatedChar, RecordedClip, Recording } from '@domain'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { FullRecordingSection } from '../components/audio/FullRecordingSection'
 import { ToneLegend } from '../components/lyrics/ToneLegend'
 import { LyricLineCard } from '../components/lyrics/LyricLineCard'
 import { PronunciationSettingsDialog } from '../components/settings/PronunciationSettingsDialog'
@@ -12,17 +13,23 @@ import { ProgressBar } from '../components/ui/ProgressBar'
 import { actionErrorMessage } from '../lib/messages'
 import { usePlayback } from '../hooks/usePlayback'
 import { usePronunciation } from '../hooks/usePronunciation'
-import { useRecorder } from '../hooks/useRecorder'
+import {
+  FULL_RECORDING_TARGET,
+  lineRecordingTarget,
+  useRecorder,
+  type RecorderTarget,
+} from '../hooks/useRecorder'
 import { useServices } from '../providers/useServices'
 import styles from './SongPage.module.css'
 
 type LoadStatus = 'loading' | 'ready' | 'error'
 
-interface DeleteTarget {
-  lineId: string
-  recordingId: string
-  lineText: string
-}
+type DeleteTarget =
+  | { kind: 'line'; lineId: string; recordingId: string; label: string }
+  | { kind: 'full'; recordingId: string; label: string }
+
+const FULL_MAX_DURATION_MS = 10 * 60 * 1000
+const LINE_MAX_DURATION_MS = 60_000
 
 export function SongPage() {
   const services = useServices()
@@ -36,8 +43,8 @@ export function SongPage() {
 
   const [actionError, setActionError] = useState<string | null>(null)
   const [micNoticeDismissed, setMicNoticeDismissed] = useState(false)
-  const [savingLineId, setSavingLineId] = useState<string | null>(null)
-  const [pendingRecordLineId, setPendingRecordLineId] = useState<string | null>(null)
+  const [savingTarget, setSavingTarget] = useState<RecorderTarget | null>(null)
+  const [pendingRecordTarget, setPendingRecordTarget] = useState<RecorderTarget | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -94,11 +101,17 @@ export function SongPage() {
     )
   }
 
-  async function persistRecording(lineId: string, clip: RecordedClip): Promise<void> {
+  function fullRecordingFor(currentView: StudyView | null): Recording | undefined {
+    return currentView?.recordings.find(
+      (recording) => recording.kind === 'user' && recording.scope.kind === 'full',
+    )
+  }
+
+  async function persistLineRecording(lineId: string, clip: RecordedClip): Promise<void> {
     const currentView = view
     if (!currentView) return
 
-    setSavingLineId(lineId)
+    setSavingTarget(lineRecordingTarget(lineId))
     setActionError(null)
 
     try {
@@ -118,40 +131,92 @@ export function SongPage() {
     } catch (error) {
       setActionError(actionErrorMessage(error))
     } finally {
-      setSavingLineId(null)
+      setSavingTarget(null)
+    }
+  }
+
+  async function persistFullRecording(clip: RecordedClip): Promise<void> {
+    const currentView = view
+    if (!currentView) return
+
+    setSavingTarget(FULL_RECORDING_TARGET)
+    setActionError(null)
+
+    try {
+      const existing = fullRecordingFor(currentView)
+      await services.saveFullRecording({
+        songId: currentView.song.id,
+        clip,
+        previousId: existing?.id,
+      })
+      setReloadKey((key) => key + 1)
+    } catch (error) {
+      setActionError(actionErrorMessage(error))
+    } finally {
+      setSavingTarget(null)
     }
   }
 
   const recorder = useRecorder(services.recorder, {
-    maxDurationMs: 60_000,
-    onAutoStop: (lineId, clip) => {
-      void persistRecording(lineId, clip)
+    onAutoStop: (target, clip) => {
+      if (target === FULL_RECORDING_TARGET) void persistFullRecording(clip)
+      else if (target.startsWith('line:')) void persistLineRecording(target.slice(5), clip)
     },
   })
 
-  const recorderBusy = recorder.status !== 'idle' || savingLineId !== null
+  const recorderBusy = recorder.status !== 'idle' || savingTarget !== null
 
-  function requestRecord(lineId: string): void {
+  function startRecorder(target: RecorderTarget): void {
+    void recorder.start(target, {
+      maxDurationMs:
+        target === FULL_RECORDING_TARGET ? FULL_MAX_DURATION_MS : LINE_MAX_DURATION_MS,
+    })
+  }
+
+  function requestTarget(target: RecorderTarget): void {
     if (recorderBusy) return
     pronunciation.stop()
 
-    if (recordingFor(lineId)) {
-      setPendingRecordLineId(lineId)
+    if (target === FULL_RECORDING_TARGET) {
+      if (fullRecordingFor(view)) {
+        setPendingRecordTarget(target)
+        return
+      }
+      startRecorder(target)
       return
     }
 
-    void recorder.start(lineId)
+    const lineId = target.slice(5)
+    if (recordingFor(lineId)) {
+      setPendingRecordTarget(target)
+      return
+    }
+    startRecorder(target)
+  }
+
+  function requestRecord(lineId: string): void {
+    requestTarget(lineRecordingTarget(lineId))
+  }
+
+  function requestFullRecord(): void {
+    requestTarget(FULL_RECORDING_TARGET)
   }
 
   function confirmReplaceRecording(): void {
-    const lineId = pendingRecordLineId
-    setPendingRecordLineId(null)
-    if (lineId) void recorder.start(lineId)
+    const target = pendingRecordTarget
+    setPendingRecordTarget(null)
+    if (target) startRecorder(target)
   }
 
   async function handleStopRecording(): Promise<void> {
     const result = await recorder.stop()
-    if (result) await persistRecording(result.lineId, result.clip)
+    if (!result) return
+
+    if (result.target === FULL_RECORDING_TARGET) {
+      await persistFullRecording(result.clip)
+    } else {
+      await persistLineRecording(result.target.slice(5), result.clip)
+    }
   }
 
   function requestDeleteRecording(lineId: string): void {
@@ -160,10 +225,18 @@ export function SongPage() {
 
     const line = view?.song.lines.find((candidate) => candidate.id === lineId)
     setDeleteTarget({
+      kind: 'line',
       lineId,
       recordingId: recording.id,
-      lineText: line?.text ?? '',
+      label: `「${line?.text ?? ''}」`,
     })
+  }
+
+  function requestDeleteFull(): void {
+    if (!view) return
+    const recording = fullRecordingFor(view)
+    if (!recording) return
+    setDeleteTarget({ kind: 'full', recordingId: recording.id, label: '整段录音' })
   }
 
   async function confirmDeleteRecording(): Promise<void> {
@@ -241,6 +314,14 @@ export function SongPage() {
     )
   }
 
+  const fullRecording = fullRecordingFor(view)
+  const isFullActive = recorder.activeTarget === FULL_RECORDING_TARGET
+  const isFullSaving = savingTarget === FULL_RECORDING_TARGET
+  const fullDisabled =
+    savingTarget !== null ||
+    pronunciation.loadingKey !== null ||
+    (recorder.status !== 'idle' && !isFullActive)
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -269,12 +350,18 @@ export function SongPage() {
 
       <main className={styles.main}>
         <div className="sr-only" aria-live="polite">
-          {recorder.status === 'recording' && recorder.activeLineId
-            ? `正在为第 ${
-                (view.lines.find((line) => line.line.id === recorder.activeLineId)?.line.index ?? 0) + 1
-              } 句录音`
-            : savingLineId
-              ? '正在保存录音'
+          {recorder.status === 'recording' && recorder.activeTarget
+            ? recorder.activeTarget === FULL_RECORDING_TARGET
+              ? '正在录制整段'
+              : `正在为第 ${
+                  (view.lines.find(
+                    (line) => line.line.id === recorder.activeTarget?.slice(5),
+                  )?.line.index ?? 0) + 1
+                } 句录音`
+            : savingTarget
+              ? savingTarget === FULL_RECORDING_TARGET
+                ? '正在保存整段录音'
+                : '正在保存录音'
               : recorder.status === 'requesting'
                 ? '正在请求麦克风权限'
                 : ''}
@@ -298,7 +385,7 @@ export function SongPage() {
           ) : null}
         </div>
 
-        {view.recordedLineCount === 0 && !micNoticeDismissed ? (
+        {view.recordedLineCount === 0 && !fullRecording && !micNoticeDismissed ? (
           <aside className={styles.micNotice} aria-label="录音权限说明">
             <span className={styles.micNoticeIcon} aria-hidden="true">
               <Icon name="mic" size={18} />
@@ -322,10 +409,11 @@ export function SongPage() {
         <section className={styles.lines} aria-label="歌词与录音">
           {view.lines.map((line) => {
             const recording = recordingFor(line.line.id)
-            const isActiveRecorder = recorder.activeLineId === line.line.id
-            const isSaving = savingLineId === line.line.id
+            const target = lineRecordingTarget(line.line.id)
+            const isActiveRecorder = recorder.activeTarget === target
+            const isSaving = savingTarget === target
             const disabled =
-              savingLineId !== null ||
+              savingTarget !== null ||
               pronunciation.loadingKey !== null ||
               (recorder.status !== 'idle' && !isActiveRecorder)
 
@@ -391,20 +479,28 @@ export function SongPage() {
           })}
         </section>
 
-        <section className={styles.fullRecording} aria-labelledby="full-recording-title">
-          <div>
-            <p className={styles.eyebrow}>Next version</p>
-            <h2 id="full-recording-title" className={styles.fullTitle}>
-              整段录制
-            </h2>
-            <p className={styles.fullDescription}>
-              录下整首或整段歌词并回放。当前版本请先按句练习。
-            </p>
-          </div>
-          <button type="button" className={styles.fullButton} disabled aria-disabled="true">
-            即将支持
-          </button>
-        </section>
+        <FullRecordingSection
+          recording={fullRecording}
+          recorderStatus={isFullActive ? recorder.status : 'idle'}
+          isActive={isFullActive}
+          isSaving={isFullSaving}
+          isPlaying={
+            Boolean(fullRecording) &&
+            playback.activeKey === fullRecording?.id &&
+            playback.state === 'playing'
+          }
+          elapsedMs={isFullActive ? recorder.elapsedMs : 0}
+          level={isFullActive ? recorder.level : 0}
+          disabled={fullDisabled}
+          onStart={requestFullRecord}
+          onStop={() => {
+            void handleStopRecording()
+          }}
+          onPlay={() => {
+            if (fullRecording) void playback.toggle(fullRecording.id, fullRecording)
+          }}
+          onDelete={requestDeleteFull}
+        />
 
         <footer className={styles.about}>
           <h2 className={styles.aboutTitle}>关于数据</h2>
@@ -430,18 +526,28 @@ export function SongPage() {
       ) : null}
 
       <ConfirmDialog
-        open={pendingRecordLineId !== null}
-        title="替换这句录音？"
-        description="开始新的录音后，会替换当前这句的旧录音。"
+        open={pendingRecordTarget !== null}
+        title={
+          pendingRecordTarget === FULL_RECORDING_TARGET ? '替换整段录音？' : '替换这句录音？'
+        }
+        description={
+          pendingRecordTarget === FULL_RECORDING_TARGET
+            ? '开始新的整段录音后，会替换当前的整段录音。'
+            : '开始新的录音后，会替换当前这句的旧录音。'
+        }
         confirmLabel="开始重录"
-        onCancel={() => setPendingRecordLineId(null)}
+        onCancel={() => setPendingRecordTarget(null)}
         onConfirm={confirmReplaceRecording}
       />
 
       <ConfirmDialog
         open={deleteTarget !== null}
-        title="删除这句录音？"
-        description={`「${deleteTarget?.lineText ?? ''}」的录音会被永久删除。`}
+        title={deleteTarget?.kind === 'full' ? '删除整段录音？' : '删除这句录音？'}
+        description={
+          deleteTarget?.kind === 'full'
+            ? '整段录音会被永久删除。'
+            : `${deleteTarget?.label ?? ''} 的录音会被永久删除。`
+        }
         confirmLabel="删除录音"
         danger
         busy={deleting}

@@ -1,5 +1,5 @@
 import type { AppServices } from '@application'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -102,5 +102,43 @@ describe('SongPage', () => {
 
     expect(services.naturalPronunciationSource.targets).toHaveLength(1)
     expect(services.player.lastRate).toBe(1.15)
+  })
+
+  it('records, plays, re-records, and deletes a full passage', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const user = userEvent.setup()
+
+    renderSong(services, songId)
+    await screen.findByRole('heading', { name: '测试歌曲' })
+
+    const fullSection = screen.getByRole('region', { name: '整段录制' })
+    await user.click(within(fullSection).getByRole('button', { name: '开始整段录音' }))
+    expect(services.recorderFake.lastOptions?.maxDurationMs).toBe(600_000)
+
+    await user.click(within(fullSection).getByRole('button', { name: '停止录制' }))
+    expect(
+      await within(fullSection).findByRole('button', { name: '回放整段录音' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('已录 0 / 2 句')).toBeInTheDocument()
+
+    await user.click(within(fullSection).getByRole('button', { name: '回放整段录音' }))
+    expect(
+      await within(fullSection).findByRole('button', { name: '暂停整段录音' }),
+    ).toBeInTheDocument()
+
+    await user.click(within(fullSection).getByRole('button', { name: '重新录制整段' }))
+    await user.click(screen.getByRole('button', { name: '开始重录' }))
+    await user.click(await within(fullSection).findByRole('button', { name: '停止录制' }))
+    expect(
+      await within(fullSection).findByRole('button', { name: '回放整段录音' }),
+    ).toBeInTheDocument()
+
+    await user.click(within(fullSection).getByRole('button', { name: '删除整段录音' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: '删除录音' }))
+    expect(
+      await within(fullSection).findByRole('button', { name: '开始整段录音' }),
+    ).toBeInTheDocument()
   })
 })

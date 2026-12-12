@@ -91,6 +91,19 @@ describe('IdbSongRepository', () => {
     await repo.close()
   })
 
+  it('round-trips a full-passage recording', async () => {
+    const repo = new IdbSongRepository(uniqueDbName())
+    await repo.saveSong(makeSong())
+    const full = makeRecording({ id: 'full-1', scope: { kind: 'full' }, durationMs: 15_000 })
+    await repo.replaceRecording(full)
+
+    const [recording] = await repo.listRecordings('song-1')
+
+    expect(recording.scope).toEqual({ kind: 'full' })
+    expect(recording.durationMs).toBe(15_000)
+    await repo.close()
+  })
+
   it('replaces a recording and removes its analyses atomically', async () => {
     const repo = new IdbSongRepository(uniqueDbName())
     await repo.saveSong(makeSong())

@@ -4,43 +4,52 @@ import { recorderErrorMessage } from '../lib/messages'
 
 export type RecorderStatus = 'idle' | 'requesting' | 'recording' | 'stopping'
 
+export const FULL_RECORDING_TARGET = 'full' as const
+
+export type RecorderTarget = typeof FULL_RECORDING_TARGET | `line:${string}`
+
+export function lineRecordingTarget(lineId: string): RecorderTarget {
+  return `line:${lineId}`
+}
+
 export interface RecorderResult {
-  lineId: string
+  target: RecorderTarget
   clip: RecordedClip
 }
 
-export interface RecorderOptions {
+export interface RecorderStartOptions {
   maxDurationMs?: number
-  onAutoStop?: (lineId: string, clip: RecordedClip) => void
+}
+
+export interface RecorderOptions {
+  onAutoStop?: (target: RecorderTarget, clip: RecordedClip) => void
 }
 
 export interface RecorderController {
   status: RecorderStatus
-  activeLineId: string | null
+  activeTarget: RecorderTarget | null
   elapsedMs: number
   level: number
   error: string | null
-  start: (lineId: string) => Promise<void>
+  start: (target: RecorderTarget, options?: RecorderStartOptions) => Promise<void>
   stop: () => Promise<RecorderResult | null>
   clearError: () => void
 }
 
 export function useRecorder(recorder: AudioRecorder, options: RecorderOptions = {}): RecorderController {
   const [status, setStatusState] = useState<RecorderStatus>('idle')
-  const [activeLineId, setActiveLineId] = useState<string | null>(null)
+  const [activeTarget, setActiveTarget] = useState<RecorderTarget | null>(null)
   const [elapsedMs, setElapsedMs] = useState(0)
   const [level, setLevel] = useState(0)
   const [error, setError] = useState<string | null>(null)
 
   const statusRef = useRef<RecorderStatus>('idle')
-  const activeLineRef = useRef<string | null>(null)
+  const activeTargetRef = useRef<RecorderTarget | null>(null)
   const onAutoStopRef = useRef(options.onAutoStop)
-  const maxDurationRef = useRef(options.maxDurationMs)
 
   useEffect(() => {
     onAutoStopRef.current = options.onAutoStop
-    maxDurationRef.current = options.maxDurationMs
-  }, [options.onAutoStop, options.maxDurationMs])
+  }, [options.onAutoStop])
 
   const setStatus = useCallback((next: RecorderStatus) => {
     statusRef.current = next
@@ -48,11 +57,11 @@ export function useRecorder(recorder: AudioRecorder, options: RecorderOptions = 
   }, [])
 
   const start = useCallback(
-    async (lineId: string): Promise<void> => {
+    async (target: RecorderTarget, startOptions: RecorderStartOptions = {}): Promise<void> => {
       if (statusRef.current !== 'idle') return
 
-      activeLineRef.current = lineId
-      setActiveLineId(lineId)
+      activeTargetRef.current = target
+      setActiveTarget(target)
       setError(null)
       setElapsedMs(0)
       setLevel(0)
@@ -60,22 +69,22 @@ export function useRecorder(recorder: AudioRecorder, options: RecorderOptions = 
 
       try {
         await recorder.start({
-          maxDurationMs: maxDurationRef.current,
+          maxDurationMs: startOptions.maxDurationMs,
           onLevel: setLevel,
           onElapsed: setElapsedMs,
           onAutoStop: (clip) => {
-            const stoppedLineId = activeLineRef.current
-            activeLineRef.current = null
-            setActiveLineId(null)
+            const stoppedTarget = activeTargetRef.current
+            activeTargetRef.current = null
+            setActiveTarget(null)
             setLevel(0)
             setStatus('idle')
-            if (stoppedLineId) onAutoStopRef.current?.(stoppedLineId, clip)
+            if (stoppedTarget) onAutoStopRef.current?.(stoppedTarget, clip)
           },
         })
         setStatus('recording')
       } catch (startError) {
-        activeLineRef.current = null
-        setActiveLineId(null)
+        activeTargetRef.current = null
+        setActiveTarget(null)
         setLevel(0)
         setStatus('idle')
         setError(recorderErrorMessage(startError))
@@ -90,15 +99,15 @@ export function useRecorder(recorder: AudioRecorder, options: RecorderOptions = 
     setStatus('stopping')
     try {
       const clip = await recorder.stop()
-      const lineId = activeLineRef.current
-      activeLineRef.current = null
-      setActiveLineId(null)
+      const target = activeTargetRef.current
+      activeTargetRef.current = null
+      setActiveTarget(null)
       setLevel(0)
       setStatus('idle')
-      return lineId ? { lineId, clip } : null
+      return target ? { target, clip } : null
     } catch (stopError) {
-      activeLineRef.current = null
-      setActiveLineId(null)
+      activeTargetRef.current = null
+      setActiveTarget(null)
       setLevel(0)
       setStatus('idle')
       setError(recorderErrorMessage(stopError))
@@ -111,10 +120,10 @@ export function useRecorder(recorder: AudioRecorder, options: RecorderOptions = 
   useEffect(
     () => () => {
       recorder.cancel()
-      activeLineRef.current = null
+      activeTargetRef.current = null
     },
     [recorder],
   )
 
-  return { status, activeLineId, elapsedMs, level, error, start, stop, clearError }
+  return { status, activeTarget, elapsedMs, level, error, start, stop, clearError }
 }

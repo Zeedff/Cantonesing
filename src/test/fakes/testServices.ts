@@ -5,6 +5,7 @@ import {
   createGetStudyView,
   createListSongSummaries,
   createPronunciationService,
+  createSaveFullRecording,
   createSaveLineRecording,
   type AppServices,
 } from '@application'
@@ -21,6 +22,7 @@ export interface TestServices extends AppServices {
   naturalPronunciationSource: FakePronunciationSource
   speechSettingsStore: FakeSpeechSettingsStore
   player: FakePlayer
+  recorderFake: FakeRecorder
 }
 
 export function createTestServices(
@@ -33,6 +35,7 @@ export function createTestServices(
   const naturalPronunciationSource = new FakePronunciationSource('azure-test')
   const speechSettings = new FakeSpeechSettingsStore()
   const player = new FakePlayer()
+  const recorderFake = new FakeRecorder()
 
   return {
     listSongSummaries: createListSongSummaries({ repo }),
@@ -40,6 +43,7 @@ export function createTestServices(
     deleteSong: createDeleteSong({ repo }),
     getStudyView: createGetStudyView({ repo, dictionary }),
     saveLineRecording: createSaveLineRecording({ repo, ids, clock }),
+    saveFullRecording: createSaveFullRecording({ repo, ids, clock }),
     deleteRecording: createDeleteRecording({ repo }),
     pronunciation: createPronunciationService({
       syllables: pronunciationSource,
@@ -47,11 +51,12 @@ export function createTestServices(
       settings: speechSettings,
     }),
     speechSettings,
-    recorder: new FakeRecorder(),
+    recorder: recorderFake,
     playback: player,
     pronunciationSource,
     naturalPronunciationSource,
     speechSettingsStore: speechSettings,
     player,
+    recorderFake,
   }
 }

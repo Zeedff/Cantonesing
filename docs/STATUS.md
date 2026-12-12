@@ -1,22 +1,24 @@
 # CantoneSing Status
 
-- 当前里程碑：**v0.2.0 已发布** — 标准粤语发音、整行/单字播放、语速与布局已完成；Azure 实测按用户决定延后
+- 当前里程碑：**v0.3 整段录制/回放** — 代码/测试完成；真实浏览器录音与持久化验收待做
 - 已完成：
   - v0.1.0 的歌曲库、逐字粤拼、按句录音/回放、本地持久化、Apple HIG 打磨
   - jyutnet 离线粤语音节库（5,358 个香港男声，CC BY 4.0，约 22 MB）；`pnpm setup:audio`
   - `PronunciationSource` / `SpeechSettingsStore` 端口；单字精确读音、整行离线拼接、内存缓存
   - 学习页行级喇叭、点字发声、roving tabindex、与录音共享单播放器
   - 标准发音固定语速 1.0/1.15/1.3/1.45/1.6（默认 1.3× “适中”）；离线音节裁静音、拼接间隔 15ms；用户录音回放不受影响
+  - 整段录制/回放：开始/停止、计时/电平、回放、重录、删除；最长 10 分钟；一条 full take；与按句录音/标准音互斥
   - 音色设置已明确：仅整行 Azure 自然语音可换音色；无 key 时选择器禁用并说明离线男声；新增“保存并试听”，保存/清 key 会停止当前播放
   - Azure 整行自然语音（默认 `zh-HK-HiuMaanNeural`，可切 WanLung/HiuGaai）；发音设置弹窗、本地 key、失败回退
   - `pnpm verify` 通过：typecheck + lint + **55 tests** + dependency-cruiser + build；Azure SDK 懒加载 chunk 约 78 KB gzip
   - `pnpm check:spec` 通过（含 `standard-pronunciation` change）
 - 下一步：
-  - 下一阶段：整段录制/回放（纯录音功能，不做时间轴/原曲）
+  - 真实浏览器验收整段录制：录 5–10 秒 → 停止 → 回放 → 刷新仍在 → 重录/删除 → 与按句录音/标准音互斥
+  - 验收后归档 `whole-song-recording`，发布 v0.3.0
   - Azure 实测可在以后有 key 时补做
 - 阻塞/需要用户：
   - Azure key + region（可选，当前延后）
-- 最近验证：`pnpm verify`（55 tests）与 `pnpm check:spec` 通过，2026-12-12
-- 活动 OpenSpec change：无
+- 最近验证：`pnpm verify`（61 tests）与 `pnpm check:spec` 通过，2026-12-12
+- 活动 OpenSpec change：`whole-song-recording`（实现完成，待浏览器验收）
 - 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`
 - 已知限制：jyutnet 只有男声、整行拼接不自然；Azure 整行文本会发送到 Microsoft；Safari/iOS <18.4 的 Ogg Opus 待适配

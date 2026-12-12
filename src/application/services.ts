@@ -2,6 +2,7 @@ import type { AudioPlayback, AudioRecorder, SpeechSettingsStore } from '@domain'
 import type { PronunciationService } from './pronunciation/getPronunciation'
 import type { DeleteRecording } from './recordings/deleteRecording'
 import type { SaveLineRecording } from './recordings/saveLineRecording'
+import type { SaveFullRecording } from './recordings/saveFullRecording'
 import type { CreateSong } from './songs/createSong'
 import type { DeleteSong } from './songs/deleteSong'
 import type { GetStudyView } from './songs/getStudyView'
@@ -13,6 +14,7 @@ export interface AppServices {
   deleteSong: DeleteSong
   getStudyView: GetStudyView
   saveLineRecording: SaveLineRecording
+  saveFullRecording: SaveFullRecording
   deleteRecording: DeleteRecording
   pronunciation: PronunciationService
   speechSettings: SpeechSettingsStore

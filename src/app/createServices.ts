@@ -14,6 +14,7 @@ import {
   createGetStudyView,
   createListSongSummaries,
   createPronunciationService,
+  createSaveFullRecording,
   createSaveLineRecording,
   type AppServices,
 } from '@application'
@@ -33,6 +34,7 @@ export function createServices(): AppServices {
     deleteSong: createDeleteSong({ repo }),
     getStudyView: createGetStudyView({ repo, dictionary }),
     saveLineRecording: createSaveLineRecording({ repo, ids, clock }),
+    saveFullRecording: createSaveFullRecording({ repo, ids, clock }),
     deleteRecording: createDeleteRecording({ repo }),
     pronunciation: createPronunciationService({
       syllables,

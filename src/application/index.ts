@@ -16,6 +16,9 @@ export type { ListSongSummaries } from './songs/listSongSummaries'
 export { createSaveLineRecording } from './recordings/saveLineRecording'
 export type { SaveLineRecording, SaveLineRecordingInput } from './recordings/saveLineRecording'
 
+export { createSaveFullRecording } from './recordings/saveFullRecording'
+export type { SaveFullRecording, SaveFullRecordingInput } from './recordings/saveFullRecording'
+
 export { createDeleteRecording } from './recordings/deleteRecording'
 export type { DeleteRecording } from './recordings/deleteRecording'
 
