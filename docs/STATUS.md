@@ -1,6 +1,6 @@
 # CantoneSing Status
 
-- 当前里程碑：**v0.3.1 整段录音导出** — 代码/测试完成；浏览器下载验收待做
+- 当前里程碑：**v0.3.1 已发布** — 整段录音导出通过用户验收
 - 已完成：
   - v0.1.0 的歌曲库、逐字粤拼、按句录音/回放、本地持久化、Apple HIG 打磨
   - jyutnet 离线粤语音节库（5,358 个香港男声，CC BY 4.0，约 22 MB）；`pnpm setup:audio`
@@ -19,6 +19,6 @@
 - 阻塞/需要用户：
   - Azure key + region（可选，当前延后）
 - 最近验证：`pnpm verify`（63 tests）与 `pnpm check:spec` 通过，2026-12-12
-- 活动 OpenSpec change：`full-recording-export`（实现完成，待浏览器下载验收）
-- 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`
+- 活动 OpenSpec change：无
+- 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`
 - 已知限制：jyutnet 只有男声、整行拼接不自然；Azure 整行文本会发送到 Microsoft；Safari/iOS <18.4 的 Ogg Opus 待适配
