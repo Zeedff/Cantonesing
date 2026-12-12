@@ -30,6 +30,24 @@ describe('JyutnetPronunciationSource', () => {
     expect(fetchImpl.mock.calls[0][0].toString()).toContain('nei5.opus')
   })
 
+
+  it('binds fetch to globalThis instead of the adapter instance', async () => {
+    const strictFetch = function (this: unknown) {
+      if (this !== globalThis) {
+        return Promise.reject(new TypeError('Illegal invocation'))
+      }
+      return Promise.resolve(new Response(new Uint8Array([1]).buffer, { status: 200 }))
+    }
+    const source = new JyutnetPronunciationSource({
+      baseUrl: 'http://test/audio/jyutnet/',
+      fetchImpl: strictFetch as unknown as typeof fetch,
+    })
+
+    await expect(
+      source.synthesize({ kind: 'character', char: '你', reading: 'nei5' }),
+    ).resolves.toBeDefined()
+  })
+
   it('reports a missing syllable with a typed error', async () => {
     const source = new JyutnetPronunciationSource({
       baseUrl: 'http://test/audio/jyutnet/',

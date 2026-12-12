@@ -7,7 +7,7 @@
   - `PronunciationSource` / `SpeechSettingsStore` 端口；单字精确读音、整行离线拼接、内存缓存
   - 学习页行级喇叭、点字发声、roving tabindex、与录音共享单播放器
   - Azure 整行自然语音（默认 `zh-HK-HiuMaanNeural`，可切 WanLung/HiuGaai）；发音设置弹窗、本地 key、失败回退
-  - `pnpm verify` 通过：typecheck + lint + **54 tests** + dependency-cruiser + build；Azure SDK 懒加载 chunk 约 78 KB gzip
+  - `pnpm verify` 通过：typecheck + lint + **55 tests** + dependency-cruiser + build；Azure SDK 懒加载 chunk 约 78 KB gzip
   - `pnpm check:spec` 通过（含 `standard-pronunciation` change）
 - 下一步：
   - 真实浏览器离线验收：`pnpm start`（自动准备音频并打开网页）→ 点字 `要`/`會`、整行喇叭、录音互斥
@@ -16,7 +16,7 @@
 - 阻塞/需要用户：
   - Azure key + region（可选；不配也能用离线 jyutnet 单字/整行）
   - 320px 下字符点击密度是否合适需要你实测
-- 最近验证：`pnpm verify`（54 tests）与 `pnpm check:spec` 通过，2026-12-12
+- 最近验证：`pnpm verify`（55 tests）与 `pnpm check:spec` 通过，2026-12-12
 - 活动 OpenSpec change：`standard-pronunciation`（实现完成，待浏览器验收）
 - 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`
 - 已知限制：jyutnet 只有男声、整行拼接不自然；Azure 整行文本会发送到 Microsoft；Safari/iOS <18.4 的 Ogg Opus 待适配

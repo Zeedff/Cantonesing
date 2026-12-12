@@ -26,7 +26,9 @@ export class JyutnetPronunciationSource implements PronunciationSource {
   constructor(options: JyutnetOptions = {}) {
     this.baseUrl =
       options.baseUrl ?? new URL('audio/jyutnet/', document.baseURI).href
-    this.fetchImpl = options.fetchImpl ?? fetch
+    // Bind fetch to globalThis: calling it as `this.fetchImpl(url)` would
+    // otherwise pass the adapter as `this` and can throw "Illegal invocation".
+    this.fetchImpl = (options.fetchImpl ?? globalThis.fetch).bind(globalThis)
     this.createAudioContext = options.audioContextFactory ?? (() => new AudioContext())
     this.gapMs = options.gapMs ?? 45
   }
@@ -51,9 +53,12 @@ export class JyutnetPronunciationSource implements PronunciationSource {
         try {
           response = await this.fetchImpl(url)
         } catch (error) {
-          throw new PronunciationError('network', '标准发音音频加载失败，请检查网络或本地音频资源。', {
-            cause: error,
-          })
+          console.warn('Standard pronunciation audio fetch failed', url.href, error)
+          throw new PronunciationError(
+            'network',
+            `标准发音音频加载失败（${syllable}）。请运行 pnpm setup:audio，并用 pnpm start 打开页面。`,
+            { cause: error },
+          )
         }
 
         if (response.status === 404) {
