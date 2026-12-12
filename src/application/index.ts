@@ -27,6 +27,9 @@ export type {
   SaveReferenceFullRecordingInput,
 } from './recordings/saveReferenceFullRecording'
 
+export { createClearSongRecordings } from './recordings/clearSongRecordings'
+export type { ClearSongRecordings } from './recordings/clearSongRecordings'
+
 export { createDeleteRecording } from './recordings/deleteRecording'
 export type { DeleteRecording } from './recordings/deleteRecording'
 

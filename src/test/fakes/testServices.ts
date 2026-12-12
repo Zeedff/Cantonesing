@@ -1,5 +1,6 @@
 import {
   createCreateSong,
+  createClearSongRecordings,
   createDeleteRecording,
   createDeleteSong,
   createGetStudyView,
@@ -71,6 +72,7 @@ export function createTestServices(
     saveReferenceFullRecording: createSaveReferenceFullRecording({ repo, ids, clock }),
     exportFullRecording: createExportFullRecording({ fileSaver }),
     deleteRecording: createDeleteRecording({ repo }),
+    clearSongRecordings: createClearSongRecordings({ repo }),
     importReferenceTrack: createImportReferenceTrack({ repo, clock }),
     getReferenceTrack: createGetReferenceTrack({ repo }),
     deleteReferenceTrack: createDeleteReferenceTrack({ repo }),

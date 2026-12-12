@@ -44,6 +44,9 @@ export function SongPage() {
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [clearOpen, setClearOpen] = useState(false)
+  const [clearing, setClearing] = useState(false)
+  const [clearNotice, setClearNotice] = useState<string | null>(null)
 
   const playback = usePlayback(services.playback)
   const pronunciation = usePronunciation(
@@ -132,6 +135,8 @@ export function SongPage() {
   })
 
   const recorderBusy = recorder.status !== 'idle' || savingTarget !== null
+  const clearDisabled =
+    recorderBusy || pronunciation.loadingKey !== null || clearing || !view?.recordings.length
 
   function startRecorder(target: RecorderTarget): void {
     void recorder.start(target, { maxDurationMs: LINE_MAX_DURATION_MS })
@@ -170,6 +175,26 @@ export function SongPage() {
       recordingId: recording.id,
       label: `「${line?.text ?? ''}」`,
     })
+  }
+
+  async function confirmClearRecordings(): Promise<void> {
+    if (!view || clearDisabled) return
+
+    setClearing(true)
+    setActionError(null)
+    setClearNotice(null)
+    playback.stop()
+    pronunciation.stop()
+    try {
+      await services.clearSongRecordings(view.song.id)
+      setClearOpen(false)
+      setClearNotice('已清除本歌全部录音。歌曲、歌词、原声与 LRC 都保留。')
+      setReloadKey((key) => key + 1)
+    } catch (error) {
+      setActionError(actionErrorMessage(error))
+    } finally {
+      setClearing(false)
+    }
   }
 
   async function confirmDeleteRecording(): Promise<void> {
@@ -304,6 +329,11 @@ export function SongPage() {
           {actionError ? (
             <ErrorBanner message={actionError} onDismiss={() => setActionError(null)} />
           ) : null}
+          {clearNotice ? (
+            <p className={styles.successNotice} role="status">
+              {clearNotice}
+            </p>
+          ) : null}
         </div>
 
         {view.recordedLineCount === 0 && !micNoticeDismissed ? (
@@ -412,6 +442,29 @@ export function SongPage() {
           })}
         </section>
 
+        <section className={styles.recordingTools} aria-labelledby="recording-tools-title">
+          <div className={styles.recordingToolsCopy}>
+            <h2 id="recording-tools-title" className={styles.recordingToolsTitle}>
+              录音管理
+            </h2>
+            <p>
+              本歌共有 {view.recordings.length} 条录音。清除会删除逐句录音、整段跟唱和旧版整段录音及其分析；歌曲、歌词、原声与 LRC 保留。
+            </p>
+          </div>
+          <button
+            type="button"
+            className={styles.clearButton}
+            disabled={clearDisabled}
+            onClick={() => {
+              setClearNotice(null)
+              setClearOpen(true)
+            }}
+          >
+            <Icon name="trash" size={16} />
+            清除本歌全部录音
+          </button>
+        </section>
+
         <footer className={styles.about}>
           <h2 className={styles.aboutTitle}>关于数据</h2>
           <p>录音只保存在这台设备的浏览器里，不会上传到任何服务器。</p>
@@ -442,6 +495,19 @@ export function SongPage() {
         confirmLabel="开始重录"
         onCancel={() => setPendingRecordTarget(null)}
         onConfirm={confirmReplaceRecording}
+      />
+
+      <ConfirmDialog
+        open={clearOpen}
+        title="清除本歌全部录音？"
+        description={`将永久删除本歌的 ${view.recordings.length} 条录音及其分析，包括逐句录音、整段跟唱和旧版整段录音。歌曲、歌词、原声与 LRC 会保留，此操作不可恢复。`}
+        confirmLabel="清除全部录音"
+        danger
+        busy={clearing}
+        onCancel={() => setClearOpen(false)}
+        onConfirm={() => {
+          void confirmClearRecordings()
+        }}
       />
 
       <ConfirmDialog

@@ -11,6 +11,7 @@ export interface SongRepository {
   listRecordings(songId: Id): Promise<Recording[]>
   replaceRecording(next: Recording, previousId?: Id): Promise<void>
   deleteRecording(id: Id): Promise<void>
+  deleteRecordingsForSong(songId: Id): Promise<void>
 
   putAnalysis(analysis: AnalysisRecord): Promise<void>
   listAnalyses(recordingId: Id): Promise<AnalysisRecord[]>

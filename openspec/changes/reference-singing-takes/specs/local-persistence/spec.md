@@ -32,6 +32,15 @@ The system SHALL keep existing recordings with `scope.kind = full` in local stor
 - **WHEN** a song recorded in an earlier version has a `scope=full` recording
 - **THEN** the study page shows no standalone full-recording entry, line progress is unchanged, and the stored bytes remain available locally
 
+### Requirement: Clearing a song's recordings is atomic
+
+The system SHALL delete all recordings for a song and their analyses in one transaction, SHALL keep other songs and the song's reference track, and SHALL not report success on a partial failure.
+
+#### Scenario: Clear one song
+
+- **WHEN** the user clears all recordings for a song that also has a reference track
+- **THEN** the recordings and analyses are gone, while the song, its reference track, and other songs remain
+
 ### Requirement: Recording sync metadata persists
 
 The system SHALL persist optional reference sync metadata with a recording, including its reference start, vocal lead-in skip, and reference version, without changing ordinary line/full recordings that omit it.

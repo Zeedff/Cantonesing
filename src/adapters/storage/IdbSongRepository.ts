@@ -211,6 +211,30 @@ export class IdbSongRepository implements SongRepository {
     })
   }
 
+  async deleteRecordingsForSong(songId: Id): Promise<void> {
+    await this.run(async (db) => {
+      const tx = db.transaction(['recordings', 'analyses'], 'readwrite')
+      const recordings = tx.objectStore('recordings')
+      const analyses = tx.objectStore('analyses')
+
+      let recordingCursor = await recordings.index('by-song').openCursor(songId)
+      while (recordingCursor) {
+        const recordingId = recordingCursor.value.id
+        await recordingCursor.delete()
+
+        let analysisCursor = await analyses.index('by-recording').openCursor(recordingId)
+        while (analysisCursor) {
+          await analysisCursor.delete()
+          analysisCursor = await analysisCursor.continue()
+        }
+
+        recordingCursor = await recordingCursor.continue()
+      }
+
+      await tx.done
+    })
+  }
+
   async putAnalysis(analysis: AnalysisRecord): Promise<void> {
     await this.run((db) => db.put('analyses', analysis))
   }

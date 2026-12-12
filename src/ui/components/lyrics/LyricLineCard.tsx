@@ -65,6 +65,30 @@ export function LyricLineCard({
         {String(line.line.index + 1).padStart(2, '0')}
       </span>
 
+      <button
+        type="button"
+        className={`${styles.iconButton} ${styles.referenceButton} ${styles.standardButton} ${
+          isStandardLineActive ? styles.referenceActive : ''
+        }`}
+        onClick={onPlayStandardLine}
+        disabled={disabled || isStandardLineLoading || isActiveRecorder}
+        aria-label={isStandardLineActive ? '暂停整行标准读音' : '播放整行标准读音'}
+        aria-pressed={isStandardLineActive}
+        title={
+          isStandardLineLoading
+            ? '正在生成标准读音…'
+            : isStandardLineActive
+              ? '暂停整行标准读音'
+              : '播放整行标准读音'
+        }
+      >
+        <Icon
+          name={isStandardLineActive ? 'pause' : 'speaker'}
+          size={18}
+          className={isStandardLineLoading ? styles.spinnerIcon : undefined}
+        />
+      </button>
+
       <div className={styles.lyrics}>
         <JyutpingText
           line={line.annotation}
@@ -94,32 +118,6 @@ export function LyricLineCard({
           </>
         ) : (
           <>
-            <button
-              type="button"
-              className={`${styles.iconButton} ${styles.referenceButton} ${
-                isStandardLineActive ? styles.referenceActive : ''
-              }`}
-              onClick={onPlayStandardLine}
-              disabled={disabled || isStandardLineLoading}
-              aria-label={
-                isStandardLineActive ? '暂停整行标准读音' : '播放整行标准读音'
-              }
-              aria-pressed={isStandardLineActive}
-              title={
-                isStandardLineLoading
-                  ? '正在生成标准读音…'
-                  : isStandardLineActive
-                    ? '暂停整行标准读音'
-                    : '播放整行标准读音'
-              }
-            >
-              <Icon
-                name={isStandardLineActive ? 'pause' : 'speaker'}
-                size={18}
-                className={isStandardLineLoading ? styles.spinnerIcon : undefined}
-              />
-            </button>
-
             {recording ? (
               <>
                 <button

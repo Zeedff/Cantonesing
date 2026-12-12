@@ -15,6 +15,8 @@
 - 跟原曲页增加独立的 pronunciation playback adapter 用于逐句标准读音，避免复用原声/双轨播放器时覆盖进度条和 active line；UI 在标准读音与音乐/跟唱/录音之间保持单活动。标准读音不要求存在参考音或 LRC。
 - 所有播放/录音互斥；录音中离开需确认并取消。
 - 退役旧的独立整段录制：删除学习页入口、路由、页面/控制条和测试；保留 `RecordingScope.full` 与已有字节以兼容旧数据，不迁移、不删除。新整段录音只存在跟原曲页，带原声与 sync。
+- 清除录音使用新增 repository 原子操作 `deleteRecordingsForSong`，在一个事务内删除该歌 recordings 与 analyses；不删除歌曲、referenceTracks 或音频。学习页只提供当前歌曲的批量清除，避免全局误删。
+- 标准行按钮从 controls 移到 index 与 lyrics 之间的独立网格列，保持 44px 触控尺寸；controls 仍在歌词下方。
 
 ## Risks
 

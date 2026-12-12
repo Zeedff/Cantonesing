@@ -9,6 +9,7 @@ import type { DeleteReferenceTrack } from './referenceTracks/deleteReferenceTrac
 import type { GetReferenceTrack } from './referenceTracks/getReferenceTrack'
 import type { ImportReferenceTrack } from './referenceTracks/importReferenceTrack'
 import type { PronunciationService } from './pronunciation/getPronunciation'
+import type { ClearSongRecordings } from './recordings/clearSongRecordings'
 import type { DeleteRecording } from './recordings/deleteRecording'
 import type { SaveLineRecording } from './recordings/saveLineRecording'
 import type { SaveFullRecording } from './recordings/saveFullRecording'
@@ -29,6 +30,7 @@ export interface AppServices {
   saveReferenceFullRecording: SaveReferenceFullRecording
   exportFullRecording: ExportFullRecording
   deleteRecording: DeleteRecording
+  clearSongRecordings: ClearSongRecordings
   importReferenceTrack: ImportReferenceTrack
   getReferenceTrack: GetReferenceTrack
   deleteReferenceTrack: DeleteReferenceTrack

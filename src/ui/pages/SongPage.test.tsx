@@ -1,5 +1,5 @@
 import type { AppServices } from '@application'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -53,6 +53,7 @@ describe('SongPage', () => {
     expect(screen.getByText('已录 0 / 2 句')).toBeInTheDocument()
     expect(screen.getByText('第一次录音前')).toBeInTheDocument()
     expect(screen.queryByText('整段录制')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '清除本歌全部录音' })).toBeDisabled()
     expect(screen.getByRole('link', { name: '进入跟原曲' })).toBeInTheDocument()
 
     const lineButtons = await screen.findAllByRole('button', { name: '播放整行标准读音' })
@@ -77,6 +78,18 @@ describe('SongPage', () => {
     expect(await screen.findByText('已录 1 / 2 句')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '回放录音' })).toBeInTheDocument()
     expect(screen.queryByText('第一次录音前')).not.toBeInTheDocument()
+
+    const clear = screen.getByRole('button', { name: '清除本歌全部录音' })
+    expect(clear).toBeEnabled()
+    await user.click(clear)
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText(/包括逐句录音、整段跟唱和旧版整段录音/)).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: '清除全部录音' }))
+
+    expect(await screen.findByText('已录 0 / 2 句')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '回放录音' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '清除本歌全部录音' })).toBeDisabled()
+    expect(await screen.findByText(/已清除本歌全部录音/)).toBeInTheDocument()
   })
 
   it('skips the reference lead-in when replaying a synced line take', async () => {

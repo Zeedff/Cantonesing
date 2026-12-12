@@ -12,6 +12,7 @@ import { BrowserFilePicker } from '@adapters/system/BrowserFilePicker'
 import { SystemClock } from '@adapters/system/SystemClock'
 import {
   createCreateSong,
+  createClearSongRecordings,
   createDeleteRecording,
   createDeleteSong,
   createGetStudyView,
@@ -46,6 +47,7 @@ export function createServices(): AppServices {
     saveReferenceFullRecording: createSaveReferenceFullRecording({ repo, ids, clock }),
     exportFullRecording: createExportFullRecording({ fileSaver: new BrowserFileSaver() }),
     deleteRecording: createDeleteRecording({ repo }),
+    clearSongRecordings: createClearSongRecordings({ repo }),
     importReferenceTrack: createImportReferenceTrack({ repo, clock }),
     getReferenceTrack: createGetReferenceTrack({ repo }),
     deleteReferenceTrack: createDeleteReferenceTrack({ repo }),

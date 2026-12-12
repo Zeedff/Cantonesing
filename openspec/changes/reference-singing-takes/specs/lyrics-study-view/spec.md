@@ -28,3 +28,28 @@ The study page SHALL show the “跟原曲” entry as the single whole-passage 
 
 - **WHEN** the user opens a song
 - **THEN** no “整段录制” card or `/full-recording` route is offered
+
+## ADDED Requirements
+
+### Requirement: All recordings can be cleared for the current song
+
+The study page SHALL offer one confirmed bulk action that deletes all recordings and analyses for the current song, SHALL preserve the song, lyrics, and reference track, and SHALL reset recording progress.
+
+#### Scenario: Clear a song with line and full takes
+
+- **WHEN** the user confirms “清除本歌全部录音”
+- **THEN** all line recordings, reference full takes, legacy full recordings, and their analyses are removed, while the song and reference audio remain
+
+#### Scenario: Nothing to clear
+
+- **WHEN** the song has no recordings
+- **THEN** the clear action is disabled
+
+### Requirement: Standard line control sits before the lyric text
+
+On each study line, the standard-pronunciation control SHALL be on the same row immediately before the lyric text, and SHALL remain disabled while that line is recording.
+
+#### Scenario: Standard control and lyrics
+
+- **WHEN** the user views a lyric line
+- **THEN** the standard-reading button appears before the lyric text on that row, with the existing controls below the lyrics

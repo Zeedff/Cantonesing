@@ -49,6 +49,14 @@ export class InMemorySongRepository implements SongRepository {
     this.deleteAnalysesFor(id)
   }
 
+  async deleteRecordingsForSong(songId: Id): Promise<void> {
+    for (const [recordingId, recording] of this.recordings) {
+      if (recording.songId !== songId) continue
+      this.recordings.delete(recordingId)
+      this.deleteAnalysesFor(recordingId)
+    }
+  }
+
   async putAnalysis(analysis: AnalysisRecord): Promise<void> {
     this.analyses.set(analysis.id, analysis)
   }

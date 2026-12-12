@@ -267,6 +267,28 @@ describe('IdbSongRepository', () => {
     await repo.close()
   })
 
+  it('clears all recordings for one song and keeps other songs and reference tracks', async () => {
+    const repo = new IdbSongRepository(uniqueDbName())
+    await repo.saveSong(makeSong())
+    await repo.saveSong(makeSong({ id: 'song-2', title: '另一首' }))
+    await repo.replaceRecording(makeRecording())
+    await repo.replaceRecording(
+      makeRecording({ id: 'recording-2', songId: 'song-2' }),
+    )
+    await repo.putAnalysis(makeAnalysis())
+    await repo.putAnalysis(makeAnalysis({ id: 'analysis-2', recordingId: 'recording-2' }))
+    await repo.putReferenceTrack(makeReferenceTrack())
+
+    await repo.deleteRecordingsForSong('song-1')
+
+    await expect(repo.listRecordings('song-1')).resolves.toEqual([])
+    await expect(repo.listAnalyses('recording-1')).resolves.toEqual([])
+    await expect(repo.listRecordings('song-2')).resolves.toHaveLength(1)
+    await expect(repo.listAnalyses('recording-2')).resolves.toHaveLength(1)
+    await expect(repo.getReferenceTrack('song-1')).resolves.not.toBeNull()
+    await repo.close()
+  })
+
   it('cascades song deletion to recordings, analyses, and reference tracks', async () => {
     const repo = new IdbSongRepository(uniqueDbName())
     await repo.saveSong(makeSong())
