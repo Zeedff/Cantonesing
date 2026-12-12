@@ -31,8 +31,17 @@ Real-use feedback rounds. Every round becomes a small `polish-*` OpenSpec change
 - Intent: Give the lyrics the full card width; move the recording/reference controls below the text.
 - Change: Study page/header max width 880px → 1120px; line card two-column grid; controls row under lyrics; mobile padding adjusted.
 - Verification: `pnpm verify` and 55 tests; desktop/320/375 visual confirmation pending.
-- Status: awaiting user confirmation.
-- Next: archive `polish-lyric-width`.
+- Status: 完成（用户确认“这次可以”）。
+- Next: —
+
+## Round P4 — Voice switching clarity
+
+- Date: 2026-12-12
+- Feedback (user): 音色设置那里没法切换音色。
+- Diagnosis: voice switching only applies to Azure whole-line speech; without a key, or with natural-line disabled, both lines and characters use the single offline male bank. Single-character playback never uses Azure by design.
+- Change: disable the voice selector without a key, add inline explanations, add “保存并试听” (persists then plays a sample), and stop playback when settings are saved/cleared.
+- Verification: 55 tests and `pnpm verify`; user confirmation pending.
+- Status: awaiting user confirmation (handled inside `standard-pronunciation`).
 
 ## Round template
 

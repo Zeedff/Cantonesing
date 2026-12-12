@@ -1,5 +1,6 @@
 import { AZURE_CANTONESE_VOICES, PRONUNCIATION_RATES, type SpeechSettings } from '@domain'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { actionErrorMessage } from '../../lib/messages'
 import { useServices } from '../../providers/useServices'
 import styles from './PronunciationSettingsDialog.module.css'
 
@@ -20,6 +21,8 @@ export function PronunciationSettingsDialog({
   const [preferNaturalLine, setPreferNaturalLine] = useState(stored.preferNaturalLine)
   const [rate, setRate] = useState(stored.pronunciationRate)
   const [saved, setSaved] = useState(false)
+  const [previewing, setPreviewing] = useState(false)
+  const [previewError, setPreviewError] = useState<string | null>(null)
 
   useEffect(() => {
     const dialog = ref.current
@@ -35,9 +38,10 @@ export function PronunciationSettingsDialog({
     }
   }, [open])
 
-  function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const next: SpeechSettings = {
+  const hasKey = Boolean(stored.azureKey || keyInput.trim())
+
+  function nextSettings(): SpeechSettings {
+    return {
       ...stored,
       azureKey: keyInput.trim() || stored.azureKey,
       azureRegion: region.trim() || stored.azureRegion,
@@ -45,10 +49,20 @@ export function PronunciationSettingsDialog({
       preferNaturalLine,
       pronunciationRate: rate,
     }
+  }
+
+  function persist(next: SpeechSettings) {
     services.speechSettings.save(next)
     services.pronunciation.clearCache()
     setStored(services.speechSettings.load())
     setKeyInput('')
+    setPreviewError(null)
+  }
+
+  function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    persist(nextSettings())
+    services.playback.stop()
     setSaved(true)
     onClose()
   }
@@ -56,9 +70,31 @@ export function PronunciationSettingsDialog({
   function clearKey() {
     const next = services.speechSettings.clearAzureKey()
     services.pronunciation.clearCache()
+    services.playback.stop()
     setStored(next)
     setKeyInput('')
     setSaved(false)
+  }
+
+  async function preview() {
+    const next = nextSettings()
+    persist(next)
+    setPreviewing(true)
+    setPreviewError(null)
+
+    try {
+      const result = await services.pronunciation.line({
+        kind: 'line',
+        text: '你好',
+        syllables: ['nei5', 'hou2'],
+      })
+      if (result.fallbackNotice) setPreviewError(result.fallbackNotice)
+      await services.playback.play(result.clip, { playbackRate: rate })
+    } catch (error) {
+      setPreviewError(actionErrorMessage(error))
+    } finally {
+      setPreviewing(false)
+    }
   }
 
   return (
@@ -116,11 +152,12 @@ export function PronunciationSettingsDialog({
           </label>
 
           <label className={styles.field}>
-            <span className={styles.label}>音色</span>
+            <span className={styles.label}>整行自然语音音色（Azure）</span>
             <select
               className={styles.input}
               value={voiceId}
               onChange={(event) => setVoiceId(event.target.value)}
+              disabled={!hasKey}
             >
               {AZURE_CANTONESE_VOICES.map((voice) => (
                 <option key={voice.id} value={voice.id}>
@@ -128,6 +165,13 @@ export function PronunciationSettingsDialog({
                 </option>
               ))}
             </select>
+            <span className={styles.fieldNote}>
+              {!hasKey
+                ? '未配置 key：音色暂不生效，整行与单字都使用离线男声。'
+                : !preferNaturalLine
+                  ? '已关闭整行自然语音：音色暂不生效。'
+                  : '音色只作用于整行 Azure 语音；单字始终使用离线音节库男声。'}
+            </span>
           </label>
         </div>
 
@@ -162,6 +206,12 @@ export function PronunciationSettingsDialog({
             : '尚未配置 Azure；整行当前使用离线逐字读音。'}
         </p>
 
+        {previewError ? (
+          <p className={styles.error} role="alert">
+            {previewError}
+          </p>
+        ) : null}
+
         <div className={styles.actions}>
           {stored.azureKey ? (
             <button type="button" className={styles.clear} onClick={clearKey}>
@@ -173,6 +223,9 @@ export function PronunciationSettingsDialog({
           <div className={styles.primaryActions}>
             <button type="button" className={styles.cancel} onClick={onClose}>
               取消
+            </button>
+            <button type="button" className={styles.preview} onClick={() => void preview()} disabled={previewing}>
+              {previewing ? '生成中…' : '保存并试听'}
             </button>
             <button type="submit" className={styles.submit}>
               保存设置

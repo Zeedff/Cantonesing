@@ -87,7 +87,7 @@ describe('SongPage', () => {
 
     await user.click(screen.getByRole('button', { name: '发音设置' }))
     await user.type(screen.getByLabelText('Azure Speech key'), 'test-key')
-    await user.selectOptions(screen.getByLabelText('音色'), 'zh-HK-WanLungNeural')
+    await user.selectOptions(screen.getByLabelText(/整行自然语音音色/), 'zh-HK-WanLungNeural')
     await user.selectOptions(screen.getByLabelText('标准发音语速'), '1.15')
     await user.click(screen.getByRole('button', { name: '保存设置' }))
 

@@ -91,6 +91,21 @@
   font-size: 0.92rem;
 }
 
+.fieldNote {
+  color: var(--color-muted);
+  font-family: var(--font-hanzi);
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+
+.error {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-error) 10%, transparent);
+  color: var(--color-error);
+  font-size: 0.82rem;
+}
+
 .row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -135,6 +150,7 @@
 
 .clear,
 .cancel,
+.preview,
 .submit {
   min-height: 44px;
   padding: 0 var(--space-4);
@@ -152,6 +168,12 @@
 .cancel {
   background: transparent;
   color: var(--color-on-surface);
+}
+
+.preview {
+  border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-outline));
+  background: transparent;
+  color: var(--color-primary);
 }
 
 .submit {

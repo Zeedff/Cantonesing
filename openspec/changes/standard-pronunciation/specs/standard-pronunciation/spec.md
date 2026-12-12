@@ -53,6 +53,11 @@ The system SHALL expose provider settings for Azure key, region, voice, and whet
 - **WHEN** the user changes the Azure voice from HiuMaan to WanLung and saves
 - **THEN** subsequent line playback uses WanLung, and cached audio for the other voice is not reused
 
+#### Scenario: No Azure key means no alternate voice
+
+- **WHEN** no Azure key is configured
+- **THEN** the natural-voice selector is disabled and the settings UI explains that lines and characters use the single offline male voice
+
 #### Scenario: Clear credentials
 
 - **WHEN** the user clears the Azure key

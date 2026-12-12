@@ -22,6 +22,8 @@
 - [x] 4.3 Run `pnpm verify` and `pnpm check:spec`; confirm 55 tests pass and the Azure SDK stays in a lazy chunk.
 - [x] 4.4 Add fixed standard-playback speed settings (1.0/1.15/1.3/1.45/1.6, default 1.3×) with user recordings unaffected; verify the settings test and `usePlayback` rate wiring.
 
+- [x] 4.5 Clarify voice availability (Azure only, lines only), disable the voice selector without a key, add “保存并试听”, and stop playback when settings change.
+
 ## 5. Browser verification
 
 - [ ] 5.1 Run `pnpm setup:audio` and open the app: verify single-character readings (`要` → `jiu3`, `會` by context), offline line playback, punctuation/no-audio behavior, and shared-player coordination with recording.
