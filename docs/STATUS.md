@@ -2,6 +2,7 @@
 
 - 当前里程碑：**v0.5.0 已发布** — 跟唱录音、双轨回放、标准读音与录音管理通过用户验收；页面更名已归档（未打新 tag）
 - 约束：代码/UI/行为改动必须在同一提交更新相关文档（`AGENTS.md` 的 “Documentation follows code”）。
+- UI/动效 skills：用户级插件 `emil@emilkowalski` 1.0.0（MIT，22 skills，`/emil:*`；无 hooks/MCP/agents）。新会话重启后可用。
 - 页面与叫法基准：`docs/UI_MAP.md`（歌曲库页 → 并列的逐句跟读页 / 原曲跟唱页；避免“学习页”“跟原曲页”“整段录制页”等旧叫法）
 - 已完成：
   - v0.1.0 歌曲库、逐字粤拼、按句录音/回放、本地持久化、Apple HIG 打磨
