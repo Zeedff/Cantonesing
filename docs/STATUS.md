@@ -1,6 +1,7 @@
 # CantoneSing Status
 
-- 当前里程碑：**v0.1.0 已发布**（v1 功能与验收完成）
+- 当前里程碑：**v0.1.0 已发布**；当前进入体验打磨 **P1（粤拼与字距）**，待用户视觉确认
+- 体验打磨流程已固化到 `AGENTS.md` 与 `docs/DEVELOPMENT_PLAN.md`，每轮记录在 `docs/POLISH.md`
 - 已完成：
   - M0：脚手架、分层约束、文档、Git hooks、OpenSpec、SessionStart hook、项目 memory
   - M1：domain model、端口、歌词解析、纯粤拼标注
@@ -24,6 +25,6 @@
   - Git 提交身份仍为仓库本地临时 `CantoneSing Dev <dev@cantonesing.local>`；如要改为个人身份，可后续设置（旧提交不改）
   - OpenSpec `/openspec-*` 与 SessionStart hook 已在当前会话生效；新克隆需 `git config core.hooksPath .githooks`
 - 最近验证：`pnpm verify` 通过（36 tests，2026-12-12）；`pnpm check:spec` 通过（7 specs）
-- 活动 OpenSpec change：无
+- 活动 OpenSpec change：`polish-jyutping-spacing`（实现完成，待用户视觉确认后归档）
 - 已归档 OpenSpec change：`2026-12-12-v1-foundation`、`2026-12-12-v1-ui-recording`、`2026-12-12-v1-release`
 - 已知风险：Safari/iOS 尚未实测；标注为词典本调、不处理变调；清除站点数据会删除本地歌曲与录音

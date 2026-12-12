@@ -82,6 +82,18 @@ openspec/       specs + changes (behavior contracts)
 - Every bug fix gets a regression test. Do not weaken tests to make them pass.
 - `pnpm verify` must pass before a milestone commit.
 
+## Experience polish loop (required)
+
+After every milestone or release, the user exercises the real app before the next feature phase starts. Polish is part of the definition of done, not an optional afterthought.
+
+1. Collect concrete friction from real use: spacing, readability, rhythm, focus, recording flow, copy, or accessibility.
+2. Create a `polish-*` OpenSpec change. Use `skip_specs: true` when no behavior contract changes; add spec deltas only when the interaction itself changes.
+3. Make the smallest fix that addresses the observation; record the before/after intent in the change's `proposal.md`/`tasks.md`.
+4. Verify: `pnpm verify`, component tests, 320px/375px/desktop layout, and the user's visual confirmation in the real browser.
+5. Commit, archive the polish change, and add a round to `docs/POLISH.md`. Only then start the next feature phase.
+
+Do not batch unrelated polish with a feature change: keep visual feedback rounds small, reviewable, and reversible.
+
 ## OpenSpec workflow
 
 OpenSpec is a CLI + Agent Skills layer; it is not an MCP server or a Claude Code plugin.
@@ -119,6 +131,8 @@ At the end of every work session:
 3. Run `pnpm verify`; fix failures.
 4. Archive the OpenSpec change if complete.
 5. Commit with the required attribution.
+
+If the user reports real-use friction, handle it through a `polish-*` change before starting the next feature phase; do not silently fold it into a feature branch.
 
 ## Known constraints and risks
 

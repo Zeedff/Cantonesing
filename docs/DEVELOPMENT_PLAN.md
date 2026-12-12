@@ -42,6 +42,14 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | 14 | M7 收尾 | NOTICE、About、空/错状态、a11y、README、整段占位 | 完成 |
 | 15 | v1 验收 | `pnpm verify` 全绿、手动清单通过、Git 工作区干净、打 tag `v0.1.0` | 完成 |
 
+### 体验打磨清单（持续，每个阶段之间）
+
+| 轮次 | 用户实测反馈 | 处理 | 状态 |
+| --- | --- | --- | --- |
+| P1 | 粤拼注音太挤、字距偏紧 | 调整 Ruby 间距、字号、字距与多音节间隔 | 待用户确认 |
+
+详见 [`docs/POLISH.md`](POLISH.md)。
+
 ## 需要你提供的资源/授权
 
 1. **Git 身份**：本机没有全局 `user.name/user.email`。请提供两者，或授权我用仓库本地临时身份 `CantoneSing Dev <dev@cantonesing.local>`（历史会保留该身份，之后可改但旧提交不变）。
@@ -460,6 +468,18 @@ IndexedDB v1 建四个 store：`songs`（keyPath `id`，索引 `by-updated`）�
 - **记忆漂移**：`docs/STATUS.md` 与执行清单可能过期；每里程碑强制更新，SessionStart hook 只做提示，不替代阅读 `AGENTS.md`。
 - **Git 身份**：本机无全局 `user.name/email`；首次提交前确认，或使用仓库本地临时身份并在 STATUS 记录。
 - **Hook 可靠性**：SessionStart 脚本必须快速且失败不阻塞会话；用 `update-config` skill 写入后实测输出；Git hooks 不能成为唯一防线，`pnpm verify` 仍是最终门槛。
+
+## 体验打磨循环（固定阶段）
+
+每个里程碑或版本发布后，先由用户在真实浏览器中实际使用，再进入下一功能阶段。打磨不是可选项：
+
+1. 收集具体摩擦：间距、可读性、节奏、焦点、录音流程、文案、可访问性。
+2. 建一个 `polish-*` OpenSpec change；不改变行为契约时 `skip_specs: true`。
+3. 做最小修复，在 change 中写清 before/after 意图。
+4. 验证：`pnpm verify`、组件测试、320/375/桌面宽度、用户在真实浏览器的视觉确认。
+5. 提交、归档 change、在 `docs/POLISH.md` 记录本轮；然后才开始下一阶段。
+
+不把无关打磨混进功能分支；保持每轮小、可审查、可回退。
 
 ## 持续维护约定
 

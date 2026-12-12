@@ -2,14 +2,17 @@
   display: block;
   font-family: var(--font-hanzi);
   font-size: clamp(1.18rem, 2.4vw, 1.5rem);
-  line-height: 2.35;
-  letter-spacing: 0.01em;
+  line-height: 2.45;
+  letter-spacing: 0.09em;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .ruby {
   ruby-position: over;
+  ruby-align: center;
+  margin-inline: 0.12em;
+  padding-inline: 0.02em;
 }
 
 .hanzi {
@@ -19,10 +22,18 @@
 .reading {
   color: var(--color-muted);
   font-family: var(--font-latin);
-  font-size: 0.56em;
+  font-size: 0.5em;
   font-weight: 500;
-  letter-spacing: 0.01em;
-  line-height: 1.15;
+  letter-spacing: 0;
+  line-height: 1.25;
+  white-space: nowrap;
+  word-spacing: 0;
+}
+
+.syllableGap {
+  display: inline-block;
+  width: 0.32em;
+  height: 0;
 }
 
 .unknown {
@@ -71,6 +82,11 @@
 @media (max-width: 640px) {
   .text {
     font-size: 1.15rem;
-    line-height: 2.15;
+    line-height: 2.3;
+    letter-spacing: 0.07em;
+  }
+
+  .ruby {
+    margin-inline: 0.1em;
   }
 }

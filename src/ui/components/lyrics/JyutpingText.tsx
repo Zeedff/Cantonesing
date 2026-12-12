@@ -25,7 +25,7 @@ function Char({ char }: { char: AnnotatedChar }) {
         <rt className={styles.reading}>
           {char.syllables.map((syllable, index) => (
             <span key={`${syllable.syllable}-${index}`}>
-              {index > 0 ? ' ' : ''}
+              {index > 0 ? <span className={styles.syllableGap} aria-hidden="true" /> : null}
               <Syllable {...syllable} />
             </span>
           ))}
