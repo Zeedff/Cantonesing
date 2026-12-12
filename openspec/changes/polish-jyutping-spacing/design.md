@@ -13,7 +13,7 @@
 ## Decisions
 
 - Increase lyric `letter-spacing` from 0.01em to 0.09em and add 0.12em inline margins to each `ruby`.
-- Reduce `rt` from 0.56em to 0.5em with tighter `letter-spacing: 0` and `white-space: nowrap`.
+- Reduce `rt` from 0.56em to 0.5em initially; after the user confirmed the spacing, raise it slightly to 0.53em and increase ruby margins to 0.13em so the larger labels keep their breathing room. Keep `letter-spacing: 0` and `white-space: nowrap`.
 - Replace the literal space between multi-syllable readings with an explicit 0.32em inline gap so it cannot collapse.
 - Increase line-height to 2.45 to prevent vertical collisions; use 2.3/0.07em on narrow screens.
 - Keep `ruby-align: center` and native ruby semantics; do not override `rt` display.

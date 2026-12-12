@@ -1,6 +1,6 @@
 # CantoneSing Status
 
-- 当前里程碑：**v0.1.0 已发布**；当前进入体验打磨 **P1（粤拼与字距）**，待用户视觉确认
+- 当前里程碑：**v0.1.0 已发布**；当前进入体验打磨 **P1（粤拼与字距）**：间距已确认，粤拼字号微调至 0.53em，待最终视觉确认
 - 体验打磨流程已固化到 `AGENTS.md` 与 `docs/DEVELOPMENT_PLAN.md`，每轮记录在 `docs/POLISH.md`
 - 已完成：
   - M0：脚手架、分层约束、文档、Git hooks、OpenSpec、SessionStart hook、项目 memory
