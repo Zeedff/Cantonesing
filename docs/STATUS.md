@@ -1,27 +1,29 @@
 # CantoneSing Status
 
-- 当前里程碑：M7 — 收尾与最终验收（进行中）
+- 当前里程碑：**v0.1.0 发布**（v1 功能与验收完成；tag 在本提交后创建）
 - 已完成：
   - M0：脚手架、分层约束、文档、Git hooks、OpenSpec、SessionStart hook、项目 memory
-  - M1：domain model、端口、歌词解析、纯粤拼标注；单测通过
+  - M1：domain model、端口、歌词解析、纯粤拼标注
   - M2：`ToJyutpingDictionary`、学习视图用例、真实词典集成测试；粤拼 chunk 279.88 KB gzip
-  - M3：IndexedDB 四 store、仓储、ID/时钟、5 个用例、内存 fake；级联/替换测试通过
+  - M3：IndexedDB 四 store、仓储、ID/时钟、5 个用例、内存 fake；级联/替换测试
   - M4：组合根、ServicesProvider、歌曲库（创建/示例/列表/删除/空状态/错误重试）
   - M5：学习页、逐字 Ruby、声调数字着色、六声调图例、响应式、读屏文本、整段录制占位
-  - M6：`WebMediaRecorder`、`HtmlAudioPlayback`、`useRecorder`/`usePlayback`、录音/回放/重录/删除
-  - OpenSpec：`v1-foundation` 已归档；新增 `v1-ui-recording`（proposal/specs/design/tasks，strict 校验通过）
+  - M6：录音/回放/重录/删除、60s 自动停止、电平表、权限错误、单录音/单播放协调
+  - 用户已完成真实浏览器与麦克风验收（录音、回放、刷新持久化）
+  - OpenSpec：7 个主规格；`v1-foundation` 与 `v1-ui-recording` 已归档；`v1-release` 正在收口
   - `pnpm verify` 通过：typecheck + lint + 36 tests + dependency-cruiser + build
-- 下一步：
-  - 在真实浏览器打开 `pnpm dev`，按 `docs/DEVELOPMENT_PLAN.md` 的手动清单验收
-  - 用真实麦克风录音/回放（虚拟机麦克风是否透传待确认）
-  - 归档 `v1-ui-recording`，创建并归档 `v1-release`，打 tag `v0.1.0`
-  - 如需个人提交身份，替换仓库本地临时身份 `CantoneSing Dev <dev@cantonesing.local>`
-- 阻塞/需要用户：
-  - 浏览器自动化：Chromium 下载长时间无进度（已停止），系统 Firefox headless 截图挂起；需要你本地打开页面或提供可用的浏览器/Playwright 资源
-  - 麦克风实测需要你说话并确认回放
-  - OpenSpec `/openspec-*` skills 需重启 Claude Code 或新开会话后生效
-  - SessionStart hook 可能需 `/hooks` 或重启后加载
-- 最近验证：`pnpm verify` 通过（36 tests，2026-12-12）；`pnpm check:spec` 通过（4 specs + 1 change）
-- 活动 OpenSpec change：`v1-ui-recording`（任务 4.1 浏览器验收待完成）
-- 已归档 OpenSpec change：`2026-12-12-v1-foundation`
-- 已知风险：VM 麦克风可能未透传；Firefox 130 的实际录音 MIME/播放需实测；TS 必须保持 5.9.x
+  - `pnpm check:spec` 通过：7 specs strict validation
+- 下一步（后续版本）：
+  - 整段录制/回放
+  - LRC + 原曲/伴奏音频
+  - 音准比对（PitchAnalyzer 接口已预留）
+  - 多音字候选、读音覆盖、声调符号显示
+  - Capacitor 移动端与数据导入导出
+- 无需用户处理：
+  - 浏览器/麦克风验收已由用户完成
+  - Git 提交身份仍为仓库本地临时 `CantoneSing Dev <dev@cantonesing.local>`；如要改为个人身份，可后续设置（旧提交不改）
+  - OpenSpec `/openspec-*` 与 SessionStart hook 已在当前会话生效；新克隆需 `git config core.hooksPath .githooks`
+- 最近验证：`pnpm verify` 通过（36 tests，2026-12-12）；`pnpm check:spec` 通过（7 specs）
+- 活动 OpenSpec change：无（`v1-release` 待归档）
+- 已归档 OpenSpec change：`2026-12-12-v1-foundation`、`2026-12-12-v1-ui-recording`
+- 已知风险：Safari/iOS 尚未实测；标注为词典本调、不处理变调；清除站点数据会删除本地歌曲与录音

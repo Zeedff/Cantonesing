@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-12
+goal: Close v1 after user browser/microphone verification.
+skip_specs: true

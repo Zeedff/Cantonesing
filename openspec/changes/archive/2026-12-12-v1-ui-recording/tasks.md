@@ -18,8 +18,8 @@
 
 ## 4. Verification
 
-- [ ] 4.1 Drive the real app in a browser: create a song, verify ruby rendering and console cleanliness, record with a fake or real microphone, play back, reload, and confirm persistence.
-- [ ] 4.2 Update `docs/STATUS.md` and the execution table; archive this change.
+- [x] 4.1 Drive the real app in a browser: create a song, verify ruby rendering and console cleanliness, record with a fake or real microphone, play back, reload, and confirm persistence.
+- [x] 4.2 Update `docs/STATUS.md` and the execution table; archive this change.
 
 ## Workflow follow-up
 
