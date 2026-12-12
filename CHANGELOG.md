@@ -4,19 +4,22 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-13
+
 ### Changed
 
 - Rename the study page to “逐句跟读” and the local-reference page to “原曲跟唱”; update entries, back links, copy, and tests.
-- Make 逐句跟读 and 原曲跟唱 peer actions on each song card; remove the reference entry from the 逐句跟读 page and return from 原曲跟唱 to the library.
 - Reduce each song card to one “进入练习” entry and add a shared song-workspace header with `逐句跟读 | 原曲跟唱` tabs.
+- Move the per-song clear-recordings action to the top of both practice pages; keep the song, lyrics, reference track, and LRC on clear.
+- Move the standard-line control before the lyrics, lead the action row with record, and align the action group with the standard button.
 
 ## [0.5.0] - 2026-12-13
 
 ### Added
 
-- Per-line standard reading on the follow-along page, independent of the original/take timeline.
-- Clear-all-recordings action at the top of the study and follow-along pages, with confirmation; song, lyrics, and reference audio are preserved.
-- Record a full take or re-record any timed lyric line while the local reference plays; line takes are shared with the study page.
+- Per-line standard reading on the 原曲跟唱 page, independent of the original/take timeline.
+- Clear-all-recordings action at the top of the 逐句跟读 and 原曲跟唱 pages, with confirmation; song, lyrics, and reference audio are preserved.
+- Record a full take or re-record any timed lyric line while the local reference plays; line takes are shared with the 逐句跟读 page.
 - Two-layer replay: voice plus backing on one timeline, backing volume 0–100% and mute, voice-only playback when muted, seek and progress.
 - Per-line original segment playback and per-line sing-along playback.
 - Reference sync metadata (backing anchor, vocal lead-in skip, reference version) with IndexedDB v3; takes warn after the reference or timeline changes.
