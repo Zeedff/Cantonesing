@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Icon } from '../ui/Icon'
-import styles from './FullRecordingEntry.module.css'
+import styles from './ReferenceEntry.module.css'
 
 export function ReferenceTrackEntry({
   songId,

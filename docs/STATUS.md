@@ -4,7 +4,7 @@
 - 已完成：
   - v0.1.0 歌曲库、逐字粤拼、按句录音/回放、本地持久化、Apple HIG 打磨
   - v0.2.0 jyutnet 离线标准发音 + 可选 Azure 自然语音 + 语速设置
-  - v0.3.x 整段录制独立页面 + 原始格式导出（5 分钟上限）
+  - v0.3.x 整段录制独立页面 + 原始格式导出（5 分钟上限；v0.5 已退役入口/页面/导出，旧数据保留）
   - v0.4.0 本机参考音 + 可选 LRC、跟原曲页面、逐句高亮/seek/自动滚动
   - v0.5 跟唱录音：整段与逐句都可在原声下录制；逐句录音与学习页共用
   - 双轨回放：人声 + 原声同时播放，原声 0–100% 音量 + 静音；关闭原声只听自己
@@ -12,12 +12,13 @@
   - 每句新增原声片段试听、跟唱回放、录音/重录；原始片段到句尾自动停止
   - 跟原曲页每句新增“标准”读音播放，使用发音设置；没有原声/LRC 也可用；独立播放器不打断原声/跟唱进度
   - 修复首次“播放整段跟唱”误报“播放已取消”（初始媒体加载事件不再被当成取消）
+  - 移除旧独立“整段录制”入口/路由/页面/导出 UI；已有 `scope=full` 录音保留但不展示，整段改由跟原曲页的跟唱 take 承担
   - 原声/LRC 更换后保留旧录音并提示可能失步；录音中离开需确认
   - IndexedDB v3：记录新增可选 `referenceSync` 与 `reference-full` scope，无新 store；v2→v3 迁移测试；ADR 0004
   - 新端口 `LayeredPlayback` + 双 HTMLAudio 适配器；单活动播放由 UI 协调
   - 所有音频继续只存本机；界面提示戴耳机，避免外放串音
 - 验证：
-  - `pnpm verify` 通过：typecheck + lint + **119 tests** + dependency-cruiser + build
+  - `pnpm verify` 通过：typecheck + lint + **118 tests** + dependency-cruiser + build
   - `pnpm check:spec` 通过（活动 change：`reference-singing-takes`）
   - 尚未完成：真实浏览器耳机录音/双轨对齐/外放串音/320 与 375 布局验收
 - 下一步：
@@ -27,7 +28,7 @@
 - 阻塞/需要用户：
   - 真实浏览器录音与视觉验收
   - Azure key + region（可选，仍延后）
-- 最近验证：`pnpm verify`（119 tests）与 `pnpm check:spec` 通过，2026-12-12
+- 最近验证：`pnpm verify`（118 tests）与 `pnpm check:spec` 通过，2026-12-12
 - 活动 OpenSpec change：`reference-singing-takes`
 - 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`
 - 已知限制：双 HTMLAudio 有毫秒级偏差；外放会把原声收进麦克风（建议耳机）；不做音准比对、不导出跟唱混音；Safari/iOS 的 Ogg Opus 待适配

@@ -13,6 +13,10 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 - Reference sync metadata (backing anchor, vocal lead-in skip, reference version) with IndexedDB v3; takes warn after the reference or timeline changes.
 - Headphone guidance and local-only recording disclosure.
 
+### Removed
+
+- Retired the standalone full-recording page, study-page entry, `/full-recording` route, and its export UI. Existing `scope=full` recordings remain in IndexedDB but are no longer shown; use the follow-along page's full take for new whole-passage recordings.
+
 ### Fixed
 
 - First take playback no longer fails with “播放已取消” because initial media loading events are not treated as cancellation.

@@ -2,7 +2,6 @@ import type { StudyView } from '@application'
 import type { AnnotatedChar, RecordedClip, Recording } from '@domain'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { FullRecordingEntry } from '../components/audio/FullRecordingEntry'
 import { ReferenceTrackEntry } from '../components/audio/ReferenceTrackEntry'
 import { ToneLegend } from '../components/lyrics/ToneLegend'
 import { LyricLineCard } from '../components/lyrics/LyricLineCard'
@@ -95,12 +94,6 @@ export function SongPage() {
         recording.kind === 'user' &&
         recording.scope.kind === 'line' &&
         recording.scope.lineId === lineId,
-    )
-  }
-
-  function fullRecordingFor(currentView: StudyView | null): Recording | undefined {
-    return currentView?.recordings.find(
-      (recording) => recording.kind === 'user' && recording.scope.kind === 'full',
     )
   }
 
@@ -254,8 +247,6 @@ export function SongPage() {
     )
   }
 
-  const fullRecording = fullRecordingFor(view)
-
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -315,7 +306,7 @@ export function SongPage() {
           ) : null}
         </div>
 
-        {view.recordedLineCount === 0 && !fullRecording && !micNoticeDismissed ? (
+        {view.recordedLineCount === 0 && !micNoticeDismissed ? (
           <aside className={styles.micNotice} aria-label="录音权限说明">
             <span className={styles.micNoticeIcon} aria-hidden="true">
               <Icon name="mic" size={18} />
@@ -335,8 +326,6 @@ export function SongPage() {
         ) : null}
 
         <ToneLegend />
-
-        <FullRecordingEntry songId={view.song.id} recording={fullRecording} />
 
         <ReferenceTrackEntry
           songId={view.song.id}

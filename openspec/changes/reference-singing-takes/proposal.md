@@ -15,6 +15,7 @@ v0.4 只能听原声和跟唱，不能把自己的声音录下来。用户希望
 - 录音保存同步锚点与开头跳过时长，回放时对齐原声；学习页回放同步跳过麦克风启动延迟。
 - IndexedDB v3：`Recording` 增加可选 `referenceSync` 与 `reference-full` scope；无新 store，补迁移测试。
 - 更换原声或时间轴后保留旧录音，但提示可能失步。
+- 退役旧的独立“整段录制”页面、学习页入口、`/full-recording` 路由和导出入口；已有 `scope=full` 整段录音保留在 IndexedDB，不再展示。整段录音由跟原曲页的“跟唱 take”取代。
 - 不导出跟唱混音，不做音准比对，不消除外放串音（建议耳机）。
 
 ## Capabilities

@@ -23,6 +23,15 @@ The database SHALL keep the v1 `songs`, `recordings`, `analyses`, and `meta` sto
 
 ## ADDED Requirements
 
+### Requirement: Retired standalone full recordings are retained
+
+The system SHALL keep existing recordings with `scope.kind = full` in local storage after the standalone full-recording UI is retired, SHALL NOT expose them through a standalone entry, and SHALL NOT count them as line progress.
+
+#### Scenario: An older song has a standalone full recording
+
+- **WHEN** a song recorded in an earlier version has a `scope=full` recording
+- **THEN** the study page shows no standalone full-recording entry, line progress is unchanged, and the stored bytes remain available locally
+
 ### Requirement: Recording sync metadata persists
 
 The system SHALL persist optional reference sync metadata with a recording, including its reference start, vocal lead-in skip, and reference version, without changing ordinary line/full recordings that omit it.

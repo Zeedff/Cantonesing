@@ -8,7 +8,6 @@ A local-first web app for learning Cantonese songs: paste lyrics, read per-chara
 - Per-character Jyutping with tone numbers and tone-colored digits.
 - Six-tone legend with LSHK tone numbers; readings are lexical (no tone-sandhi rewriting).
 - Per-line recording, playback, re-record, and delete.
-- One full-passage recording per song on a dedicated screen with all lyrics visible (start/stop, playback, re-record, delete, export the original file; 5-minute limit).
 - “跟原曲”: import your own local audio file (and optionally an LRC timeline) onto a dedicated follow-along page with play/pause, seek (even before first play), active-line highlighting, click-to-seek, and auto-scroll. Reference audio is optional and never uploaded.
 - Sing along with the reference: record a full take or re-record any timed line while the backing plays. Replay voice + backing together, lower or mute the backing to hear only your voice, and listen to any line's original segment. Per-line takes are shared with the study page.
 - On the follow-along page, every line also has standard Jyutping pronunciation (using the same offline/Azure settings as the study page), available even before importing a reference track.
@@ -66,7 +65,7 @@ domain (pure) → application (use cases) → adapters (browser/IDB/dictionary/a
 
 ## Data and privacy
 
-Songs, recordings, and any imported reference audio/LRC are stored locally in IndexedDB. User recordings, singing takes, and reference files never leave the browser. Clearing site data deletes them; only the current song's original full-passage recording (not the follow-along mix) can be exported. Reference audio and LRC must be files you have the right to use: CantoneSing does not fetch, stream, bundle, or distribute music, and does not bypass DRM. Headphones are recommended while recording over the backing; speakers can bleed into the microphone.
+Songs, recordings, and any imported reference audio/LRC are stored locally in IndexedDB. User recordings, singing takes, and reference files never leave the browser. Clearing site data deletes them; audio export is not currently offered; the previous standalone full-recording export was retired. Reference audio and LRC must be files you have the right to use: CantoneSing does not fetch, stream, bundle, or distribute music, and does not bypass DRM. Headphones are recommended while recording over the backing; speakers can bleed into the microphone.
 
 Standard pronunciation is offline by default using the jyutnet syllable bank. If you configure an Azure Speech key in “发音设置”, whole-line text is sent to Microsoft Azure for natural speech; character-level audio stays offline. The key is stored only in this browser's localStorage and can be cleared. See [`docs/adr/0002-standard-pronunciation.md`](docs/adr/0002-standard-pronunciation.md).
 
@@ -80,7 +79,7 @@ Standard character audio uses the [jyutnet Cantonese syllable bank](https://gith
 
 ## Roadmap
 
-1. ~~Whole-song recording/playback~~ (done in v0.3).
+1. ~~Whole-song recording/playback~~ (v0.3; standalone screen/export retired in v0.5 — record a full take on the follow-along page instead).
 2. ~~LRC import + local reference/backing audio~~ (done in v0.4).
 3. ~~Sing-along recording over the reference with two-layer playback~~ (done in v0.5).
 4. Pitch comparison per line (Web Audio decode + pitch extraction).

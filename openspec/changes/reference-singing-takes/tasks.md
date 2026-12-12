@@ -25,6 +25,7 @@
 - [x] 4.3 Add headphone/replacement warnings, recording leave confirmation, and 320/375 styles.
 - [x] 4.4 Add page tests for full recording, line recording sharing, original segment, mute/volume, no-LRC, and replacement.
 - [x] 4.5 Add per-line standard pronunciation on the reference page with a dedicated playback adapter; stop it when original/take/recording starts and test without a reference track.
+- [x] 4.6 Retire the standalone full-recording entry, route, page/components, and export UI; keep legacy `scope=full` data; update tests/specs.
 
 ## 5. Close-out (M5)
 
