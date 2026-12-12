@@ -33,6 +33,7 @@ export interface RecorderController {
   error: string | null
   start: (target: RecorderTarget, options?: RecorderStartOptions) => Promise<void>
   stop: () => Promise<RecorderResult | null>
+  cancel: () => void
   clearError: () => void
 }
 
@@ -115,6 +116,14 @@ export function useRecorder(recorder: AudioRecorder, options: RecorderOptions = 
     }
   }, [recorder, setStatus])
 
+  const cancel = useCallback(() => {
+    recorder.cancel()
+    activeTargetRef.current = null
+    setActiveTarget(null)
+    setLevel(0)
+    setStatus('idle')
+  }, [recorder, setStatus])
+
   const clearError = useCallback(() => setError(null), [])
 
   useEffect(
@@ -125,5 +134,5 @@ export function useRecorder(recorder: AudioRecorder, options: RecorderOptions = 
     [recorder],
   )
 
-  return { status, activeTarget, elapsedMs, level, error, start, stop, clearError }
+  return { status, activeTarget, elapsedMs, level, error, start, stop, cancel, clearError }
 }

@@ -1,4 +1,5 @@
 import type { AppServices } from '@application'
+import { FullRecordingPage } from '@ui/pages/FullRecordingPage'
 import { LibraryPage } from '@ui/pages/LibraryPage'
 import { SongPage } from '@ui/pages/SongPage'
 import { ServicesProvider } from '@ui/providers/ServicesProvider'
@@ -11,6 +12,7 @@ export default function App({ services }: { services: AppServices }) {
         <Routes>
           <Route path="/" element={<LibraryPage />} />
           <Route path="/songs/:songId" element={<SongPage />} />
+          <Route path="/songs/:songId/full-recording" element={<FullRecordingPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </HashRouter>

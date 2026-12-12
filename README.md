@@ -8,7 +8,7 @@ A local-first web app for learning Cantonese songs: paste lyrics, read per-chara
 - Per-character Jyutping with tone numbers and tone-colored digits.
 - Six-tone legend with LSHK tone numbers; readings are lexical (no tone-sandhi rewriting).
 - Per-line recording, playback, re-record, and delete.
-- One full-passage recording per song (start/stop, playback, re-record, delete; 5-minute limit).
+- One full-passage recording per song on a dedicated screen with all lyrics visible (start/stop, playback, re-record, delete; 5-minute limit).
 - Standard pronunciation: tap a character for its offline Jyutping syllable, or play the whole line (Azure natural speech when configured, otherwise silence-trimmed offline syllable playback); adjustable 1.0×–1.6× with a 1.3× default “适中” pace.
 - Responsive library and study pages, dark mode, keyboard focus, reduced-motion support.
 - By default everything stays in your browser (IndexedDB); no account and no backend. Optional Azure natural line speech sends only line text when a key is configured.

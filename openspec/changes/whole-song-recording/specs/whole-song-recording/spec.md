@@ -6,6 +6,15 @@
 
 ## ADDED Requirements
 
+### Requirement: Full recording has a dedicated screen
+
+The system SHALL provide a dedicated full-recording screen reachable from the study page, with sticky recording controls and all lyric lines visible below for reference.
+
+#### Scenario: Enter and use the full recording screen
+
+- **WHEN** the user opens “整段录制” from the study page
+- **THEN** a dedicated screen shows the recorder controls and every lyric line, and the controls remain reachable while the lyrics scroll
+
 ### Requirement: Record one full passage per song
 
 The system SHALL let the user start and stop a full-passage recording for a song, show elapsed time and microphone level while recording, and keep only the latest full-passage take.

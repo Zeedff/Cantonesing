@@ -14,7 +14,7 @@
 
 - **Use case:** add `saveFullRecording` mirroring `saveLineRecording` but validating only the song and constructing `scope:{kind:'full'}`; call `repo.replaceRecording`.
 - **Recorder:** generalize `useRecorder` to a target id (`'full'` or `line:<id>`) and a per-start `maxDurationMs`; keep one hook instance so the single-active guarantee remains.
-- **UI:** add `FullRecordingSection`; SongPage derives the full recording from `view.recordings`, uses `savingTarget`/`pendingRecordTarget` for line/full, and shares the existing playback/pronunciation stop logic.
+- **UI:** add a dedicated `FullRecordingPage` route and a `FullRecordingEntry` card on the study page above the lyrics. The page has sticky `FullRecordingBar` controls, static annotated lyrics, and its own save/replace/delete confirmations. Line recording remains on the study page.
 - **Progress:** unchanged filters continue to exclude full recordings.
 - **No schema migration/ADR:** the data shape already supports full scope.
 

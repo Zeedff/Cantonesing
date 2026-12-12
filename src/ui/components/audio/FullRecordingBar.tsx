@@ -4,9 +4,9 @@ import type { RecorderStatus } from '../../hooks/useRecorder'
 import { Icon } from '../ui/Icon'
 import { LevelMeter } from './LevelMeter'
 import { RecordingTimer } from './RecordingTimer'
-import styles from './FullRecordingSection.module.css'
+import styles from './FullRecordingBar.module.css'
 
-export function FullRecordingSection({
+export function FullRecordingBar({
   recording,
   recorderStatus,
   isActive,
@@ -37,33 +37,35 @@ export function FullRecordingSection({
   const busy = recorderStatus === 'requesting' || recorderStatus === 'stopping' || isSaving
 
   return (
-    <section className={styles.section} aria-labelledby="full-recording-title">
-      <div className={styles.copy}>
-        <p className={styles.eyebrow}>Full passage</p>
-        <h2 id="full-recording-title" className={styles.title}>
-          整段录制
-        </h2>
-        <p className={styles.description}>
-          一次录完整首或整段歌词，再回放自己的版本。最长 5 分钟，只存本机；不与歌词逐句对齐。
-        </p>
-      </div>
-
-      <div className={styles.controls}>
-        {isSaving ? <span className={styles.saving}>保存中…</span> : null}
-
+    <div className={styles.bar} role="group" aria-label="整段录音控制">
+      <div className={styles.status}>
         {recordingNow ? (
           <>
             <RecordingTimer elapsedMs={elapsedMs} />
             <LevelMeter level={level} />
-            <button type="button" className={styles.stopButton} onClick={onStop}>
-              <Icon name="stop" size={18} />
-              停止录制
-            </button>
+            <span className={styles.meta}>正在录音</span>
           </>
+        ) : isSaving ? (
+          <span className={styles.meta}>保存中…</span>
         ) : isActive && busy ? (
-          <span className={styles.busy}>
+          <span className={styles.meta}>
             {recorderStatus === 'requesting' ? '正在请求麦克风…' : '正在保存…'}
           </span>
+        ) : recording ? (
+          <span className={styles.meta}>已录 {formatDuration(recording.durationMs)} · 最长 5 分钟</span>
+        ) : (
+          <span className={styles.meta}>最长 5 分钟 · 只存本机</span>
+        )}
+      </div>
+
+      <div className={styles.actions}>
+        {recordingNow ? (
+          <button type="button" className={styles.stopButton} onClick={onStop}>
+            <Icon name="stop" size={18} />
+            停止录制
+          </button>
+        ) : isActive && busy ? (
+          <span className={styles.meta}>{isSaving ? '保存中…' : '请稍候…'}</span>
         ) : (
           <>
             {recording ? (
@@ -78,7 +80,6 @@ export function FullRecordingSection({
                 >
                   <Icon name={isPlaying ? 'pause' : 'play'} size={18} />
                 </button>
-                <span className={styles.duration}>{formatDuration(recording.durationMs)}</span>
               </>
             ) : null}
 
@@ -107,6 +108,6 @@ export function FullRecordingSection({
           </>
         )}
       </div>
-    </section>
+    </div>
   )
 }
