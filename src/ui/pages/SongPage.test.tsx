@@ -39,6 +39,46 @@ function renderSong(services: AppServices, songId: string) {
 }
 
 describe('SongPage', () => {
+  it('keeps the workspace header while loading after a mode switch', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const originalGetStudyView = services.getStudyView
+    services.getStudyView = () => new Promise<never>(() => {})
+
+    try {
+      render(
+        <ServicesProvider services={services}>
+          <MemoryRouter
+            initialEntries={[
+              {
+                pathname: `/songs/${songId}`,
+                state: {
+                  songTitle: '测试歌曲',
+                  recordedLineCount: 3,
+                  totalLineCount: 10,
+                  recordingCount: 2,
+                },
+              },
+            ]}
+          >
+            <Routes>
+              <Route path="/songs/:songId" element={<SongPage />} />
+            </Routes>
+          </MemoryRouter>
+        </ServicesProvider>,
+      )
+
+      expect(screen.getByRole('heading', { name: '测试歌曲' })).toBeInTheDocument()
+      expect(screen.getByText('已录 3 / 10 句')).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: '逐句跟读' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+    } finally {
+      services.getStudyView = originalGetStudyView
+    }
+  })
+
   it('renders annotated lines and supports a line recording round trip', async () => {
     const services = createTestServices(dictionary())
     const songId = await seedSong(services)

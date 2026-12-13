@@ -18,7 +18,10 @@ import {
 import { JyutpingText } from '../components/lyrics/JyutpingText'
 import { ToneLegend } from '../components/lyrics/ToneLegend'
 import { PronunciationSettingsDialog } from '../components/settings/PronunciationSettingsDialog'
-import { PracticeModeSwitch } from '../components/navigation/PracticeModeSwitch'
+import {
+  PracticeModeSwitch,
+  type WorkspaceNavigationState,
+} from '../components/navigation/PracticeModeSwitch'
 import { WorkspaceMenu } from '../components/navigation/WorkspaceMenu'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { ErrorBanner } from '../components/ui/ErrorBanner'
@@ -96,7 +99,7 @@ export function ReferenceTrackPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { songId } = useParams<{ songId: string }>()
-  const navigationTitle = (location.state as { songTitle?: string } | null)?.songTitle
+  const navigationState = location.state as WorkspaceNavigationState | null
 
   const [view, setView] = useState<StudyView | null>(null)
   const [track, setTrack] = useState<ReferenceTrack | null>(null)
@@ -822,7 +825,7 @@ export function ReferenceTrackPage() {
             </button>
             <div className={styles.titleBlock}>
               <h1 className={styles.title}>
-                {view?.song.title ?? navigationTitle ?? (
+                {view?.song.title ?? navigationState?.songTitle ?? (
                   status === 'loading' ? (
                     <span className={styles.titleSkeleton} aria-label="正在加载歌曲" />
                   ) : (
@@ -831,11 +834,11 @@ export function ReferenceTrackPage() {
                 )}
               </h1>
             </div>
-            {!backOnly && view ? (
+            {!backOnly && songId ? (
               <div className={styles.menuSlot}>
                 <WorkspaceMenu
-                  recordingCount={view.recordings.length}
-                  clearDisabled={busy}
+                  recordingCount={view?.recordings.length ?? navigationState?.recordingCount ?? 0}
+                  clearDisabled={!view || busy}
                   onOpenSettings={() => setSettingsOpen(true)}
                   onClearRecordings={() => {
                     setClearNotice(null)
@@ -846,12 +849,21 @@ export function ReferenceTrackPage() {
             ) : null}
           </div>
 
-          {!backOnly && view ? (
+          {!backOnly && songId ? (
             <div className={styles.modeRow}>
               <PracticeModeSwitch
-                songId={view.song.id}
-                songTitle={view.song.title}
-                disabled={recorder.status !== 'idle' || savingTake || importing || clearing}
+                songId={songId}
+                songTitle={view?.song.title ?? navigationState?.songTitle ?? ''}
+                recordedLineCount={
+                  view?.recordedLineCount ?? navigationState?.recordedLineCount ?? 0
+                }
+                totalLineCount={view?.totalLineCount ?? navigationState?.totalLineCount ?? 0}
+                recordingCount={
+                  view?.recordings.length ?? navigationState?.recordingCount ?? 0
+                }
+                disabled={
+                  recorder.status !== 'idle' || savingTake || importing || clearing
+                }
               />
             </div>
           ) : null}
@@ -875,7 +887,7 @@ export function ReferenceTrackPage() {
   if (status === 'loading') {
     return (
       <div className={styles.page}>
-        {header(true)}
+        {header()}
         <main className={styles.main}>
           <div className={styles.loading}>
             <span />
@@ -890,7 +902,7 @@ export function ReferenceTrackPage() {
   if (status === 'error' || !view) {
     return (
       <div className={styles.page}>
-        {header(true)}
+        {header()}
         <main className={styles.main}>
           <ErrorBanner message={loadError ?? '歌曲加载失败。'} onRetry={reload} />
         </main>

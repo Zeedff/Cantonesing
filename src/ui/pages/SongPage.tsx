@@ -1,14 +1,17 @@
 import type { StudyView } from '@application'
 import type { AnnotatedChar, RecordedClip, Recording } from '@domain'
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ToneLegend } from '../components/lyrics/ToneLegend'
 import { LyricLineCard } from '../components/lyrics/LyricLineCard'
 import { PronunciationSettingsDialog } from '../components/settings/PronunciationSettingsDialog'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { ErrorBanner } from '../components/ui/ErrorBanner'
 import { Icon } from '../components/ui/Icon'
-import { PracticeModeSwitch } from '../components/navigation/PracticeModeSwitch'
+import {
+  PracticeModeSwitch,
+  type WorkspaceNavigationState,
+} from '../components/navigation/PracticeModeSwitch'
 import { WorkspaceMenu } from '../components/navigation/WorkspaceMenu'
 import { ProgressBar } from '../components/ui/ProgressBar'
 import { actionErrorMessage } from '../lib/messages'
@@ -31,7 +34,9 @@ const LINE_MAX_DURATION_MS = 60_000
 export function SongPage() {
   const services = useServices()
   const navigate = useNavigate()
+  const location = useLocation()
   const { songId } = useParams<{ songId: string }>()
+  const navigationState = location.state as WorkspaceNavigationState | null
 
   const [view, setView] = useState<StudyView | null>(null)
   const [status, setStatus] = useState<LoadStatus>('loading')
@@ -214,6 +219,86 @@ export function SongPage() {
     }
   }
 
+  function workspaceHeader(currentView: StudyView | null) {
+    if (!songId) return null
+
+    const title = currentView?.song.title ?? navigationState?.songTitle
+    const recordedLineCount =
+      currentView?.recordedLineCount ?? navigationState?.recordedLineCount
+    const totalLineCount = currentView?.totalLineCount ?? navigationState?.totalLineCount
+    const recordingCount =
+      currentView?.recordings.length ?? navigationState?.recordingCount ?? 0
+    const hasProgress =
+      recordedLineCount !== undefined && totalLineCount !== undefined
+    const tabsDisabled = Boolean(currentView) && (recorderBusy || clearing)
+    const headerClearDisabled =
+      !currentView || status !== 'ready' || clearDisabled
+
+    return (
+      <header className={styles.header}>
+        <div className={styles.headerInner}>
+          <button type="button" className={styles.back} onClick={() => navigate('/')}>
+            <Icon name="back" size={18} />
+            歌曲库
+          </button>
+
+          <div className={styles.titleBlock}>
+            <h1 className={styles.title}>
+              {title ?? (
+                <span className={styles.titleSkeleton} aria-label="正在加载歌曲" />
+              )}
+            </h1>
+          </div>
+
+          <div className={styles.headerProgress}>
+            {hasProgress ? (
+              <>
+                <div className={styles.progressBar}>
+                  <ProgressBar
+                    value={recordedLineCount}
+                    total={totalLineCount}
+                    label={`${title ?? '歌曲'}：已录 ${recordedLineCount} / ${totalLineCount} 句`}
+                  />
+                </div>
+                <span className={styles.progressText}>
+                  已录 {recordedLineCount} / {totalLineCount} 句
+                </span>
+              </>
+            ) : (
+              <>
+                <span className={styles.progressSkeleton} aria-hidden="true" />
+                <span className={styles.progressTextSkeleton} aria-label="正在加载录音进度" />
+              </>
+            )}
+          </div>
+
+          <div className={styles.menuSlot}>
+            <WorkspaceMenu
+              recordingCount={recordingCount}
+              clearDisabled={headerClearDisabled}
+              onOpenSettings={() => setSettingsOpen(true)}
+              onClearRecordings={() => {
+                setClearNotice(null)
+                setClearOpen(true)
+              }}
+            />
+          </div>
+
+          <div className={styles.modeRow}>
+            <PracticeModeSwitch
+              songId={songId}
+              songTitle={title ?? ''}
+              recordedLineCount={recordedLineCount ?? 0}
+              totalLineCount={totalLineCount ?? 0}
+              recordingCount={recordingCount}
+              disabled={tabsDisabled}
+            />
+          </div>
+        </div>
+      </header>
+    )
+  }
+
   if (!songId) {
     return (
       <div className={styles.page}>
@@ -235,15 +320,7 @@ export function SongPage() {
   if (status === 'loading') {
     return (
       <div className={styles.page}>
-        <header className={styles.header}>
-          <div className={styles.headerInner}>
-            <button type="button" className={styles.back} onClick={() => navigate('/')}>
-              <Icon name="back" size={18} />
-              歌曲库
-            </button>
-            <div className={styles.titleSkeleton} />
-          </div>
-        </header>
+        {workspaceHeader(view)}
         <main className={styles.main}>
           <div className={styles.loading}>
             <span />
@@ -258,14 +335,7 @@ export function SongPage() {
   if (status === 'error' || !view) {
     return (
       <div className={styles.page}>
-        <header className={styles.header}>
-          <div className={styles.headerInner}>
-            <button type="button" className={styles.back} onClick={() => navigate('/')}>
-              <Icon name="back" size={18} />
-              歌曲库
-            </button>
-          </div>
-        </header>
+        {workspaceHeader(view)}
         <main className={styles.main}>
           <ErrorBanner message={loadError ?? '歌曲加载失败。'} onRetry={reload} />
         </main>
@@ -275,51 +345,7 @@ export function SongPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <button type="button" className={styles.back} onClick={() => navigate('/')}>
-            <Icon name="back" size={18} />
-            歌曲库
-          </button>
-
-          <div className={styles.titleBlock}>
-            <h1 className={styles.title}>{view.song.title}</h1>
-          </div>
-
-          <div className={styles.headerProgress}>
-            <div className={styles.progressBar}>
-              <ProgressBar
-                value={view.recordedLineCount}
-                total={view.totalLineCount}
-                label={`${view.song.title}：已录 ${view.recordedLineCount} / ${view.totalLineCount} 句`}
-              />
-            </div>
-            <span className={styles.progressText}>
-              已录 {view.recordedLineCount} / {view.totalLineCount} 句
-            </span>
-          </div>
-
-          <div className={styles.menuSlot}>
-            <WorkspaceMenu
-              recordingCount={view.recordings.length}
-              clearDisabled={clearDisabled}
-              onOpenSettings={() => setSettingsOpen(true)}
-              onClearRecordings={() => {
-                setClearNotice(null)
-                setClearOpen(true)
-              }}
-            />
-          </div>
-
-          <div className={styles.modeRow}>
-            <PracticeModeSwitch
-              songId={view.song.id}
-              songTitle={view.song.title}
-              disabled={recorderBusy || clearing}
-            />
-          </div>
-        </div>
-      </header>
+      {workspaceHeader(view)}
 
       <main className={styles.main}>
         <div className="sr-only" aria-live="polite">
