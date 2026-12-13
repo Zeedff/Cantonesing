@@ -18,6 +18,7 @@ import { actionErrorMessage } from '../lib/messages'
 import { usePlayback } from '../hooks/usePlayback'
 import { usePronunciation } from '../hooks/usePronunciation'
 import { lineRecordingTarget, useRecorder, type RecorderTarget } from '../hooks/useRecorder'
+import { useSongWorkspace } from '../hooks/useSongWorkspace'
 import { useServices } from '../providers/useServices'
 import {
   getCachedStudyView,
@@ -41,6 +42,7 @@ export function SongPage() {
   const location = useLocation()
   const { songId } = useParams<{ songId: string }>()
   const navigationState = location.state as WorkspaceNavigationState | null
+  const { stopReference } = useSongWorkspace()
 
   const cachedView = songId ? getCachedStudyView(songId) : null
   const [view, setView] = useState<StudyView | null>(cachedView)
@@ -64,6 +66,7 @@ export function SongPage() {
     services.pronunciation,
     playback,
     () => services.speechSettings.load().pronunciationRate,
+    stopReference,
   )
 
   useEffect(() => {
@@ -157,6 +160,7 @@ export function SongPage() {
 
   function requestRecord(lineId: string): void {
     if (recorderBusy) return
+    stopReference()
     pronunciation.stop()
 
     const target = lineRecordingTarget(lineId)
@@ -196,6 +200,7 @@ export function SongPage() {
     setClearing(true)
     setActionError(null)
     setClearNotice(null)
+    stopReference()
     playback.stop()
     pronunciation.stop()
     try {
@@ -466,6 +471,7 @@ export function SongPage() {
                 }}
                 onPlay={() => {
                   if (recording) {
+                    stopReference()
                     void playback.toggle(
                       recording.id,
                       recording,

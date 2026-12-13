@@ -59,6 +59,7 @@ export function createServices(): AppServices {
     speechSettings,
     recorder: new WebMediaRecorder(),
     playback: new HtmlAudioPlayback(),
+    referencePlayback: new HtmlAudioPlayback(),
     layeredPlayback: new HtmlLayeredPlayback(),
     pronunciationPlayback: new HtmlAudioPlayback(),
     filePicker: new BrowserFilePicker(),

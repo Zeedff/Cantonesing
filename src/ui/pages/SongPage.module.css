@@ -89,7 +89,8 @@
 .main {
   width: min(1120px, 100%);
   margin: 0 auto;
-  padding: var(--space-5) var(--space-5) calc(var(--space-7) + env(safe-area-inset-bottom));
+  padding: var(--space-5) var(--space-5)
+    calc(var(--space-7) + var(--workspace-mini-height, 0px) + env(safe-area-inset-bottom));
   display: grid;
   gap: var(--space-4);
 }

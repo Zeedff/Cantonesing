@@ -30,7 +30,6 @@ import { Icon } from '../components/ui/Icon'
 import { useLayeredPlayback } from '../hooks/useLayeredPlayback'
 import { usePlayback } from '../hooks/usePlayback'
 import { usePronunciation } from '../hooks/usePronunciation'
-import { useReferencePlayback } from '../hooks/useReferencePlayback'
 import {
   REFERENCE_FULL_RECORDING_TARGET,
   lineRecordingTarget,
@@ -42,6 +41,7 @@ import {
   formatDuration,
   recordingDurationMs,
 } from '../lib/messages'
+import { useSongWorkspace } from '../hooks/useSongWorkspace'
 import { useServices } from '../providers/useServices'
 import {
   getCachedReferenceTrack,
@@ -113,8 +113,8 @@ export function ReferenceTrackPage() {
     ? getCachedReferenceTrack(songId)
     : { known: false, track: null as ReferenceTrack | null }
   const cachedTrackKnown = cachedTrack.known || cachedView?.hasReferenceTrack === false
+  const { referencePlayback: playback, track, setTrack } = useSongWorkspace()
   const [view, setView] = useState<StudyView | null>(cachedView)
-  const [track, setTrack] = useState<ReferenceTrack | null>(cachedTrack.track)
   const [status, setStatus] = useState<LoadStatus>(
     cachedView && cachedTrackKnown ? 'ready' : 'loading',
   )
@@ -144,7 +144,6 @@ export function ReferenceTrackPage() {
   const [clearing, setClearing] = useState(false)
   const [clearNotice, setClearNotice] = useState<string | null>(null)
 
-  const playback = useReferencePlayback(services.playback, track)
   const layered = useLayeredPlayback(services.layeredPlayback)
   const standardPlayback = usePlayback(services.pronunciationPlayback)
   const pronunciation = usePronunciation(
@@ -231,7 +230,7 @@ export function ReferenceTrackPage() {
     return () => {
       cancelled = true
     }
-  }, [services, songId, reloadKey])
+  }, [services, setTrack, songId, reloadKey])
 
   useEffect(() => {
     if (!view) return

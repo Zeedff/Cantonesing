@@ -38,6 +38,7 @@ export interface TestServices extends AppServices {
   naturalPronunciationSource: FakePronunciationSource
   speechSettingsStore: FakeSpeechSettingsStore
   player: FakePlayer
+  referencePlayer: FakePlayer
   layeredPlayer: FakeLayeredPlayback
   pronunciationPlayer: FakePlayer
   recorderFake: FakeRecorder
@@ -56,6 +57,7 @@ export function createTestServices(
   const naturalPronunciationSource = new FakePronunciationSource('azure-test')
   const speechSettings = new FakeSpeechSettingsStore()
   const player = new FakePlayer()
+  const referencePlayer = new FakePlayer()
   const layeredPlayer = new FakeLayeredPlayback()
   const pronunciationPlayer = new FakePlayer()
   const recorderFake = new FakeRecorder()
@@ -84,6 +86,7 @@ export function createTestServices(
     speechSettings,
     recorder: recorderFake,
     playback: player,
+    referencePlayback: referencePlayer,
     layeredPlayback: layeredPlayer,
     pronunciationPlayback: pronunciationPlayer,
     filePicker: filePickerFake,
@@ -91,6 +94,7 @@ export function createTestServices(
     naturalPronunciationSource,
     speechSettingsStore: speechSettings,
     player,
+    referencePlayer,
     layeredPlayer,
     pronunciationPlayer,
     recorderFake,

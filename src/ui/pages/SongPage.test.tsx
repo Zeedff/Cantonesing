@@ -8,6 +8,7 @@ import { createTestServices } from '../../test/fakes/testServices'
 import { ServicesProvider } from '../providers/ServicesProvider'
 import { setCachedStudyView } from '../state/workspaceCache'
 import { SongPage } from './SongPage'
+import { SongWorkspaceLayout } from './SongWorkspaceLayout'
 
 function dictionary(): FakeDictionary {
   return new FakeDictionary()
@@ -31,8 +32,10 @@ function renderSong(services: AppServices, songId: string) {
     <ServicesProvider services={services}>
       <MemoryRouter initialEntries={[`/songs/${songId}`]}>
         <Routes>
-          <Route path="/songs/:songId" element={<SongPage />} />
-          <Route path="/songs/:songId/reference" element={<div>Reference page stub</div>} />
+          <Route path="/songs/:songId" element={<SongWorkspaceLayout />}>
+            <Route index element={<SongPage />} />
+            <Route path="reference" element={<div>Reference page stub</div>} />
+          </Route>
         </Routes>
       </MemoryRouter>
     </ServicesProvider>,
@@ -63,7 +66,9 @@ describe('SongPage', () => {
             ]}
           >
             <Routes>
-              <Route path="/songs/:songId" element={<SongPage />} />
+              <Route path="/songs/:songId" element={<SongWorkspaceLayout />}>
+                <Route index element={<SongPage />} />
+              </Route>
             </Routes>
           </MemoryRouter>
         </ServicesProvider>,

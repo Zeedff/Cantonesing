@@ -12,6 +12,7 @@ import {
   setCachedStudyView,
 } from '../state/workspaceCache'
 import { ReferenceTrackPage } from './ReferenceTrackPage'
+import { SongWorkspaceLayout } from './SongWorkspaceLayout'
 
 function dictionary(): FakeDictionary {
   return new FakeDictionary()
@@ -44,8 +45,10 @@ function renderPage(services: AppServices, songId: string) {
     <ServicesProvider services={services}>
       <MemoryRouter initialEntries={[`/songs/${songId}/reference`]}>
         <Routes>
-          <Route path="/songs/:songId/reference" element={<ReferenceTrackPage />} />
-          <Route path="/songs/:songId" element={<div>Song page stub</div>} />
+          <Route path="/songs/:songId" element={<SongWorkspaceLayout />}>
+            <Route path="reference" element={<ReferenceTrackPage />} />
+            <Route index element={<div>Song page stub</div>} />
+          </Route>
           <Route path="/" element={<div>Library page stub</div>} />
         </Routes>
       </MemoryRouter>
@@ -91,7 +94,9 @@ describe('ReferenceTrackPage', () => {
             ]}
           >
             <Routes>
-              <Route path="/songs/:songId/reference" element={<ReferenceTrackPage />} />
+              <Route path="/songs/:songId" element={<SongWorkspaceLayout />}>
+                <Route path="reference" element={<ReferenceTrackPage />} />
+              </Route>
             </Routes>
           </MemoryRouter>
         </ServicesProvider>,
@@ -141,7 +146,7 @@ describe('ReferenceTrackPage', () => {
     expect(await screen.findByRole('button', { name: '暂停第 1 句标准读音' })).toBeInTheDocument()
     await user.click(within(player).getByRole('button', { name: '播放原曲' }))
     expect(services.pronunciationPlayer.getState()).toBe('idle')
-    expect(services.player.lastPlayed?.mimeType).toBe('audio/mpeg')
+    expect(services.referencePlayer.lastPlayed?.mimeType).toBe('audio/mpeg')
     expect(await within(player).findByRole('button', { name: '暂停原曲' })).toBeInTheDocument()
 
     await user.click(within(player).getByRole('button', { name: '暂停原曲' }))
@@ -273,13 +278,13 @@ describe('ReferenceTrackPage', () => {
     expect(firstLine).not.toHaveAttribute('aria-current')
 
     await user.click(within(player).getByRole('button', { name: '播放原曲' }))
-    act(() => services.player.advance(1_200))
+    act(() => services.referencePlayer.advance(1_200))
 
     expect(firstLine).toHaveAttribute('aria-current', 'true')
 
     const secondLine = screen.getByRole('button', { name: '跳到 0:03：行走' })
     await user.click(secondLine)
-    expect(services.player.getCurrentTimeMs()).toBe(3_000)
+    expect(services.referencePlayer.getCurrentTimeMs()).toBe(3_000)
     expect(secondLine).toHaveAttribute('aria-current', 'true')
   })
 
@@ -397,11 +402,11 @@ describe('ReferenceTrackPage', () => {
 
     await importAudioOnly(services, songId, user, '[00:01.00]銀行\n[00:03.00]行走')
     await user.click(await screen.findByRole('button', { name: '试听第 1 句原声' }))
-    expect(services.player.getCurrentTimeMs()).toBe(1_000)
-    expect(services.player.getState()).toBe('playing')
+    expect(services.referencePlayer.getCurrentTimeMs()).toBe(1_000)
+    expect(services.referencePlayer.getState()).toBe('playing')
 
-    act(() => services.player.advance(2_100))
-    expect(services.player.getState()).toBe('idle')
+    act(() => services.referencePlayer.advance(2_100))
+    expect(services.referencePlayer.getState()).toBe('idle')
   })
 
   it('cancels the take when the backing cannot start', async () => {
@@ -414,13 +419,13 @@ describe('ReferenceTrackPage', () => {
     const user = userEvent.setup()
 
     await importAudioOnly(services, songId, user)
-    services.player.failNextPlay = true
+    services.referencePlayer.failNextPlay = true
     const record = screen.getByRole('button', { name: '录制整段' })
     expect(record).toBeEnabled()
     await user.click(record)
     await waitFor(() => expect(services.recorderFake.lastOptions).not.toBeNull())
 
-    expect(services.player.failNextPlay).toBe(false)
+    expect(services.referencePlayer.failNextPlay).toBe(false)
     expect(services.recorderFake.isRunning()).toBe(false)
     expect(await screen.findByText('操作失败，请重试。')).toBeInTheDocument()
     await waitFor(() => expect(services.recorderFake.isRunning()).toBe(false))
@@ -523,7 +528,7 @@ describe('ReferenceTrackPage', () => {
 
     await user.click(within(player).getByRole('button', { name: '播放原曲' }))
     window.dispatchEvent(new Event('scroll'))
-    act(() => services.player.advance(1_200))
+    act(() => services.referencePlayer.advance(1_200))
 
     expect(scrollIntoView).not.toHaveBeenCalled()
   })

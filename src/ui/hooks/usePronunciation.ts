@@ -24,6 +24,7 @@ export function usePronunciation(
   service: PronunciationService,
   playback: PlaybackController,
   getRate: () => number = () => 1,
+  onBeforePlay?: () => void,
 ): PronunciationController {
   const [loadingKey, setLoadingKey] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -37,6 +38,7 @@ export function usePronunciation(
         return
       }
 
+      onBeforePlay?.()
       const requestId = ++requestRef.current
       setLoadingKey(key)
       setError(null)
@@ -55,7 +57,7 @@ export function usePronunciation(
         if (requestRef.current === requestId) setLoadingKey(null)
       }
     },
-    [getRate, playback],
+    [getRate, onBeforePlay, playback],
   )
 
   const playLine = useCallback(

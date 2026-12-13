@@ -38,6 +38,7 @@ export interface AppServices {
   speechSettings: SpeechSettingsStore
   recorder: AudioRecorder
   playback: AudioPlayback
+  referencePlayback: AudioPlayback
   layeredPlayback: LayeredPlayback
   pronunciationPlayback: AudioPlayback
   filePicker: LocalFilePicker

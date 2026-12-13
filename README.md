@@ -9,10 +9,10 @@ A local-first web app for learning Cantonese songs: paste lyrics, read per-chara
 - Six-tone legend with LSHK tone numbers; readings are lexical (no tone-sandhi rewriting).
 - Per-line recording, playback, re-record, and delete.
 - “原曲跟唱”: switch to it from the song workspace tabs; import your own local audio file (and optionally an LRC timeline) onto the dedicated 原曲跟唱 page with play/pause, seek (even before first play), active-line highlighting, click-to-seek, and auto-scroll. Reference audio is optional and never uploaded.
-- Each song has one “进入练习” entry; inside the song workspace, use the top `逐句跟读 | 原曲跟唱` tabs.
+- Each song has one “进入练习” entry; inside the song workspace, use the top `逐句跟读 | 原曲跟唱` tabs. If reference audio is playing, it keeps playing when you switch to 逐句跟读, which shows a compact background player.
 - Sing along with the reference: record a full take or re-record any timed line while the backing plays. Replay voice + backing together, lower or mute the backing to hear only your voice, and listen to any line's original segment. Per-line takes are shared with the 逐句跟读 page.
 - Clear all recordings for the current song from the top of the 逐句跟读 or 原曲跟唱 page with confirmation; the song, lyrics, and imported reference stay.
-- On the 原曲跟唱 page, every line also has standard Jyutping pronunciation (using the same offline/Azure settings as the study page), available even before importing a reference track.
+- Both practice pages support standard Jyutping: every line has a whole-line button before the lyrics, and individual characters can be tapped. This works even before importing a reference track.
 - Standard pronunciation: tap a character for its offline Jyutping syllable, or play the whole line (Azure natural speech when configured, otherwise silence-trimmed offline syllable playback); adjustable 1.0×–1.6× with a 1.3× default “适中” pace.
 - Responsive 歌曲库, 逐句跟读, and 原曲跟唱 pages, dark mode, keyboard focus, reduced-motion support.
 - By default everything stays in your browser (IndexedDB); no account and no backend. Optional Azure natural line speech sends only line text when a key is configured.
