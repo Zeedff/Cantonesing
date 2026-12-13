@@ -15,9 +15,9 @@ Last updated: 2026-12-13 (v0.8.0 planning).
 
 | Channel | Status | Notes |
 | --- | --- | --- |
-| GitHub Releases | Primary | `https://github.com/__GITHUB_OWNER__/cantonesing/releases/latest` |
-| Gitee Releases | Mainland mirror | Requires real-name verification; upload the same APK and checksum |
-| Download page | Planned | `site/index.html` on GitHub Pages; links to both releases and install FAQ |
+| GitHub Releases | Primary | `https://github.com/Zeedff/Cantonesing/releases/latest` |
+| Gitee Releases | Mainland mirror | <https://gitee.com/zeedff/cantone-sing/releases>; upload the same APK and checksum |
+| Download page | Workflow ready | `site/index.html` via `.github/workflows/pages.yml`; enable Pages with “GitHub Actions” source |
 | Obtainium | Supported by design | Users add the GitHub repo URL and track releases; no submission needed |
 | Web app | Optional | GitHub Pages; data is per-browser and not shared with the APK |
 

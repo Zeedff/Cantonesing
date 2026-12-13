@@ -4,7 +4,7 @@ A local-first app for learning Cantonese songs: paste lyrics, read per-character
 
 ## Download / 下载
 
-- **Android APK:** [GitHub Releases](https://github.com/__GITHUB_OWNER__/cantonesing/releases/latest) · [Gitee 国内镜像](https://gitee.com/__GITEE_OWNER__/cantonesing/releases)
+- **Android APK:** [GitHub Releases](https://github.com/Zeedff/Cantonesing/releases/latest) · [Gitee 国内镜像](https://gitee.com/zeedff/cantone-sing/releases)
 - **Requirements:** Android 7.0+ (minSdk 24), about 24 MB (the offline syllable bank is bundled).
 - **Install:** allow “install unknown apps” for your browser, install the APK, then grant microphone access on first recording.
 - **Verify:** each release ships `SHA256SUMS.txt`; the GitHub and Gitee APKs are identical and signed with the same key.

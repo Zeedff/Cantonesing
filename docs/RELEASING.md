@@ -86,21 +86,25 @@ Then check the Actions run and the release page. The tag must match `package.jso
 Gitee requires a real-name-verified account for public repositories. Mirror manually for now; automate only after the cadence is stable.
 
 ```bash
-git remote add gitee git@gitee.com:<gitee-owner>/cantonesing.git
+git remote add gitee git@gitee.com:zeedff/cantone-sing.git
 git push gitee main --tags
 ```
 
 Then create a Gitee Release for the same tag and upload the same `cantonesing-<version>.apk` and `SHA256SUMS.txt`. Do not rebuild for Gitee: the checksum must match GitHub.
 
-## Placeholders
+## Repository URLs
 
-Before the first public release, replace every placeholder and confirm none remain:
+- GitHub: <https://github.com/Zeedff/Cantonesing>
+- Gitee mirror: <https://gitee.com/zeedff/cantone-sing>
+- Download page (GitHub Pages): enable Pages with “GitHub Actions” as the source; the workflow deploys `site/`.
+
+Before tagging, confirm no placeholders remain:
 
 ```bash
 grep -rn "__GITHUB_OWNER__\|__GITEE_OWNER__\|__AFDIAN_ID__" README.md src/ site/ .github/ docs/ 2>/dev/null
 ```
 
-Files that currently contain placeholders: `src/ui/lib/appInfo.ts`, `README.md`, `site/index.html`, `docs/DISTRIBUTION.md`, `.github/FUNDING.yml` (commented).
+Expected: no output. `FUNDING.yml` stays commented until a donation account exists.
 
 ## Signature change warning
 

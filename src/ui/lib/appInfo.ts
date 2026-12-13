@@ -1,6 +1,5 @@
-// Replace the owner placeholder before the first public release.
-// See docs/RELEASING.md ("placeholders") for the checklist.
-export const GITHUB_REPO_URL = 'https://github.com/__GITHUB_OWNER__/cantonesing'
+// Public repository and policy links shown in the library footer.
+export const GITHUB_REPO_URL = 'https://github.com/Zeedff/Cantonesing'
 
 export const PRIVACY_POLICY_URL = `${GITHUB_REPO_URL}/blob/main/PRIVACY.md`
 

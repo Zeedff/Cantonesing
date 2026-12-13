@@ -15,7 +15,7 @@
 - CI：`.github/workflows/verify.yml`、`release.yml`（tag → 签名 APK + web zip + SHA256SUMS）、`pages.yml`（下载页）。
 - 文档：`PRIVACY.md`、`CONTRIBUTING.md`、`SECURITY.md`、issue 模板、`docs/RELEASING.md`、`docs/DISTRIBUTION.md`。
 - 歌曲库页脚：版本、MIT、源码、隐私链接；`LibraryPage.test.tsx` 覆盖。
-- 占位符：`__GITHUB_OWNER__`、`__GITEE_OWNER__` 待用户账号确定后统一替换（`grep` 清单见 RELEASING）。
+- 仓库：GitHub `Zeedff/Cantonesing`、Gitee `zeedff/cantone-sing`；占位符已替换，待推送。
 - 已完成：
   - v0.1.0 歌曲库、逐字粤拼、按句录音/回放、本地持久化、Apple HIG 打磨
   - v0.2.0 jyutnet 离线标准发音 + 可选 Azure 自然语音 + 语速设置
@@ -53,7 +53,7 @@
   - `pnpm verify` 通过：version + typecheck + lint + **140 tests** + dependency-cruiser + build
   - `pnpm check:spec` 通过（活动 change `v0.8-distribution`；12 个主 specs，共 13 项）
 - 下一步：
-  - 替换 `__GITHUB_OWNER__` / `__GITEE_OWNER__`，创建 GitHub/Gitee 公共仓库并推送 main + tags
+  - 配置 GitHub/Gitee 推送认证，推送 main + tags；配置 GitHub Actions 签名 secrets
   - 真机安装签名 APK，按 `docs/MOBILE.md` 清单验收
   - 发布 v0.8.0：GitHub Release + Gitee Release + 下载页；归档 `v0.8-distribution`
   - 之后回到真实使用打磨（`polish-*`），再考虑功能
