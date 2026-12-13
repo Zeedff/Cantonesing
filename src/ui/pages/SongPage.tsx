@@ -314,6 +314,7 @@ export function SongPage() {
           <div className={styles.modeRow}>
             <PracticeModeSwitch
               songId={view.song.id}
+              songTitle={view.song.title}
               disabled={recorderBusy || clearing}
             />
           </div>

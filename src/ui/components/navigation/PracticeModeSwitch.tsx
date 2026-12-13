@@ -2,7 +2,15 @@ import type { MouseEvent } from 'react'
 import { NavLink } from 'react-router-dom'
 import styles from './PracticeModeSwitch.module.css'
 
-export function PracticeModeSwitch({ songId, disabled = false }: { songId: string; disabled?: boolean }) {
+export function PracticeModeSwitch({
+  songId,
+  songTitle,
+  disabled = false,
+}: {
+  songId: string
+  songTitle: string
+  disabled?: boolean
+}) {
   const className = ({ isActive }: { isActive: boolean }) =>
     [styles.mode, isActive ? styles.active : '', disabled ? styles.disabled : '']
       .filter(Boolean)
@@ -21,6 +29,7 @@ export function PracticeModeSwitch({ songId, disabled = false }: { songId: strin
         aria-disabled={disabled}
         tabIndex={disabled ? -1 : undefined}
         title={disabled ? '录音中不能切换模式' : undefined}
+        state={{ songTitle }}
         onClick={onNavigate}
       >
         逐句跟读
@@ -32,6 +41,7 @@ export function PracticeModeSwitch({ songId, disabled = false }: { songId: strin
         aria-disabled={disabled}
         tabIndex={disabled ? -1 : undefined}
         title={disabled ? '录音中不能切换模式' : undefined}
+        state={{ songTitle }}
         onClick={onNavigate}
       >
         原曲跟唱

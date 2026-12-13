@@ -10,7 +10,7 @@ import {
   type ReferenceTrack,
 } from '@domain'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   ReferenceTakeBar,
   type ActiveTakeSummary,
@@ -94,7 +94,9 @@ function trackClip(track: ReferenceTrack): RecordedClip {
 export function ReferenceTrackPage() {
   const services = useServices()
   const navigate = useNavigate()
+  const location = useLocation()
   const { songId } = useParams<{ songId: string }>()
+  const navigationTitle = (location.state as { songTitle?: string } | null)?.songTitle
 
   const [view, setView] = useState<StudyView | null>(null)
   const [track, setTrack] = useState<ReferenceTrack | null>(null)
@@ -819,7 +821,15 @@ export function ReferenceTrackPage() {
               歌曲库
             </button>
             <div className={styles.titleBlock}>
-              <h1 className={styles.title}>{view?.song.title ?? '原曲跟唱'}</h1>
+              <h1 className={styles.title}>
+                {view?.song.title ?? navigationTitle ?? (
+                  status === 'loading' ? (
+                    <span className={styles.titleSkeleton} aria-label="正在加载歌曲" />
+                  ) : (
+                    '原曲跟唱'
+                  )
+                )}
+              </h1>
             </div>
             {!backOnly && view ? (
               <div className={styles.menuSlot}>
@@ -840,6 +850,7 @@ export function ReferenceTrackPage() {
             <div className={styles.modeRow}>
               <PracticeModeSwitch
                 songId={view.song.id}
+                songTitle={view.song.title}
                 disabled={recorder.status !== 'idle' || savingTake || importing || clearing}
               />
             </div>

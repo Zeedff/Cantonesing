@@ -60,6 +60,15 @@
   overflow-wrap: anywhere;
 }
 
+.titleSkeleton {
+  display: inline-block;
+  width: min(220px, 48vw);
+  height: 1.15em;
+  border-radius: 6px;
+  background: var(--color-surface-sunken);
+  vertical-align: middle;
+}
+
 .modeRow {
   margin-bottom: var(--space-3);
   padding-top: var(--space-2);

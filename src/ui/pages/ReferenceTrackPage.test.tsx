@@ -69,6 +69,37 @@ async function importAudioOnly(
 }
 
 describe('ReferenceTrackPage', () => {
+  it('keeps the song title while loading after a mode switch', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const originalGetStudyView = services.getStudyView
+    services.getStudyView = () => new Promise<never>(() => {})
+
+    try {
+      render(
+        <ServicesProvider services={services}>
+          <MemoryRouter
+            initialEntries={[
+              {
+                pathname: `/songs/${songId}/reference`,
+                state: { songTitle: '测试歌曲' },
+              },
+            ]}
+          >
+            <Routes>
+              <Route path="/songs/:songId/reference" element={<ReferenceTrackPage />} />
+            </Routes>
+          </MemoryRouter>
+        </ServicesProvider>,
+      )
+
+      expect(screen.getByRole('heading', { name: '测试歌曲' })).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: '原曲跟唱' })).not.toBeInTheDocument()
+    } finally {
+      services.getStudyView = originalGetStudyView
+    }
+  })
+
   it('imports local audio only, plays and pauses it, and removes it', async () => {
     const services = createTestServices(dictionary())
     const songId = await seedSong(services)

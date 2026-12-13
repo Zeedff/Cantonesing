@@ -4,6 +4,10 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep the song title in place when switching to 原曲跟唱: the title comes from mode navigation state while the page loads, and direct loads show a skeleton instead of flashing “原曲跟唱”.
+
 ## [0.5.2] - 2026-12-13
 
 ### Changed
