@@ -27,6 +27,11 @@ async function seedSong(services: AppServices): Promise<string> {
   return song.id
 }
 
+async function seedEmptySong(services: AppServices): Promise<string> {
+  const song = await services.createSong({ title: '测试歌曲' })
+  return song.id
+}
+
 function renderSong(services: AppServices, songId: string) {
   return render(
     <ServicesProvider services={services}>
@@ -96,6 +101,41 @@ describe('SongPage', () => {
 
     expect(await screen.findByRole('heading', { name: '测试歌曲' })).toBeInTheDocument()
     expect(getStudyView).not.toHaveBeenCalled()
+  })
+
+  it('adds lyrics manually to a title-only song', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedEmptySong(services)
+    const user = userEvent.setup()
+
+    renderSong(services, songId)
+
+    expect(await screen.findByText('还没有歌词')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '录入歌词' }))
+    await user.type(within(screen.getByRole('dialog')).getByLabelText('歌词'), '銀行\n行走')
+    await user.click(screen.getByRole('button', { name: '保存歌词' }))
+
+    expect(await screen.findByRole('article', { name: '第 1 句' })).toBeInTheDocument()
+    expect(screen.getByRole('article', { name: '第 2 句' })).toBeInTheDocument()
+  })
+
+  it('edits existing lyrics from the workspace menu', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const user = userEvent.setup()
+
+    renderSong(services, songId)
+    await screen.findByRole('heading', { name: '测试歌曲' })
+    await user.click(screen.getByRole('button', { name: '更多操作' }))
+    await user.click(screen.getByRole('button', { name: '编辑歌词' }))
+    const dialog = screen.getByRole('dialog')
+    const textarea = within(dialog).getByLabelText('歌词')
+    await user.clear(textarea)
+    await user.type(textarea, '行走')
+    await user.click(within(dialog).getByRole('button', { name: '保存歌词' }))
+
+    expect(await screen.findByRole('article', { name: '第 1 句' })).toBeInTheDocument()
+    expect(screen.queryByRole('article', { name: '第 2 句' })).not.toBeInTheDocument()
   })
 
   it('renders annotated lines and supports a line recording round trip', async () => {

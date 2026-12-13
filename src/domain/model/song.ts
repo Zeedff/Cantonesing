@@ -23,5 +23,5 @@ export interface Song {
 
 export interface CreateSongInput {
   title: string
-  lyricsText: string
+  lyricsText?: string
 }

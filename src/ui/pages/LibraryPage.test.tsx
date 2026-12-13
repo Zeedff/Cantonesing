@@ -32,6 +32,18 @@ describe('LibraryPage', () => {
     expect(screen.queryByRole('link', { name: /原曲跟唱/ })).not.toBeInTheDocument()
   })
 
+  it('creates a title-only song without asking for lyrics', async () => {
+    const user = userEvent.setup()
+    renderLibrary()
+
+    await user.click(await screen.findByRole('button', { name: '新建歌曲' }))
+    expect(screen.queryByLabelText('歌词')).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText('歌曲标题'), '只有标题')
+    await user.click(screen.getByRole('button', { name: '创建并开始学习' }))
+
+    expect(await screen.findByText('Song page stub')).toBeInTheDocument()
+  })
+
   it('shows the empty state and creates a sample song', async () => {
     const user = userEvent.setup()
     renderLibrary()

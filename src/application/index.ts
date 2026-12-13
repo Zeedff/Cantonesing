@@ -13,6 +13,12 @@ export type { DeleteSong } from './songs/deleteSong'
 export { createListSongSummaries } from './songs/listSongSummaries'
 export type { ListSongSummaries } from './songs/listSongSummaries'
 
+export { createUpdateSongLyrics } from './songs/updateSongLyrics'
+export type {
+  UpdateSongLyrics,
+  UpdateSongLyricsInput,
+} from './songs/updateSongLyrics'
+
 export { createSaveLineRecording } from './recordings/saveLineRecording'
 export type { SaveLineRecording, SaveLineRecordingInput } from './recordings/saveLineRecording'
 

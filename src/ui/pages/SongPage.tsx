@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ToneLegend } from '../components/lyrics/ToneLegend'
 import { LyricLineCard } from '../components/lyrics/LyricLineCard'
+import { LyricsDialog } from '../components/song/LyricsDialog'
 import { PronunciationSettingsDialog } from '../components/settings/PronunciationSettingsDialog'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { ErrorBanner } from '../components/ui/ErrorBanner'
@@ -57,6 +58,7 @@ export function SongPage() {
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [lyricsOpen, setLyricsOpen] = useState(false)
   const [clearOpen, setClearOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
   const [clearNotice, setClearNotice] = useState<string | null>(null)
@@ -231,6 +233,16 @@ export function SongPage() {
     }
   }
 
+  async function saveLyrics(lyricsText: string): Promise<void> {
+    if (!songId || !view) return
+    stopReference()
+    playback.stop()
+    pronunciation.stop()
+    await services.updateSongLyrics({ songId, lyricsText })
+    setLyricsOpen(false)
+    setReloadKey((key) => key + 1)
+  }
+
   function workspaceHeader(currentView: StudyView | null) {
     if (!songId) return null
 
@@ -240,8 +252,9 @@ export function SongPage() {
     const totalLineCount = currentView?.totalLineCount ?? navigationState?.totalLineCount
     const recordingCount =
       currentView?.recordings.length ?? navigationState?.recordingCount ?? 0
-    const hasProgress =
+    const progressKnown =
       recordedLineCount !== undefined && totalLineCount !== undefined
+    const hasProgress = progressKnown && totalLineCount > 0
     const tabsDisabled = Boolean(currentView) && (recorderBusy || clearing)
     const headerClearDisabled =
       !currentView || status !== 'ready' || clearDisabled
@@ -267,6 +280,8 @@ export function SongPage() {
               <WorkspaceMenu
                 recordingCount={recordingCount}
                 clearDisabled={headerClearDisabled}
+                editDisabled={!currentView || recorderBusy || clearing}
+                onEditLyrics={() => setLyricsOpen(true)}
                 onOpenSettings={() => setSettingsOpen(true)}
                 onClearRecordings={() => {
                   setClearNotice(null)
@@ -301,6 +316,8 @@ export function SongPage() {
                   已录 {recordedLineCount} / {totalLineCount} 句
                 </span>
               </>
+            ) : progressKnown ? (
+              <span className={styles.progressText}>待录入歌词</span>
             ) : (
               <>
                 <span className={styles.progressSkeleton} aria-hidden="true" />
@@ -399,7 +416,7 @@ export function SongPage() {
           ) : null}
         </div>
 
-        {view.recordedLineCount === 0 && !micNoticeDismissed ? (
+        {view.lines.length > 0 && view.recordedLineCount === 0 && !micNoticeDismissed ? (
           <aside className={styles.micNotice} aria-label="录音权限说明">
             <span className={styles.micNoticeIcon} aria-hidden="true">
               <Icon name="mic" size={18} />
@@ -418,6 +435,18 @@ export function SongPage() {
           </aside>
         ) : null}
 
+        {view.lines.length === 0 ? (
+          <section className={styles.emptyLyrics} aria-label="歌词">
+            <h2>还没有歌词</h2>
+            <p>
+              可以先手动录入歌词，或到原曲跟唱导入带 LRC 的原曲，自动生成歌词和时间轴。
+            </p>
+            <button type="button" className={styles.primaryAction} onClick={() => setLyricsOpen(true)}>
+              <Icon name="edit" size={18} />
+              录入歌词
+            </button>
+          </section>
+        ) : (
         <section className={styles.lines} aria-label="歌词与录音">
           {view.lines.map((line) => {
             const recording = recordingFor(line.line.id)
@@ -498,6 +527,7 @@ export function SongPage() {
             )
           })}
         </section>
+        )}
 
         <ToneLegend />
 
@@ -511,6 +541,15 @@ export function SongPage() {
           </p>
         </footer>
       </main>
+
+      {lyricsOpen ? (
+        <LyricsDialog
+          initialLyrics={view.song.lyricsText}
+          hasRecordings={view.recordings.length > 0}
+          onClose={() => setLyricsOpen(false)}
+          onSubmit={saveLyrics}
+        />
+      ) : null}
 
       {settingsOpen ? (
         <PronunciationSettingsDialog open onClose={() => setSettingsOpen(false)} />

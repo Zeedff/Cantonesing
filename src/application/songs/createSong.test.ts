@@ -37,9 +37,11 @@ describe('createSong', () => {
     await expect(repo.listSongs()).resolves.toEqual([])
   })
 
-  it('rejects empty lyrics', async () => {
+  it('creates a title-only song without lyric lines', async () => {
     const { createSong } = setup()
 
-    await expect(createSong({ title: '测试', lyricsText: ' \n ' })).rejects.toBeInstanceOf(ValidationError)
+    const song = await createSong({ title: '测试', lyricsText: '   ' })
+    expect(song.lines).toEqual([])
+    expect(song.lyricsText).toBe('')
   })
 })

@@ -13,6 +13,7 @@ import {
   createSaveFullRecording,
   createSaveReferenceFullRecording,
   createSaveLineRecording,
+  createUpdateSongLyrics,
   type AppServices,
 } from '@application'
 import type { PronunciationDictionary } from '@domain'
@@ -69,13 +70,14 @@ export function createTestServices(
     createSong: createCreateSong({ repo, ids, clock }),
     deleteSong: createDeleteSong({ repo }),
     getStudyView: createGetStudyView({ repo, dictionary }),
+    updateSongLyrics: createUpdateSongLyrics({ repo, ids, clock }),
     saveLineRecording: createSaveLineRecording({ repo, ids, clock }),
     saveFullRecording: createSaveFullRecording({ repo, ids, clock }),
     saveReferenceFullRecording: createSaveReferenceFullRecording({ repo, ids, clock }),
     exportFullRecording: createExportFullRecording({ fileSaver }),
     deleteRecording: createDeleteRecording({ repo }),
     clearSongRecordings: createClearSongRecordings({ repo }),
-    importReferenceTrack: createImportReferenceTrack({ repo, clock }),
+    importReferenceTrack: createImportReferenceTrack({ repo, ids, clock }),
     getReferenceTrack: createGetReferenceTrack({ repo }),
     deleteReferenceTrack: createDeleteReferenceTrack({ repo }),
     pronunciation: createPronunciationService({

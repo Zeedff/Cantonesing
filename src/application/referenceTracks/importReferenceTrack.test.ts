@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { NotFoundError, ValidationError, type Song } from '@domain'
 import { InMemorySongRepository } from '../../test/fakes/InMemorySongRepository'
-import { FakeClock } from '../../test/fakes/system'
+import { FakeClock, FakeIdGenerator } from '../../test/fakes/system'
 import { createDeleteReferenceTrack } from './deleteReferenceTrack'
 import { createGetReferenceTrack } from './getReferenceTrack'
 import { createImportReferenceTrack } from './importReferenceTrack'
@@ -31,7 +31,7 @@ function audio(overrides: Partial<{ fileName: string; mimeType: string; bytes: A
 function setup() {
   const repo = new InMemorySongRepository()
   const clock = new FakeClock(1_000)
-  const importTrack = createImportReferenceTrack({ repo, clock })
+  const importTrack = createImportReferenceTrack({ repo, ids: new FakeIdGenerator(), clock })
   return { repo, clock, importTrack }
 }
 
@@ -65,6 +65,40 @@ describe('importReferenceTrack', () => {
     ])
     expect(result.unmatchedLrcCount).toBe(0)
     expect(result.unmatchedSongCount).toBe(0)
+  })
+
+  it('seeds lyrics from LRC when the song has none', async () => {
+    const { repo, importTrack } = setup()
+    const emptySong: Song = { ...song, lyricsText: '', lines: [] }
+    await repo.saveSong(emptySong)
+
+    const result = await importTrack({
+      songId: emptySong.id,
+      audio: audio(),
+      lrcText: '[00:01.00]第一句\n[00:03.50]第二句',
+    })
+
+    const saved = await repo.getSong(emptySong.id)
+    expect(saved?.lines.map((line) => line.text)).toEqual(['第一句', '第二句'])
+    expect(saved?.lyricsText).toBe('第一句\n第二句')
+    expect(result.lyricsImported).toBe(true)
+    expect(result.unmatchedLrcCount).toBe(0)
+    expect(result.unmatchedSongCount).toBe(0)
+    expect(result.track.lineTimings).toHaveLength(2)
+  })
+
+  it('does not overwrite existing lyrics when importing LRC', async () => {
+    const { repo, importTrack } = setup()
+    await repo.saveSong(song)
+
+    const result = await importTrack({
+      songId: song.id,
+      audio: audio(),
+      lrcText: '[00:01.00]第一句\n[00:03.50]第二句',
+    })
+
+    await expect(repo.getSong(song.id)).resolves.toEqual(song)
+    expect(result.lyricsImported).toBe(false)
   })
 
   it('replaces an existing track but preserves its createdAt', async () => {

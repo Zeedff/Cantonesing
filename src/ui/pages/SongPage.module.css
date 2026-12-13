@@ -95,6 +95,40 @@
   gap: var(--space-4);
 }
 
+.emptyLyrics {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px dashed var(--color-outline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.emptyLyrics h2 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+}
+
+.emptyLyrics p {
+  max-width: 52ch;
+  color: var(--color-muted);
+  line-height: 1.65;
+}
+
+.primaryAction {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
 .micNotice {
   display: flex;
   align-items: center;

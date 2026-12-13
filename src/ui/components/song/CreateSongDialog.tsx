@@ -3,31 +3,22 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { actionErrorMessage } from '../../lib/messages'
 import styles from './CreateSongDialog.module.css'
 
-function countLines(text: string): number {
-  return text
-    .replace(/\r\n?/g, '\n')
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean).length
-}
-
 export function CreateSongDialog({
   open,
   initialTitle = '',
-  initialLyrics = '',
+  sampleLyrics = '',
   onClose,
   onSubmit,
 }: {
   open: boolean
   initialTitle?: string
-  initialLyrics?: string
+  sampleLyrics?: string
   onClose: () => void
   onSubmit: (input: CreateSongInput) => Promise<void>
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const [title, setTitle] = useState(initialTitle)
-  const [lyrics, setLyrics] = useState(initialLyrics)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -56,21 +47,15 @@ export function CreateSongDialog({
       setError('请填写歌曲标题。')
       return
     }
-    if (!lyrics.trim()) {
-      setError('请粘贴歌词，一行一句。')
-      return
-    }
 
     setBusy(true)
     try {
-      await onSubmit({ title, lyricsText: lyrics })
+      await onSubmit({ title, ...(sampleLyrics ? { lyricsText: sampleLyrics } : {}) })
     } catch (submitError) {
       setError(actionErrorMessage(submitError))
       setBusy(false)
     }
   }
-
-  const lineCount = countLines(lyrics)
 
   return (
     <dialog
@@ -87,7 +72,9 @@ export function CreateSongDialog({
           <h2 id={titleId} className={styles.title}>
             新建歌曲
           </h2>
-          <p className={styles.hint}>粘贴纯文本歌词，一行一句；空行会自动忽略。</p>
+          <p className={styles.hint}>
+            先创建歌曲，歌词可以在逐句跟读页手动录入；导入原曲 LRC 时也会自动生成。
+          </p>
         </header>
 
         <label className={styles.field}>
@@ -102,21 +89,7 @@ export function CreateSongDialog({
           />
         </label>
 
-        <label className={styles.field}>
-          <span className={styles.label}>歌词</span>
-          <textarea
-            className={styles.textarea}
-            value={lyrics}
-            onChange={(event) => setLyrics(event.target.value)}
-            placeholder={'咁啱老世要求佢等陣要開會\n剩低嘅嘢我會搞掂㗎喇'}
-            rows={9}
-          />
-        </label>
-
-        <div className={styles.meta}>
-          <span>共 {lineCount} 句</span>
-          <span>录音只保存在本机浏览器</span>
-        </div>
+        <p className={styles.meta}>录音和歌词只保存在本机浏览器。</p>
 
         {error ? (
           <p className={styles.error} role="alert">

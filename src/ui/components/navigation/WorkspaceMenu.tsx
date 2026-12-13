@@ -5,11 +5,15 @@ import styles from './WorkspaceMenu.module.css'
 export function WorkspaceMenu({
   recordingCount,
   clearDisabled,
+  editDisabled = false,
+  onEditLyrics,
   onOpenSettings,
   onClearRecordings,
 }: {
   recordingCount: number
   clearDisabled: boolean
+  editDisabled?: boolean
+  onEditLyrics?: () => void
   onOpenSettings: () => void
   onClearRecordings: () => void
 }) {
@@ -40,6 +44,20 @@ export function WorkspaceMenu({
       </button>
       {open ? (
         <div className={styles.panel}>
+          {onEditLyrics ? (
+            <button
+              type="button"
+              className={styles.item}
+              disabled={editDisabled}
+              onClick={() => {
+                setOpen(false)
+                onEditLyrics()
+              }}
+            >
+              <Icon name="edit" size={17} />
+              编辑歌词
+            </button>
+          ) : null}
           <button
             type="button"
             className={styles.item}

@@ -17,6 +17,7 @@ import {
   type ActiveTakeSummary,
 } from '../components/audio/ReferenceTakeBar'
 import { JyutpingText } from '../components/lyrics/JyutpingText'
+import { LyricsDialog } from '../components/song/LyricsDialog'
 import { ToneLegend } from '../components/lyrics/ToneLegend'
 import { PronunciationSettingsDialog } from '../components/settings/PronunciationSettingsDialog'
 import {
@@ -139,6 +140,7 @@ export function ReferenceTrackPage() {
   const [deletingFull, setDeletingFull] = useState(false)
   const [leaveOpen, setLeaveOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [lyricsOpen, setLyricsOpen] = useState(false)
   const [dockHeight, setDockHeight] = useState(0)
   const [clearOpen, setClearOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
@@ -347,6 +349,14 @@ export function ReferenceTrackPage() {
     setActiveTake(null)
   }
 
+  async function saveLyrics(lyricsText: string): Promise<void> {
+    if (!songId || !view) return
+    stopAllPlayback()
+    await services.updateSongLyrics({ songId, lyricsText })
+    setLyricsOpen(false)
+    reloadData()
+  }
+
   function stopAllPlayback(): void {
     recordingSessionRef.current += 1
     segmentRequestRef.current += 1
@@ -437,7 +447,14 @@ export function ReferenceTrackPage() {
       setTrack(result.track)
       setImportOpen(false)
       resetImportDraft()
-      setSaveNotice('参考音已保存在这台设备。已有跟唱录音会保留，请留意是否仍与新的原声对齐。')
+      if (result.lyricsImported) {
+        setSaveNotice(
+          `已从 LRC 生成 ${result.track.lineTimings.length} 句歌词并建立时间轴。`,
+        )
+        reloadData()
+      } else {
+        setSaveNotice('参考音已保存在这台设备。已有跟唱录音会保留，请留意是否仍与新的原声对齐。')
+      }
     } catch (error) {
       setActionError(actionErrorMessage(error))
     } finally {
@@ -899,6 +916,8 @@ export function ReferenceTrackPage() {
                 <WorkspaceMenu
                   recordingCount={view?.recordings.length ?? navigationState?.recordingCount ?? 0}
                   clearDisabled={!view || busy}
+                  editDisabled={!view || busy}
+                  onEditLyrics={() => setLyricsOpen(true)}
                   onOpenSettings={() => setSettingsOpen(true)}
                   onClearRecordings={() => {
                     setClearNotice(null)
@@ -1023,7 +1042,7 @@ export function ReferenceTrackPage() {
                 <p className={styles.importIntro}>
                   {track
                     ? '可只换音频、只换 LRC，或两者都换；没有重新选择的项目会保留。'
-                    : '选择你合法拥有的原曲或伴奏；可再选一个 LRC 文件生成逐句时间轴。'}
+                    : '选择你合法拥有的原曲或伴奏；可再选一个 LRC 文件生成逐句时间轴。歌曲还没有歌词时，LRC 文本会直接作为歌词。'}
                 </p>
               </div>
               {importOpen && track ? (
@@ -1435,6 +1454,15 @@ export function ReferenceTrackPage() {
             </div>
           </div>
         </div>
+      ) : null}
+
+      {lyricsOpen && view ? (
+        <LyricsDialog
+          initialLyrics={view.song.lyricsText}
+          hasRecordings={view.recordings.length > 0}
+          onClose={() => setLyricsOpen(false)}
+          onSubmit={saveLyrics}
+        />
       ) : null}
 
       {settingsOpen ? (

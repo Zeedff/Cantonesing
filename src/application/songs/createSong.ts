@@ -19,12 +19,14 @@ export function createCreateSong({ repo, ids, clock }: CreateSongDeps) {
     const title = input.title.trim()
     if (!title) throw new ValidationError('歌曲标题不能为空')
 
-    const lines = parseLyrics(input.lyricsText, ids)
+    const rawLyrics = input.lyricsText ?? ''
+    const lyricsText = rawLyrics.trim() ? rawLyrics : ''
+    const lines = lyricsText ? parseLyrics(lyricsText, ids) : []
     const now = clock.now()
     const song: Song = {
       id: ids.newId(),
       title,
-      lyricsText: input.lyricsText,
+      lyricsText,
       lines,
       createdAt: now,
       updatedAt: now,

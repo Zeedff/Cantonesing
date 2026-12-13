@@ -12,22 +12,31 @@ export function SongCard({
   song: SongSummary
   onDelete: (song: SongSummary) => void
 }) {
+  const hasLyrics = song.lineCount > 0
+
   return (
     <article className={styles.card}>
       <div className={styles.body}>
         <p className={styles.meta}>
-          {song.lineCount} 句 · 更新于 {formatDate(song.updatedAt)}
+          {hasLyrics ? `${song.lineCount} 句` : '待录入歌词'} · 更新于{' '}
+          {formatDate(song.updatedAt)}
         </p>
         <h2 className={styles.title}>{song.title}</h2>
         <div className={styles.progress}>
-          <ProgressBar
-            value={song.recordedLineCount}
-            total={song.lineCount}
-            label={`${song.title}：已录 ${song.recordedLineCount} / ${song.lineCount} 句`}
-          />
-          <span className={styles.progressText}>
-            已录 {song.recordedLineCount} / {song.lineCount} 句
-          </span>
+          {hasLyrics ? (
+            <>
+              <ProgressBar
+                value={song.recordedLineCount}
+                total={song.lineCount}
+                label={`${song.title}：已录 ${song.recordedLineCount} / ${song.lineCount} 句`}
+              />
+              <span className={styles.progressText}>
+                已录 {song.recordedLineCount} / {song.lineCount} 句
+              </span>
+            </>
+          ) : (
+            <span className={styles.progressText}>在逐句跟读页录入歌词</span>
+          )}
         </div>
       </div>
 

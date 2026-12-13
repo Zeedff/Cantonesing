@@ -26,7 +26,7 @@ export function LibraryPage() {
   const [reloadKey, setReloadKey] = useState(0)
 
   const [createOpen, setCreateOpen] = useState(false)
-  const [initialLyrics, setInitialLyrics] = useState('')
+  const [sampleLyrics, setSampleLyrics] = useState('')
   const [initialTitle, setInitialTitle] = useState('')
 
   const [deleteTarget, setDeleteTarget] = useState<SongSummary | null>(null)
@@ -62,13 +62,13 @@ export function LibraryPage() {
 
   function openBlankDialog() {
     setInitialTitle('')
-    setInitialLyrics('')
+    setSampleLyrics('')
     setCreateOpen(true)
   }
 
   function openSampleDialog() {
     setInitialTitle(SAMPLE_SONG_TITLE)
-    setInitialLyrics(SAMPLE_LYRICS)
+    setSampleLyrics(SAMPLE_LYRICS)
     setCreateOpen(true)
   }
 
@@ -122,7 +122,7 @@ export function LibraryPage() {
               一句一句唱准。
             </h1>
             <p className={styles.lede}>
-              粘贴歌词，逐字看粤拼，录下自己的发音再回放。所有数据只留在这台设备的浏览器里。
+              先建歌，再录入歌词或导入原曲 LRC；逐字看粤拼，录下自己的发音再回放。所有数据只留在这台设备的浏览器里。
             </p>
           </div>
         ) : null}
@@ -148,7 +148,7 @@ export function LibraryPage() {
         {status === 'ready' && songs.length === 0 ? (
           <EmptyState
             title="还没有歌曲"
-            description="新建一首歌，粘贴歌词后就能逐字查看粤拼并逐句录音。也可以先试试示例歌词。"
+            description="先给歌曲起个标题；歌词可以在学习页手写，或导入原曲 LRC 自动生成。也可以先试试示例歌词。"
             action={
               <div className={styles.emptyActions}>
                 <button type="button" className={styles.primaryAction} onClick={openBlankDialog}>
@@ -188,7 +188,7 @@ export function LibraryPage() {
         <CreateSongDialog
           open
           initialTitle={initialTitle}
-          initialLyrics={initialLyrics}
+          sampleLyrics={sampleLyrics}
           onClose={() => setCreateOpen(false)}
           onSubmit={handleCreate}
         />

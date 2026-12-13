@@ -4,12 +4,12 @@ A local-first web app for learning Cantonese songs: paste lyrics, read per-chara
 
 ## Features
 
-- Paste plain-text lyrics, one line per lyric line.
+- Create a song with just a title; add plain-text lyrics in the workspace, or import an LRC and use its text as lyrics when the song has none.
 - Per-character Jyutping with tone numbers and tone-colored digits.
 - Six-tone legend with LSHK tone numbers; readings are lexical (no tone-sandhi rewriting).
 - Per-line recording, playback, re-record, and delete.
 - “原曲跟唱”: switch to it from the song workspace tabs; import your own local audio file (and optionally an LRC timeline) onto the dedicated 原曲跟唱 page with play/pause, seek (even before first play), active-line highlighting, click-to-seek, and auto-scroll. Reference audio is optional and never uploaded.
-- Each song has one “进入练习” entry; inside the song workspace, use the top `逐句跟读 | 原曲跟唱` tabs. If reference audio is playing, it keeps playing when you switch to 逐句跟读, which shows a compact background player.
+- Open the workspace with one “进入练习” entry; inside the song workspace, use the top `逐句跟读 | 原曲跟唱` tabs. If reference audio is playing, it keeps playing when you switch to 逐句跟读, which shows a compact background player.
 - Sing along with the reference: record a full take or re-record any timed line while the backing plays. Replay voice + backing together, lower or mute the backing to hear only your voice, and listen to any line's original segment. Per-line takes are shared with the 逐句跟读 page.
 - Clear all recordings for the current song from the top of the 逐句跟读 or 原曲跟唱 page with confirmation; the song, lyrics, and imported reference stay.
 - Both practice pages support standard Jyutping: every line has a whole-line button before the lyrics, and individual characters can be tapped. This works even before importing a reference track.

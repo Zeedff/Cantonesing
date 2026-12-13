@@ -31,6 +31,11 @@ async function seedSong(services: AppServices): Promise<string> {
   return song.id
 }
 
+async function seedEmptySong(services: AppServices): Promise<string> {
+  const song = await services.createSong({ title: '测试歌曲' })
+  return song.id
+}
+
 function audioFile(name = 'reference.mp3'): PickedAudioFile {
   return {
     fileName: name,
@@ -124,6 +129,31 @@ describe('ReferenceTrackPage', () => {
     expect(await screen.findByRole('heading', { name: '测试歌曲' })).toBeInTheDocument()
     expect(getStudyView).not.toHaveBeenCalled()
     expect(getReferenceTrack).not.toHaveBeenCalled()
+  })
+
+  it('uses LRC text as lyrics when importing into a title-only song', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedEmptySong(services)
+    const user = userEvent.setup()
+    services.filePickerFake.audio = audioFile()
+    services.filePickerFake.lrc = {
+      fileName: 'reference.lrc',
+      text: '[00:01.00]銀行\n[00:03.00]行走',
+    }
+
+    renderPage(services, songId)
+    await screen.findByRole('heading', { name: '测试歌曲' })
+    await user.click(screen.getByRole('button', { name: '选择音频文件' }))
+    await user.click(screen.getByRole('button', { name: '选择 LRC 文件' }))
+    await user.click(screen.getByRole('button', { name: '保存参考音' }))
+
+    expect(
+      await screen.findByRole('group', { name: '第 1 句歌词逐字发音' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: '第 2 句歌词逐字发音' })).toBeInTheDocument()
+    expect(screen.getByText(/已从 LRC 生成 2 句歌词/)).toBeInTheDocument()
+    const saved = await services.getStudyView(songId)
+    expect(saved.song.lines.map((line) => line.text)).toEqual(['銀行', '行走'])
   })
 
   it('imports local audio only, plays and pauses it, and removes it', async () => {

@@ -4,6 +4,7 @@ import {
   parseLrc,
   ValidationError,
   type Id,
+  type IdGenerator,
   type ReferenceTrack,
   type SongRepository,
   type Clock,
@@ -29,20 +30,22 @@ export interface ImportReferenceTrackResult {
   track: ReferenceTrack
   unmatchedLrcCount: number
   unmatchedSongCount: number
+  lyricsImported: boolean
 }
 
 export interface ImportReferenceTrackDeps {
   repo: SongRepository
+  ids: IdGenerator
   clock: Clock
 }
 
-export function createImportReferenceTrack({ repo, clock }: ImportReferenceTrackDeps) {
+export function createImportReferenceTrack({ repo, ids, clock }: ImportReferenceTrackDeps) {
   return async ({
     songId,
     audio,
     lrcText,
   }: ImportReferenceTrackInput): Promise<ImportReferenceTrackResult> => {
-    const song = await repo.getSong(songId)
+    let song = await repo.getSong(songId)
     if (!song) throw new NotFoundError('Song', songId)
 
     if (!audio.fileName.trim()) throw new ValidationError('音频文件缺少文件名。')
@@ -62,12 +65,24 @@ export function createImportReferenceTrack({ repo, clock }: ImportReferenceTrack
     let lineTimings: ReferenceTrack['lineTimings'] = []
     let unmatchedLrcCount = 0
     let unmatchedSongCount = song.lines.length
+    let lyricsImported = false
 
     if (normalizedLrc) {
       const parsed = parseLrc(normalizedLrc)
       if (parsed.lines.length === 0) {
         throw new ValidationError('LRC 中没有可识别的时间戳，请检查文件格式。')
       }
+
+      if (song.lines.length === 0) {
+        const lyricsText = parsed.lines.map((line) => line.text).join('\n')
+        const lines = lyricsText
+          .split('\n')
+          .map((text, index) => ({ id: ids.newId(), index, text }))
+        song = { ...song, lyricsText, lines, updatedAt: clock.now() }
+        await repo.saveSong(song)
+        lyricsImported = true
+      }
+
       const alignment = alignLrcToLyricLines(song.lines, parsed.lines)
       lineTimings = alignment.timings
       unmatchedLrcCount = alignment.unmatchedLrcCount
@@ -92,7 +107,7 @@ export function createImportReferenceTrack({ repo, clock }: ImportReferenceTrack
     }
 
     await repo.putReferenceTrack(track)
-    return { track, unmatchedLrcCount, unmatchedSongCount }
+    return { track, unmatchedLrcCount, unmatchedSongCount, lyricsImported }
   }
 }
 

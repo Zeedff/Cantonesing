@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-13
+goal: Make LRC the primary lyrics source for new songs while preserving manual
+  editing.
