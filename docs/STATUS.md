@@ -1,6 +1,6 @@
 # CantoneSing Status
 
-- 当前里程碑：**v0.6.0 已发布** — 共享歌曲工作区：原曲跨模式播放、数据缓存、后台 mini bar 通过验收
+- 当前里程碑：**v0.7.0 已发布** — 标题建歌、手写歌词、LRC 自动歌词与 Android shell 通过验收
 - 约束：代码/UI/行为改动必须在同一提交更新相关文档（`AGENTS.md` 的 “Documentation follows code”）。
 - UI/动效 skills：用户级插件 `emil@emilkowalski` 1.0.0（MIT，22 skills，`/emil:*`；无 hooks/MCP/agents）。新会话重启后可用。
 - 页面与叫法基准：`docs/UI_MAP.md`（歌曲库页 → “进入练习” → 歌曲工作区顶部“逐句跟读 / 原曲跟唱” tabs；避免“学习页”“跟原曲页”“整段录制页”等旧叫法）
@@ -39,7 +39,7 @@
   - 所有音频继续只存本机；界面提示戴耳机，避免外放串音
 - 验证：
   - `pnpm verify` 通过：typecheck + lint + **139 tests** + dependency-cruiser + build
-  - `pnpm check:spec` 通过（无活动 change；11 个主 specs）
+  - `pnpm check:spec` 通过（无活动 change；12 个主 specs）
 - 下一步：
   - 用户继续真实使用；如有间距/录音/滚动摩擦，按契约开 `polish-*` change
   - 下一阶段：移动端准备已启动（Capacitor shell）；原生构建需先提供 JDK 21 + Android SDK
@@ -47,7 +47,7 @@
 - 阻塞/需要用户：
   - Azure key + region（可选）
 - 最近验证：`pnpm verify`（139 tests）与 `pnpm check:spec` 通过，2026-12-13
-- 活动 OpenSpec change：`lyrics-from-lrc`（标题建歌、手写歌词、LRC 自动歌词；APK 已重建并推送到手机）
-- 移动端：本机已装 JDK 21 + Android SDK 36 + Gradle 8.14.3；debug APK 已重建并推送到手机 Download，待手动覆盖安装与真机验收
-- 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`、`rename-practice-pages`、`peer-practice-pages`、`song-workspace-tabs`、`workspace-chrome`、`polish-lyrics-notebook`、`reference-char-pronunciation`、`workspace-data-cache`、`shared-reference-player`、`mobile-foundation`
+- 活动 OpenSpec change：无
+- 移动端：本机已装 JDK 21 + Android SDK 36 + Gradle 8.14.3；debug APK v0.7.0 已重建并推送到手机 Download，待手动覆盖安装与真机验收
+- 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`、`rename-practice-pages`、`peer-practice-pages`、`song-workspace-tabs`、`workspace-chrome`、`polish-lyrics-notebook`、`reference-char-pronunciation`、`workspace-data-cache`、`shared-reference-player`、`mobile-foundation`、`lyrics-from-lrc`
 - 已知限制：原曲后台播放依赖独立播放器；跟唱 take 播放/录音仍随原曲跟唱页卸载；双 HTMLAudio 有毫秒级偏差；外放会把原声收进麦克风（建议耳机）；不做音准比对、不导出跟唱混音；旧独立整段录音/导出已退役但旧数据保留；Safari/iOS 的 Ogg Opus 待适配

@@ -26,12 +26,17 @@ The library SHALL list each song's title, line count, recorded-line count, and l
 
 ### Requirement: Create song dialog validates and navigates
 
-The create dialog SHALL require a title and non-empty lyrics, show the parsed line count, and navigate to the new song after creation.
+The create dialog SHALL require a title only, SHALL NOT render a lyrics field, and SHALL navigate to the new song after creation.
 
 #### Scenario: Create from sample lyrics
 
-- **WHEN** the user chooses “使用示例歌词” and submits the pre-filled form
-- **THEN** a song is created and the app navigates to its study page
+- **WHEN** the user chooses “使用示例歌词” and submits the pre-filled title
+- **THEN** a song is created with the sample lyrics and the app navigates to its study page
+
+#### Scenario: Title only
+
+- **WHEN** the user enters a title and submits
+- **THEN** a song is created with no lyric lines and the app navigates to its study page
 
 #### Scenario: Missing title
 

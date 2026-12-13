@@ -4,10 +4,11 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-13
+
 ### Added
 
 - Title-only song creation, manual lyrics entry/editing in the workspace, and automatic lyrics generation from an LRC imported into an empty song.
-
 - Scaffold a Capacitor 8 Android shell with microphone permissions, hardware-back handling, mobile build scripts, and a device verification guide. A debug APK builds with the local JDK 21/Android SDK toolchain; device verification is still pending.
 
 ## [0.6.0] - 2026-12-13
