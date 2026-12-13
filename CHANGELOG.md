@@ -4,10 +4,11 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-13
+
 ### Changed
 
 - Keep the original reference track playing when switching to 逐句跟读, with a compact background player and a dedicated playback lane.
-
 - Cache the current song's `StudyView` and reference track across mode switches; returning to a mode reuses loaded data instead of reading IndexedDB/dictionary again.
 
 ## [0.5.3] - 2026-12-13
