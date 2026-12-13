@@ -4,12 +4,14 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-13
+
 ### Changed
 
 - Polish the library into a compact songbook and the lyrics into continuous paper sheets; song titles use a serif display face, per-line card chrome is removed, and hover styles are gated to hover-capable devices.
-
 - Slim the song-workspace sticky header, move 原曲跟唱 playback/take controls into a bottom dock, add a shared more menu for pronunciation settings and clearing recordings, and lock mode tabs while recording.
 - Add mobile viewport/theme-color/touch basics and larger range/error hit areas.
+- Align the 逐句跟读 and 原曲跟唱 song-title sizes and move the recorded-line count to the right of the progress bar.
 
 ## [0.5.1] - 2026-12-13
 

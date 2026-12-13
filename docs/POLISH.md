@@ -43,6 +43,17 @@ Real-use feedback rounds. Every round becomes a small `polish-*` OpenSpec change
 - Verification: 55 tests and `pnpm verify`; user confirmation pending.
 - Status: 完成（用户决定先不调音色；Azure 实测延后，UI 已说明离线男声限制）。
 
+
+## Round P5 — Workspace chrome + lyric notebook
+
+- Date: 2026-12-13
+- Feedback (user): 允许对当前 UI/UX 大改；重点是顶部控件过厚、设置/清除埋在正文、歌词被卡片和说明压下去。
+- Intent: slim the workspace, keep music controls reachable, and make the lyric surface feel like a notebook rather than a stack of cards.
+- Change: slim sticky header + bottom playback dock + more menu (settings/clear) + tab recording lock; compact library shelf, flat songbook rows, serif display titles, continuous lyric sheets, hover gating; equal workspace title sizes and progress count beside the bar.
+- Verification: `pnpm verify` + 123 tests, `pnpm check:spec`; user unified acceptance.
+- Status: 完成（用户“验收通过”）。
+- Next: cross-tab playback continuity (architecture) or pitch comparison.
+
 ## Round template
 
 - Date:
