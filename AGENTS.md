@@ -4,7 +4,7 @@ This file is the **single source of truth** for how this repository is built and
 
 ## Product
 
-CantoneSing is a local-first Cantonese song learning app. Users paste lyrics, see per-character Jyutping with tone numbers, record/play back their pronunciation line by line, and can hear a standard reference: offline syllable audio per character and optional Azure natural speech per line. A future phase adds pitch comparison and mobile packaging.
+CantoneSing is a local-first Cantonese song learning app. Users paste lyrics, see per-character Jyutping with tone numbers, record/play back their pronunciation line by line, and can hear a standard reference: offline syllable audio per character and optional Azure natural speech per line. A future phase adds pitch comparison. A Capacitor Android shell is scaffolded for mobile packaging; native builds require JDK/Android SDK and device verification.
 
 **Current scope (v0.5):** plain-text lyrics (one line per line), per-character Jyutping, per-line record/playback/re-record/delete, standard pronunciation reference (offline jyutnet + optional Azure), local persistence, responsive browser UI, one user-imported local reference track per song with an optional LRC timeline, full/per-line vocal takes played as a separate layer over that reference, per-line standard pronunciation on the 原曲跟唱 page, and full/per-line takes recorded over that reference. The two practice pages are named 逐句跟读 and 原曲跟唱. The standalone full-recording page and its export UI are retired.
 
@@ -28,6 +28,8 @@ CantoneSing is a local-first Cantonese song learning app. Users paste lyrics, se
 | `pnpm check:arch` | dependency-cruiser layer guard |
 | `pnpm check:spec` | OpenSpec structural validation (active changes) |
 | `pnpm verify` | typecheck + lint + test + arch + build; run before every milestone commit |
+| `pnpm mobile:sync` | Build web assets and sync the Capacitor Android project |
+| `pnpm mobile:open` / `pnpm mobile:run` | Open Android Studio / run on a connected device |
 
 Do not upgrade TypeScript to 7.x: `typescript-eslint` currently supports `<6.1`. TypeScript is pinned to 5.9.x.
 
@@ -56,6 +58,8 @@ See `docs/adr/0001-layered-architecture.md` for rationale.
 ## Directory map
 
 ```text
+android/       Capacitor 8 Android shell (generated native source; web assets/build outputs ignored)
+capacitor.config.ts  Capacitor app id/webDir/scheme
 src/
   domain/       model, pure functions, ports (repository, dictionary, recorder, playback, pitch)
   application/  use cases + DTOs + AppServices interface
@@ -155,6 +159,7 @@ If the user reports real-use friction, handle it through a `polish-*` change bef
 ## Known constraints and risks
 
 - Runtime is Firefox 130 on Ubuntu/Wayland. Verify microphone passthrough in the VM; fall back to a host browser via SSH port forwarding if needed.
+- Mobile: Capacitor 8 targets Android; Capacitor 9 requires Node 24. Native build/device test needs JDK 21 + Android SDK, not present in the current Linux/WSL environment. See `docs/MOBILE.md`.
 - WebM recordings may report `Infinity` duration until metadata tricks; use the recorder timer duration.
 - Safari/iOS will record MP4/AAC; always store the actual MIME type.
 - Jyutping is lexical (dictionary tone), not tone-sandhi-adjusted; say so in the UI legend and README.

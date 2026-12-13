@@ -4,6 +4,10 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- Scaffold a Capacitor 8 Android shell with microphone permissions, hardware-back handling, mobile build scripts, and a device verification guide. Native APK build/device test is pending JDK/Android SDK.
+
 ## [0.6.0] - 2026-12-13
 
 ### Changed

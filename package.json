@@ -15,9 +15,15 @@
     "typecheck": "tsc -b --pretty false",
     "check:arch": "depcruise src --config .dependency-cruiser.cjs --output-type err",
     "check:spec": "openspec validate --strict --all --no-interactive",
+    "mobile:sync": "pnpm build && cap sync android",
+    "mobile:open": "pnpm mobile:sync && cap open android",
+    "mobile:run": "pnpm mobile:sync && cap run android",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:arch && pnpm build"
   },
   "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.7.1",
     "idb": "8.0.4",
     "microsoft-cognitiveservices-speech-sdk": "^1.53.0",
     "react": "^19.3.1",
@@ -26,6 +32,7 @@
     "to-jyutping": "3.1.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
     "@eslint/js": "^10.0.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",

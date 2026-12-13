@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-12-13
+goal: Make CantoneSing packageable for mobile without changing the existing web
+  flows.
+skip_specs: true
