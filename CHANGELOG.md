@@ -4,6 +4,10 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- Per-character standard Jyutping playback in 原曲跟唱; the line timestamp remains the seek control.
+
 ### Fixed
 
 - Keep the workspace header stable when switching modes: title, progress, recording count, tabs, and menu render from navigation state during loading; direct loads use skeletons instead of wrong fallback titles.

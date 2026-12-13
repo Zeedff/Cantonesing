@@ -1,6 +1,7 @@
 import type { StudyView } from '@application'
 import {
   activeLineIdAt,
+  type AnnotatedChar,
   type LineTiming,
   type PickedAudioFile,
   type PickedLrcFile,
@@ -740,6 +741,26 @@ export function ReferenceTrackPage() {
     await pronunciation.playLine(line.line.id, line.line.text, syllables)
   }
 
+  async function playStandardCharacter(
+    line: StudyView['lines'][number],
+    charIndex: number,
+    char: AnnotatedChar,
+  ): Promise<void> {
+    if (busy || !char.reading) return
+    const key = `std:char:${line.line.id}:${charIndex}`
+    if (standardPlayback.activeKey === key || pronunciation.loadingKey === key) {
+      pronunciation.stop()
+      return
+    }
+    stopAllPlayback()
+    await pronunciation.playCharacter(
+      line.line.id,
+      charIndex,
+      char.char,
+      char.reading,
+    )
+  }
+
   async function confirmClearRecordings(): Promise<void> {
     if (!songId || !view || clearing || !view.recordings.length) return
 
@@ -1072,7 +1093,7 @@ export function ReferenceTrackPage() {
             ) : null}
             {track.lrcText && track.lineTimings.length > 0 ? (
               <p className={styles.hint}>
-                点击歌词可跳到该句；每句可试听原声、跟唱或重录。逐句录音会同步替换逐句跟读页的同一句录音。
+                点击汉字可听标准读音，点右侧时间跳到该句；每句可试听原声、跟唱或重录。逐句录音会同步替换逐句跟读页的同一句录音。
               </p>
             ) : null}
           </div>
@@ -1092,11 +1113,18 @@ export function ReferenceTrackPage() {
             const isRecordingLine =
               recorder.activeTarget === lineRecordingTarget(line.line.id)
             const standardKey = `std:line:${line.line.id}`
-            const isStandardActive = standardPlayback.activeKey === standardKey
-            const isStandardLoading = pronunciation.loadingKey === standardKey
+            const charPrefix = `std:char:${line.line.id}:`
+            const activeCharKey = standardPlayback.activeKey?.startsWith(charPrefix)
+              ? standardPlayback.activeKey
+              : null
+            const loadingCharKey = pronunciation.loadingKey?.startsWith(charPrefix)
+              ? pronunciation.loadingKey
+              : null
+            const isStandardLineActive = standardPlayback.activeKey === standardKey
+            const isStandardLineLoading = pronunciation.loadingKey === standardKey
+            const isStandardActive = isStandardLineActive || activeCharKey !== null
             const rowClass = [
               styles.line,
-              timing ? styles.lineClickable : '',
               isActive ? styles.lineActive : '',
               isRecordingLine ? styles.lineRecording : '',
               isStandardActive ? styles.lineStandardActive : '',
@@ -1113,56 +1141,62 @@ export function ReferenceTrackPage() {
                   else lineRefs.current.delete(line.line.id)
                 }}
               >
-                {timing ? (
-                  <button
-                    type="button"
-                    className={styles.lineSeek}
-                    aria-label={`跳到 ${formatDuration(timing.startMs)}：${line.line.text}`}
-                    aria-current={isActive ? 'true' : undefined}
-                    disabled={busy}
-                    onClick={() => seekToLine(timing)}
-                  >
-                    <span className={styles.lineIndex} aria-hidden="true">
-                      {String(lineNumber).padStart(2, '0')}
-                    </span>
-                    <span className={styles.lineText}>
-                      <JyutpingText line={line.annotation} />
-                    </span>
-                    <span className={styles.lineTime} aria-hidden="true">
+                <div className={styles.lineSeekStatic}>
+                  <span className={styles.lineIndex} aria-hidden="true">
+                    {String(lineNumber).padStart(2, '0')}
+                  </span>
+                  <span className={styles.lineText}>
+                    <JyutpingText
+                      line={line.annotation}
+                      groupLabel={`第 ${lineNumber} 句歌词逐字发音`}
+                      onPlayChar={(charIndex, char) => {
+                        void playStandardCharacter(line, charIndex, char)
+                      }}
+                      activeCharIndex={
+                        activeCharKey ? Number(activeCharKey.slice(charPrefix.length)) : null
+                      }
+                      loadingCharIndex={
+                        loadingCharKey
+                          ? Number(loadingCharKey.slice(charPrefix.length))
+                          : null
+                      }
+                      disabled={busy}
+                    />
+                  </span>
+                  {timing ? (
+                    <button
+                      type="button"
+                      className={styles.lineTimeButton}
+                      aria-label={`跳到 ${formatDuration(timing.startMs)}：${line.line.text}`}
+                      aria-current={isActive ? 'true' : undefined}
+                      disabled={busy}
+                      onClick={() => seekToLine(timing)}
+                    >
                       {formatDuration(timing.startMs)}
-                    </span>
-                  </button>
-                ) : (
-                  <div className={styles.lineSeekStatic}>
-                    <span className={styles.lineIndex} aria-hidden="true">
-                      {String(lineNumber).padStart(2, '0')}
-                    </span>
-                    <span className={styles.lineText}>
-                      <JyutpingText line={line.annotation} />
-                    </span>
-                  </div>
-                )}
+                    </button>
+                  ) : null}
+                </div>
 
                 <div className={styles.lineActions}>
                   <button
                     type="button"
-                    className={[styles.lineAction, isStandardActive ? styles.lineActionActive : '']
+                    className={[styles.lineAction, isStandardLineActive ? styles.lineActionActive : '']
                       .filter(Boolean)
                       .join(' ')}
                     aria-label={
-                      isStandardActive
+                      isStandardLineActive
                         ? `暂停第 ${lineNumber} 句标准读音`
                         : `播放第 ${lineNumber} 句标准读音`
                     }
-                    aria-pressed={isStandardActive}
-                    aria-busy={isStandardLoading}
+                    aria-pressed={isStandardLineActive}
+                    aria-busy={isStandardLineLoading}
                     title="播放这句的标准粤语读音"
-                    disabled={busy || isStandardLoading}
+                    disabled={busy || isStandardLineLoading}
                     onClick={() => {
                       void playStandardLine(line)
                     }}
                   >
-                    <Icon name={isStandardActive ? 'pause' : 'speaker'} size={16} />
+                    <Icon name={isStandardLineActive ? 'pause' : 'speaker'} size={16} />
                     标准
                   </button>
 

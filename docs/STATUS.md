@@ -20,6 +20,7 @@
   - 修复模式切换时顶部栏刷新：标题、进度、录音数、tabs、菜单通过导航状态在 loading 阶段直接渲染；直接打开用骨架代替错误 fallback
   - 两个模式的 tabs 位置统一：顶部行 → tabs →（仅逐句跟读）进度行
   - 原曲跟唱底部 dock 改为桌面一行左右分栏：左侧原曲播放状态，右侧跟唱/录音控制；窄屏堆叠
+  - 原曲跟唱支持点击汉字播放标准粤拼读音；右侧时间按钮保留跳转到该句
   - 歌曲库每张卡只有一个“进入练习”；进入后顶部用“逐句跟读｜原曲跟唱”tabs 切换，两种模式共享歌曲标题并返回歌曲库
   - 歌曲库/歌词视觉：紧凑书架头、平铺 songbook 行、衬线标题、连续歌词纸面 sheet；tone colors 保留为数据层
   - 工作区顶栏瘦身：tabs + 歌名 + 更多菜单；原曲播放器/跟唱控制移到页面底部 dock
@@ -32,7 +33,7 @@
   - 新端口 `LayeredPlayback` + 双 HTMLAudio 适配器；单活动播放由 UI 协调
   - 所有音频继续只存本机；界面提示戴耳机，避免外放串音
 - 验证：
-  - `pnpm verify` 通过：typecheck + lint + **125 tests** + dependency-cruiser + build
+  - `pnpm verify` 通过：typecheck + lint + **126 tests** + dependency-cruiser + build
   - `pnpm check:spec` 通过（无活动 change；10 个主 specs）
 - 下一步：
   - 用户继续真实使用；如有间距/录音/滚动摩擦，按契约开 `polish-*` change
@@ -40,7 +41,7 @@
   - Azure key + region 可在以后再实测
 - 阻塞/需要用户：
   - Azure key + region（可选）
-- 最近验证：`pnpm verify`（125 tests）与 `pnpm check:spec` 通过，2026-12-13
-- 活动 OpenSpec change：无
+- 最近验证：`pnpm verify`（126 tests）与 `pnpm check:spec` 通过，2026-12-13
+- 活动 OpenSpec change：`reference-char-pronunciation`
 - 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`、`rename-practice-pages`、`peer-practice-pages`、`song-workspace-tabs`、`workspace-chrome`、`polish-lyrics-notebook`
 - 已知限制：双 HTMLAudio 有毫秒级偏差；外放会把原声收进麦克风（建议耳机）；不做音准比对、不导出跟唱混音；旧独立整段录音/导出已退役但旧数据保留；Safari/iOS 的 Ogg Opus 待适配

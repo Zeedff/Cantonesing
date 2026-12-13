@@ -183,6 +183,27 @@ describe('ReferenceTrackPage', () => {
     ).toBeDisabled()
   })
 
+  it('plays a single character standard reading in 原曲跟唱', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const user = userEvent.setup()
+
+    renderPage(services, songId)
+    await screen.findByRole('heading', { name: '测试歌曲' })
+    const character = await screen.findByRole('button', {
+      name: '播放「銀」的读音 ngan4',
+    })
+    await user.click(character)
+
+    expect(services.pronunciationSource.targets.at(-1)).toMatchObject({
+      kind: 'character',
+      char: '銀',
+      reading: 'ngan4',
+    })
+    expect(services.pronunciationPlayer.lastPlayed).not.toBeNull()
+    expect(character).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('plays a line in standard pronunciation without requiring a reference track', async () => {
     const services = createTestServices(dictionary())
     const songId = await seedSong(services)
@@ -552,7 +573,7 @@ describe('ReferenceTrackPage', () => {
     await user.click(screen.getByRole('button', { name: '保存参考音' }))
 
     expect(await screen.findByText(/有 1 行 LRC 未能与歌词对应/)).toBeInTheDocument()
-    expect(screen.getByText(/粤拼：ngan4 hong4/)).toBeInTheDocument()
-    expect(screen.getByText(/粤拼：hang4 zau2/)).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: '第 1 句歌词逐字发音' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: '第 2 句歌词逐字发音' })).toBeInTheDocument()
   })
 })
