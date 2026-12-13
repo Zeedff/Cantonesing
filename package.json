@@ -1,7 +1,7 @@
 {
   "name": "cantonesing",
   "private": true,
-  "version": "0.5.2",
+  "version": "0.5.3",
   "type": "module",
   "scripts": {
     "start": "node scripts/start.mjs",

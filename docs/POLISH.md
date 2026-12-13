@@ -54,6 +54,17 @@ Real-use feedback rounds. Every round becomes a small `polish-*` OpenSpec change
 - Status: 完成（用户“验收通过”）。
 - Next: cross-tab playback continuity (architecture) or pitch comparison.
 
+
+## Round P6 — Workspace transitions, dock split, character reading
+
+- Date: 2026-12-13
+- Feedback (user): 切换模式时歌名/topbar 会闪、tabs 位置不一致、原曲跟唱底部栏过高，并希望点击歌词汉字听标准音。
+- Intent: eliminate top-bar remount flashes, align the two mode headers, split the dock into playback/recording columns, and bring per-character standard reading to 原曲跟唱.
+- Change: navigation state carries title/progress/recording count; both loading headers render full chrome; mode tabs moved to the same row order; desktop dock split left playback / right recording; `JyutpingText` per-character playback plus timestamp seek and standard button before lyrics.
+- Verification: `pnpm verify` + 126 tests, `pnpm check:spec`; user unified acceptance.
+- Status: 完成（用户“验收通过”）。
+- Next: shared workspace playback continuity or pitch comparison.
+
 ## Round template
 
 - Date:

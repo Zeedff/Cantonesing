@@ -4,6 +4,8 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-13
+
 ### Added
 
 - Per-character standard Jyutping playback in 原曲跟唱; the line timestamp remains the seek control, and the whole-line standard button now sits before the lyrics like 逐句跟读.
