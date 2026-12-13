@@ -53,7 +53,7 @@
   - `pnpm verify` 通过：version + typecheck + lint + **140 tests** + dependency-cruiser + build
   - `pnpm check:spec` 通过（活动 change `v0.8-distribution`；12 个主 specs，共 13 项）
 - 下一步：
-  - 配置 GitHub/Gitee 推送认证，推送 main + tags；配置 GitHub Actions 签名 secrets
+  - 配置 GitHub/Gitee 推送认证，推送 master + tags；配置 GitHub Actions 签名 secrets
   - 真机安装签名 APK，按 `docs/MOBILE.md` 清单验收
   - 发布 v0.8.0：GitHub Release + Gitee Release + 下载页；归档 `v0.8-distribution`
   - 之后回到真实使用打磨（`polish-*`），再考虑功能

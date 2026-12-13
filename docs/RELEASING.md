@@ -75,7 +75,7 @@ Required repository secrets:
 Release flow:
 
 ```bash
-git push origin main
+git push origin master
 git push origin v0.8.0
 ```
 
@@ -87,7 +87,7 @@ Gitee requires a real-name-verified account for public repositories. Mirror manu
 
 ```bash
 git remote add gitee git@gitee.com:zeedff/cantone-sing.git
-git push gitee main --tags
+git push gitee master --tags
 ```
 
 Then create a Gitee Release for the same tag and upload the same `cantonesing-<version>.apk` and `SHA256SUMS.txt`. Do not rebuild for Gitee: the checksum must match GitHub.

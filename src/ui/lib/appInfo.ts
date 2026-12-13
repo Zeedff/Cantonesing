@@ -1,6 +1,6 @@
 // Public repository and policy links shown in the library footer.
 export const GITHUB_REPO_URL = 'https://github.com/Zeedff/Cantonesing'
 
-export const PRIVACY_POLICY_URL = `${GITHUB_REPO_URL}/blob/main/PRIVACY.md`
+export const PRIVACY_POLICY_URL = `${GITHUB_REPO_URL}/blob/master/PRIVACY.md`
 
 export const APP_VERSION = __APP_VERSION__
