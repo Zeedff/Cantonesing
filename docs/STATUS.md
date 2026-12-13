@@ -35,7 +35,7 @@
   - 所有音频继续只存本机；界面提示戴耳机，避免外放串音
 - 验证：
   - `pnpm verify` 通过：typecheck + lint + **126 tests** + dependency-cruiser + build
-  - `pnpm check:spec` 通过（无活动 change；10 个主 specs）
+  - `pnpm check:spec` 通过（无活动 change；11 个主 specs）
 - 下一步：
   - 用户继续真实使用；如有间距/录音/滚动摩擦，按契约开 `polish-*` change
   - 下一阶段可选：音准比对（复用 `LineTiming`）或移动端准备
