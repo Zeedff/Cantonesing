@@ -481,7 +481,7 @@
 
 .lineSeekStatic {
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  grid-template-columns: 2rem 44px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
   width: 100%;
@@ -493,6 +493,37 @@
   color: inherit;
   font: inherit;
   text-align: left;
+}
+
+.lineStandardButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 28%, var(--color-outline));
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.lineStandardButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.lineStandardButtonActive {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.lineStandardLoading {
+  animation: lineStandardPulse 0.9s ease-in-out infinite;
+}
+
+@keyframes lineStandardPulse {
+  50% {
+    opacity: 0.45;
+  }
 }
 
 .lineIndex {
@@ -557,12 +588,6 @@
 
 .lineRecordAction {
   border-color: color-mix(in srgb, var(--color-primary) 28%, var(--color-outline));
-  color: var(--color-primary);
-}
-
-.lineActionActive {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
   color: var(--color-primary);
 }
 
@@ -747,13 +772,13 @@
   }
 
   .lineSeekStatic {
-    grid-template-columns: 1.6rem minmax(0, 1fr);
+    grid-template-columns: 1.6rem 44px minmax(0, 1fr);
     gap: var(--space-1) var(--space-2);
     padding: var(--space-3) 0 var(--space-1);
   }
 
   .lineTimeButton {
-    grid-column: 2;
+    grid-column: 3;
     justify-self: start;
   }
 
@@ -792,5 +817,11 @@
   .lineAction:hover:not(:disabled) {
     border-color: var(--color-primary);
     color: var(--color-primary);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lineStandardButton:hover:not(:disabled) {
+    background: var(--color-primary-soft);
   }
 }

@@ -193,6 +193,10 @@ describe('ReferenceTrackPage', () => {
     const character = await screen.findByRole('button', {
       name: '播放「銀」的读音 ngan4',
     })
+    const lineStandard = screen.getByRole('button', { name: '播放第 1 句标准读音' })
+    expect(
+      lineStandard.compareDocumentPosition(character) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
     await user.click(character)
 
     expect(services.pronunciationSource.targets.at(-1)).toMatchObject({

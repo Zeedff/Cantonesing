@@ -1145,6 +1145,33 @@ export function ReferenceTrackPage() {
                   <span className={styles.lineIndex} aria-hidden="true">
                     {String(lineNumber).padStart(2, '0')}
                   </span>
+                  <button
+                    type="button"
+                    className={[
+                      styles.lineStandardButton,
+                      isStandardLineActive ? styles.lineStandardButtonActive : '',
+                      isStandardLineLoading ? styles.lineStandardLoading : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    aria-label={
+                      isStandardLineActive
+                        ? `暂停第 ${lineNumber} 句标准读音`
+                        : `播放第 ${lineNumber} 句标准读音`
+                    }
+                    aria-pressed={isStandardLineActive}
+                    aria-busy={isStandardLineLoading}
+                    title="播放这句的标准粤语读音"
+                    disabled={busy || isStandardLineLoading}
+                    onClick={() => {
+                      void playStandardLine(line)
+                    }}
+                  >
+                    <Icon
+                      name={isStandardLineActive ? 'pause' : 'speaker'}
+                      size={18}
+                    />
+                  </button>
                   <span className={styles.lineText}>
                     <JyutpingText
                       line={line.annotation}
@@ -1177,31 +1204,8 @@ export function ReferenceTrackPage() {
                   ) : null}
                 </div>
 
-                <div className={styles.lineActions}>
-                  <button
-                    type="button"
-                    className={[styles.lineAction, isStandardLineActive ? styles.lineActionActive : '']
-                      .filter(Boolean)
-                      .join(' ')}
-                    aria-label={
-                      isStandardLineActive
-                        ? `暂停第 ${lineNumber} 句标准读音`
-                        : `播放第 ${lineNumber} 句标准读音`
-                    }
-                    aria-pressed={isStandardLineActive}
-                    aria-busy={isStandardLineLoading}
-                    title="播放这句的标准粤语读音"
-                    disabled={busy || isStandardLineLoading}
-                    onClick={() => {
-                      void playStandardLine(line)
-                    }}
-                  >
-                    <Icon name={isStandardLineActive ? 'pause' : 'speaker'} size={16} />
-                    标准
-                  </button>
-
-                  {timing ? (
-                    <>
+                {timing ? (
+                  <div className={styles.lineActions}>
                       <button
                         type="button"
                         className={styles.lineAction}
@@ -1250,9 +1254,8 @@ export function ReferenceTrackPage() {
                         </span>
                       ) : null}
                       {isRecordingLine ? <span className={styles.liveBadge}>录音中</span> : null}
-                    </>
-                  ) : null}
-                </div>
+                  </div>
+                ) : null}
               </article>
             )
           })}
