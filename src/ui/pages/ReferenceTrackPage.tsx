@@ -1237,91 +1237,92 @@ export function ReferenceTrackPage() {
       {track ? (
         <div ref={dockRef} className={styles.dock}>
           <div className={styles.dockInner}>
-              <div className={styles.player} role="group" aria-label="原曲播放控制">
-                <div className={styles.playerMain}>
-                  <span
-                    className={[styles.disc, playback.isPlaying ? styles.discPlaying : '']
-                      .filter(Boolean)
-                      .join(' ')}
-                    aria-hidden="true"
-                  >
-                    <Icon name="disc" size={24} />
-                  </span>
+            <div className={styles.player} role="group" aria-label="原曲播放控制">
+              <div className={styles.playerMain}>
+                <span
+                  className={[styles.disc, playback.isPlaying ? styles.discPlaying : '']
+                    .filter(Boolean)
+                    .join(' ')}
+                  aria-hidden="true"
+                >
+                  <Icon name="disc" size={24} />
+                </span>
 
-                  <button
-                    type="button"
-                    className={styles.playButton}
-                    aria-label={playback.isPlaying ? '暂停原曲' : '播放原曲'}
-                    disabled={busy}
-                    onClick={() => {
-                      void togglePlayback()
-                    }}
-                  >
-                    <Icon name={playback.isPlaying ? 'pause' : 'play'} size={22} />
-                  </button>
+                <button
+                  type="button"
+                  className={styles.playButton}
+                  aria-label={playback.isPlaying ? '暂停原曲' : '播放原曲'}
+                  disabled={busy}
+                  onClick={() => {
+                    void togglePlayback()
+                  }}
+                >
+                  <Icon name={playback.isPlaying ? 'pause' : 'play'} size={22} />
+                </button>
 
-                  <div className={styles.trackInfo}>
-                    <p className={styles.fileName} title={track.fileName}>
-                      {track.fileName}
-                    </p>
-                    <p className={styles.trackMeta}>
-                      {track.lrcText
-                        ? `LRC ${track.lineTimings.length} / ${view?.lines.length ?? 0} 句可高亮`
-                        : '仅音频，未导入 LRC'}
-                    </p>
-                  </div>
-
-                  <p className={styles.time} aria-live="off">
-                    {formatDuration(playback.currentTimeMs)}
-                    <span aria-hidden="true"> / </span>
-                    <span className="sr-only">总时长 </span>
-                    {playback.durationMs ? formatDuration(playback.durationMs) : '--:--'}
+                <div className={styles.trackInfo}>
+                  <p className={styles.fileName} title={track.fileName}>
+                    {track.fileName}
                   </p>
-
-                  <div className={styles.playerActions}>
-                    <button
-                      type="button"
-                      className={styles.quietButton}
-                      aria-label="替换音频"
-                      disabled={busy}
-                      onClick={() => {
-                        setActionError(null)
-                        setSaveNotice(null)
-                        resetImportDraft()
-                        setImportOpen(true)
-                      }}
-                    >
-                      替换
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.quietButton}
-                      aria-label="移除参考音"
-                      disabled={busy}
-                      onClick={() => setRemoveOpen(true)}
-                    >
-                      移除
-                    </button>
-                  </div>
+                  <p className={styles.trackMeta}>
+                    {track.lrcText
+                      ? `LRC ${track.lineTimings.length} / ${view?.lines.length ?? 0} 句可高亮`
+                      : '仅音频，未导入 LRC'}
+                  </p>
                 </div>
 
-                <input
-                  className={styles.seek}
-                  style={seekStyle}
-                  type="range"
-                  min={0}
-                  max={originalDurationMs > 0 ? originalDurationMs : 1}
-                  step={100}
-                  value={Math.min(playback.currentTimeMs, originalDurationMs > 0 ? originalDurationMs : 1)}
-                  disabled={originalDurationMs <= 0 || busy}
-                  aria-label="原曲播放进度"
-                  aria-valuetext={`${formatDuration(playback.currentTimeMs)}${
-                    playback.durationMs ? `，共 ${formatDuration(playback.durationMs)}` : ''
-                  }`}
-                  onChange={(event) => seekTo(Number(event.target.value))}
-                />
+                <p className={styles.time} aria-live="off">
+                  {formatDuration(playback.currentTimeMs)}
+                  <span aria-hidden="true"> / </span>
+                  <span className="sr-only">总时长 </span>
+                  {playback.durationMs ? formatDuration(playback.durationMs) : '--:--'}
+                </p>
+
+                <div className={styles.playerActions}>
+                  <button
+                    type="button"
+                    className={styles.quietButton}
+                    aria-label="替换音频"
+                    disabled={busy}
+                    onClick={() => {
+                      setActionError(null)
+                      setSaveNotice(null)
+                      resetImportDraft()
+                      setImportOpen(true)
+                    }}
+                  >
+                    替换
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.quietButton}
+                    aria-label="移除参考音"
+                    disabled={busy}
+                    onClick={() => setRemoveOpen(true)}
+                  >
+                    移除
+                  </button>
+                </div>
               </div>
 
+              <input
+                className={styles.seek}
+                style={seekStyle}
+                type="range"
+                min={0}
+                max={originalDurationMs > 0 ? originalDurationMs : 1}
+                step={100}
+                value={Math.min(playback.currentTimeMs, originalDurationMs > 0 ? originalDurationMs : 1)}
+                disabled={originalDurationMs <= 0 || busy}
+                aria-label="原曲播放进度"
+                aria-valuetext={`${formatDuration(playback.currentTimeMs)}${
+                  playback.durationMs ? `，共 ${formatDuration(playback.durationMs)}` : ''
+                }`}
+                onChange={(event) => seekTo(Number(event.target.value))}
+              />
+            </div>
+
+            <div className={styles.dockControls}>
               <ReferenceTakeBar
                 fullTake={fullTake}
                 activeTake={activeSummary}
@@ -1355,6 +1356,7 @@ export function ReferenceTrackPage() {
                 onReRecordFull={requestFullRecording}
                 onDeleteFull={() => setDeleteFullOpen(true)}
               />
+            </div>
           </div>
         </div>
       ) : null}
