@@ -2,7 +2,7 @@
 
 ## Status
 
-The Capacitor 8 Android shell is scaffolded in `android/`. The web app and native project can be synced here, but this Linux/WSL environment has **no Java or Android SDK**, so a Gradle build/APK and device test are not yet verified.
+The Capacitor 8 Android shell is scaffolded in `android/`. A debug APK has been built with a locally installed JDK 21 + Android SDK 36 + Gradle 8.14.3. No Android device/emulator was attached, so the device checklist below is still pending.
 
 ## Prerequisites
 
@@ -16,11 +16,22 @@ The Capacitor 8 Android shell is scaffolded in `android/`. The web app and nativ
 
 ```bash
 pnpm mobile:sync    # build web assets + cap sync android
+pnpm mobile:apk     # sync + assembleDebug (requires JDK/Android SDK on PATH)
 pnpm mobile:open    # sync + open Android Studio
 pnpm mobile:run     # sync + install/run on a connected device
 ```
 
 The generated `android/` project is source. Build outputs, `.gradle`, `local.properties`, copied web assets, and keystores are ignored or must never be committed.
+
+## Local toolchain used here
+
+- JDK 21: `~/.local/share/cantonesing-mobile/jdk-21`
+- Android SDK 36: `~/.local/share/cantonesing-mobile/android-sdk`
+- Gradle 8.14.3: `~/.local/share/cantonesing-mobile/gradle-8.14.3`
+- Mirrors: TUNA (JDK), Tencent (Android SDK/Gradle), Aliyun Maven init script
+- Debug APK: `android/app/build/outputs/apk/debug/app-debug.apk` (ignored by git)
+
+A Gradle/Android Studio on another machine can use the same `mobile:sync` output; set `JAVA_HOME`/`ANDROID_HOME` (or `sdk.dir` in `local.properties`) first.
 
 ## Permissions and native behavior
 

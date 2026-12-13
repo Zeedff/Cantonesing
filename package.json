@@ -16,6 +16,7 @@
     "check:arch": "depcruise src --config .dependency-cruiser.cjs --output-type err",
     "check:spec": "openspec validate --strict --all --no-interactive",
     "mobile:sync": "pnpm build && cap sync android",
+    "mobile:apk": "pnpm mobile:sync && cd android && ./gradlew assembleDebug",
     "mobile:open": "pnpm mobile:sync && cap open android",
     "mobile:run": "pnpm mobile:sync && cap run android",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:arch && pnpm build"

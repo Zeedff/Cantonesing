@@ -29,6 +29,7 @@ CantoneSing is a local-first Cantonese song learning app. Users paste lyrics, se
 | `pnpm check:spec` | OpenSpec structural validation (active changes) |
 | `pnpm verify` | typecheck + lint + test + arch + build; run before every milestone commit |
 | `pnpm mobile:sync` | Build web assets and sync the Capacitor Android project |
+| `pnpm mobile:apk` | Sync and assemble a debug APK (requires JDK/Android SDK on PATH) |
 | `pnpm mobile:open` / `pnpm mobile:run` | Open Android Studio / run on a connected device |
 
 Do not upgrade TypeScript to 7.x: `typescript-eslint` currently supports `<6.1`. TypeScript is pinned to 5.9.x.
@@ -159,7 +160,7 @@ If the user reports real-use friction, handle it through a `polish-*` change bef
 ## Known constraints and risks
 
 - Runtime is Firefox 130 on Ubuntu/Wayland. Verify microphone passthrough in the VM; fall back to a host browser via SSH port forwarding if needed.
-- Mobile: Capacitor 8 targets Android; Capacitor 9 requires Node 24. Native build/device test needs JDK 21 + Android SDK, not present in the current Linux/WSL environment. See `docs/MOBILE.md`.
+- Mobile: Capacitor 8 targets Android; Capacitor 9 requires Node 24. A local JDK 21 + Android SDK 36 + Gradle 8.14.3 toolchain is installed under `~/.local/share/cantonesing-mobile`; a debug APK builds. Device testing still needs a connected device/emulator. See `docs/MOBILE.md`.
 - WebM recordings may report `Infinity` duration until metadata tricks; use the recorder timer duration.
 - Safari/iOS will record MP4/AAC; always store the actual MIME type.
 - Jyutping is lexical (dictionary tone), not tone-sandhi-adjusted; say so in the UI legend and README.

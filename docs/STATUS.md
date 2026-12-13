@@ -23,7 +23,7 @@
   - 原曲跟唱支持点击汉字播放标准粤拼读音；右侧时间按钮保留跳转到该句
   - 原曲跟唱整句“标准”按钮移到歌词前方，与逐句跟读布局一致
   - 当前歌曲 workspace 数据缓存：Switching tabs reuses loaded StudyView/reference track；首次/显式 reload/变更后更新缓存，删除歌曲时清理
-  - Capacitor 8 Android shell：`android/`、麦克风/音频权限、`allowBackup=false`、硬件返回键、mobile scripts、`docs/MOBILE.md`；原生构建待 JDK/Android SDK
+  - Capacitor 8 Android shell (JDK/SDK/Gradle 国内镜像工具链已装在用户目录；debug APK 已构建，无设备测试)：`android/`、麦克风/音频权限、`allowBackup=false`、硬件返回键、mobile scripts、`docs/MOBILE.md`；原生构建待 JDK/Android SDK
   - 原曲播放器提升到共享路由 layout + 独立 referencePlayback 播放器；从原曲跟唱切到逐句跟读时继续播放，并显示底部 mini bar；逐句录音/标准音前停止原曲
   - 歌曲库每张卡只有一个“进入练习”；进入后顶部用“逐句跟读｜原曲跟唱”tabs 切换，两种模式共享歌曲标题并返回歌曲库
   - 歌曲库/歌词视觉：紧凑书架头、平铺 songbook 行、衬线标题、连续歌词纸面 sheet；tone colors 保留为数据层
@@ -47,6 +47,6 @@
   - Azure key + region（可选）
 - 最近验证：`pnpm verify`（130 tests）与 `pnpm check:spec` 通过，2026-12-13
 - 活动 OpenSpec change：`mobile-foundation`（Capacitor Android scaffold + WebView 适配；原生 APK 构建/设备测试待 SDK）
-- 移动端阻塞：需要 JDK 21、Android SDK 36、Android Studio/设备；当前环境无 Java/SDK
+- 移动端阻塞：本机已装 JDK 21 + Android SDK 36 + Gradle 8.14.3；还需要连接 Android 设备/模拟器做真机验收
 - 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`、`rename-practice-pages`、`peer-practice-pages`、`song-workspace-tabs`、`workspace-chrome`、`polish-lyrics-notebook`、`reference-char-pronunciation`、`workspace-data-cache`、`shared-reference-player`
 - 已知限制：原曲后台播放依赖独立播放器；跟唱 take 播放/录音仍随原曲跟唱页卸载；双 HTMLAudio 有毫秒级偏差；外放会把原声收进麦克风（建议耳机）；不做音准比对、不导出跟唱混音；旧独立整段录音/导出已退役但旧数据保留；Safari/iOS 的 Ogg Opus 待适配
