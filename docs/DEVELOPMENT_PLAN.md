@@ -129,7 +129,8 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | D4 | CI：PR verify、tag 构建签名 APK + web zip + SHA256SUMS、GitHub Release；Pages 下载页工作流 | 完成（待首次实际运行） |
 | D5 | 文档：PRIVACY、CONTRIBUTING、SECURITY、issue 模板、RELEASING、DISTRIBUTION、README 下载区 | 完成 |
 | D6 | About 页脚：版本、MIT、源码、隐私链接 + UI 测试 | 完成 |
-| D7 | 仓库已建（GitHub `Zeedff/Cantonesing`、Gitee `zeedff/cantone-sing`），占位符已替换；待配置认证并推送 master + tags | 进行中 |
+| D7 | 仓库已建（GitHub `Zeedff/Cantonesing`、Gitee `zeedff/cantone-sing`），占位符已替换，`master` + tags 已推送，GitHub CI Verify 通过 | 完成 |
+| D7b | 配置 GitHub Actions 签名 secrets + 启用 Pages（Source: GitHub Actions） | 待用户 |
 | D8 | 真机安装签名 APK（v0.8.0 / versionCode 3，约 23 MB），按 MOBILE.md 清单验收，记录结果 | 待真机 |
 | D9 | 发布 v0.8.0：GitHub Release + Gitee Release + 下载页；归档 `v0.8-distribution` | 待发布 |
 

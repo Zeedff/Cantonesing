@@ -15,7 +15,8 @@
 - CI：`.github/workflows/verify.yml`、`release.yml`（tag → 签名 APK + web zip + SHA256SUMS）、`pages.yml`（下载页）。
 - 文档：`PRIVACY.md`、`CONTRIBUTING.md`、`SECURITY.md`、issue 模板、`docs/RELEASING.md`、`docs/DISTRIBUTION.md`。
 - 歌曲库页脚：版本、MIT、源码、隐私链接；`LibraryPage.test.tsx` 覆盖。
-- 仓库：GitHub `Zeedff/Cantonesing`、Gitee `zeedff/cantone-sing`；占位符已替换，待推送。
+- 仓库：GitHub `Zeedff/Cantonesing`、Gitee `zeedff/cantone-sing`；`master` + 历史 tags 已推送，GitHub 默认分支为 `master`。
+- CI：GitHub Actions `Verify` 在 `master` 上通过（版本、类型、lint、140 tests、架构、构建、OpenSpec）；`Deploy download page` 因 Pages 未启用而失败，待开启。
 - 已完成：
   - v0.1.0 歌曲库、逐字粤拼、按句录音/回放、本地持久化、Apple HIG 打磨
   - v0.2.0 jyutnet 离线标准发音 + 可选 Azure 自然语音 + 语速设置
@@ -53,16 +54,17 @@
   - `pnpm verify` 通过：version + typecheck + lint + **140 tests** + dependency-cruiser + build
   - `pnpm check:spec` 通过（活动 change `v0.8-distribution`；12 个主 specs，共 13 项）
 - 下一步：
-  - 配置 GitHub/Gitee 推送认证，推送 master + tags；配置 GitHub Actions 签名 secrets
-  - 真机安装签名 APK，按 `docs/MOBILE.md` 清单验收
-  - 发布 v0.8.0：GitHub Release + Gitee Release + 下载页；归档 `v0.8-distribution`
-  - 之后回到真实使用打磨（`polish-*`），再考虑功能
+  - 配置 GitHub Actions 签名 secrets（keystore base64、密码、alias、key 密码）并启用 Pages（Source: GitHub Actions）
+  - 真机安装签名 APK（已确认安装 0.8.0 / versionCode 3），按 `docs/MOBILE.md` 清单验收
+  - 打 `v0.8.0` tag 触发 GitHub Release；把同一 APK + SHA256SUMS 上传 Gitee Release
+  - 归档 `v0.8-distribution`；之后回到真实使用打磨（`polish-*`）
 - 阻塞/需要用户：
-  - GitHub 账号与仓库 owner/name；Gitee 账号（需实名）与镜像仓库
-  - 一部 Android 真机用于签名 APK 验收
+  - GitHub CLI 登录或 PAT（用于设置 secrets / 启用 Pages）
+  - Gitee Release 令牌或手动上传
+  - 手机重新连接 USB 以完成真机清单
   - Azure key + region（可选）
-- 最近验证：`pnpm verify`（140 tests）与 `pnpm check:spec` 通过，2026-12-13
+- 最近验证：本地 `pnpm verify`（140 tests）与 `pnpm check:spec` 通过；GitHub Actions `Verify` 通过，2026-12-14
 - 活动 OpenSpec change：`v0.8-distribution`
-- 移动端：本机已装 JDK 21 + Android SDK 36 + Gradle 8.14.3；release keystore 已生成；签名 APK v0.8.0 已构建并验证，待真机安装验收
+- 移动端：本机已装 JDK 21 + Android SDK 36 + Gradle 8.14.3；release keystore 已生成；签名 APK v0.8.0 已安装到真机（versionCode 3），设备随后断开，签名核对与清单待重连
 - 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`、`rename-practice-pages`、`peer-practice-pages`、`song-workspace-tabs`、`workspace-chrome`、`polish-lyrics-notebook`、`reference-char-pronunciation`、`workspace-data-cache`、`shared-reference-player`、`mobile-foundation`、`lyrics-from-lrc`
 - 已知限制：原曲后台播放依赖独立播放器；跟唱 take 播放/录音仍随原曲跟唱页卸载；双 HTMLAudio 有毫秒级偏差；外放会把原声收进麦克风（建议耳机）；不做音准比对、不导出跟唱混音；旧独立整段录音/导出已退役但旧数据保留；Safari/iOS 的 Ogg Opus 待适配
