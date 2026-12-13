@@ -284,17 +284,19 @@ export function SongPage() {
 
           <div className={styles.titleBlock}>
             <h1 className={styles.title}>{view.song.title}</h1>
-            <p className={styles.progressText}>
-              已录 {view.recordedLineCount} / {view.totalLineCount} 句
-            </p>
           </div>
 
           <div className={styles.headerProgress}>
-            <ProgressBar
-              value={view.recordedLineCount}
-              total={view.totalLineCount}
-              label={`${view.song.title}：已录 ${view.recordedLineCount} / ${view.totalLineCount} 句`}
-            />
+            <div className={styles.progressBar}>
+              <ProgressBar
+                value={view.recordedLineCount}
+                total={view.totalLineCount}
+                label={`${view.song.title}：已录 ${view.recordedLineCount} / ${view.totalLineCount} 句`}
+              />
+            </div>
+            <span className={styles.progressText}>
+              已录 {view.recordedLineCount} / {view.totalLineCount} 句
+            </span>
           </div>
 
           <div className={styles.menuSlot}>
