@@ -237,17 +237,42 @@ export function SongPage() {
     return (
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <button type="button" className={styles.back} onClick={() => navigate('/')}>
-            <Icon name="back" size={18} />
-            歌曲库
-          </button>
+          <div className={styles.topRow}>
+            <button type="button" className={styles.back} onClick={() => navigate('/')}>
+              <Icon name="back" size={18} />
+              歌曲库
+            </button>
 
-          <div className={styles.titleBlock}>
-            <h1 className={styles.title}>
-              {title ?? (
-                <span className={styles.titleSkeleton} aria-label="正在加载歌曲" />
-              )}
-            </h1>
+            <div className={styles.titleBlock}>
+              <h1 className={styles.title}>
+                {title ?? (
+                  <span className={styles.titleSkeleton} aria-label="正在加载歌曲" />
+                )}
+              </h1>
+            </div>
+
+            <div className={styles.menuSlot}>
+              <WorkspaceMenu
+                recordingCount={recordingCount}
+                clearDisabled={headerClearDisabled}
+                onOpenSettings={() => setSettingsOpen(true)}
+                onClearRecordings={() => {
+                  setClearNotice(null)
+                  setClearOpen(true)
+                }}
+              />
+            </div>
+          </div>
+
+          <div className={styles.modeRow}>
+            <PracticeModeSwitch
+              songId={songId}
+              songTitle={title ?? ''}
+              recordedLineCount={recordedLineCount ?? 0}
+              totalLineCount={totalLineCount ?? 0}
+              recordingCount={recordingCount}
+              disabled={tabsDisabled}
+            />
           </div>
 
           <div className={styles.headerProgress}>
@@ -270,29 +295,6 @@ export function SongPage() {
                 <span className={styles.progressTextSkeleton} aria-label="正在加载录音进度" />
               </>
             )}
-          </div>
-
-          <div className={styles.menuSlot}>
-            <WorkspaceMenu
-              recordingCount={recordingCount}
-              clearDisabled={headerClearDisabled}
-              onOpenSettings={() => setSettingsOpen(true)}
-              onClearRecordings={() => {
-                setClearNotice(null)
-                setClearOpen(true)
-              }}
-            />
-          </div>
-
-          <div className={styles.modeRow}>
-            <PracticeModeSwitch
-              songId={songId}
-              songTitle={title ?? ''}
-              recordedLineCount={recordedLineCount ?? 0}
-              totalLineCount={totalLineCount ?? 0}
-              recordingCount={recordingCount}
-              disabled={tabsDisabled}
-            />
           </div>
         </div>
       </header>
