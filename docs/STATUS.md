@@ -47,7 +47,7 @@
 - 阻塞/需要用户：
   - Azure key + region（可选）
 - 最近验证：`pnpm verify`（139 tests）与 `pnpm check:spec` 通过，2026-12-13
-- 活动 OpenSpec change：`lyrics-from-lrc`（标题建歌、手写歌词、LRC 自动歌词；移动端 APK 待重建）
-- 移动端：本机已装 JDK 21 + Android SDK 36 + Gradle 8.14.3；debug APK 已装到手机，Web 功能更新后需重建 APK；真机验收继续
+- 活动 OpenSpec change：`lyrics-from-lrc`（标题建歌、手写歌词、LRC 自动歌词；APK 已重建并推送到手机）
+- 移动端：本机已装 JDK 21 + Android SDK 36 + Gradle 8.14.3；debug APK 已重建并推送到手机 Download，待手动覆盖安装与真机验收
 - 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`、`rename-practice-pages`、`peer-practice-pages`、`song-workspace-tabs`、`workspace-chrome`、`polish-lyrics-notebook`、`reference-char-pronunciation`、`workspace-data-cache`、`shared-reference-player`、`mobile-foundation`
 - 已知限制：原曲后台播放依赖独立播放器；跟唱 take 播放/录音仍随原曲跟唱页卸载；双 HTMLAudio 有毫秒级偏差；外放会把原声收进麦克风（建议耳机）；不做音准比对、不导出跟唱混音；旧独立整段录音/导出已退役但旧数据保留；Safari/iOS 的 Ogg Opus 待适配
