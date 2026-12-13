@@ -8,6 +8,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorBanner } from '../components/ui/ErrorBanner'
 import { Icon } from '../components/ui/Icon'
+import { APP_VERSION, GITHUB_REPO_URL, PRIVACY_POLICY_URL } from '../lib/appInfo'
 import { actionErrorMessage } from '../lib/messages'
 import { SAMPLE_LYRICS, SAMPLE_SONG_TITLE } from '../lib/sample'
 import { useServices } from '../providers/useServices'
@@ -182,6 +183,19 @@ export function LibraryPage() {
 
       <footer className={styles.footer}>
         <p>录音只保存在本机，不会上传。粤拼由 CanCLID ToJyutping 与 Rime-Cantonese 提供。</p>
+        <p className={styles.footerMeta}>
+          <span>CantoneSing {APP_VERSION}</span>
+          <span aria-hidden="true">·</span>
+          <span>MIT 许可</span>
+          <span aria-hidden="true">·</span>
+          <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer">
+            源码
+          </a>
+          <span aria-hidden="true">·</span>
+          <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">
+            隐私
+          </a>
+        </p>
       </footer>
 
       {createOpen ? (

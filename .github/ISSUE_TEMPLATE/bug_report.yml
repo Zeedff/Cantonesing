@@ -1,0 +1,62 @@
+name: Bug report
+description: Something is broken or behaves unexpectedly.
+title: '[bug] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not attach copyrighted lyrics, audio, or screenshots containing them. Use a short invented example instead.
+  - type: input
+    id: version
+    attributes:
+      label: CantoneSing version
+      description: Shown at the bottom of the 歌曲库 page, or the APK file name.
+      placeholder: 0.8.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android APK
+        - Web (desktop browser)
+        - Web (mobile browser)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser / device
+      placeholder: Firefox 130 on Ubuntu, Pixel 7 Android 14, etc.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Create a song titled ...
+        2. Enter the line ...
+        3. Tap record ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Console errors, whether it survives a reload, whether the reference track was imported, etc.

@@ -1,6 +1,17 @@
 # CantoneSing
 
-A local-first web app for learning Cantonese songs: paste lyrics, read per-character Jyutping, and record/play back your pronunciation line by line.
+A local-first app for learning Cantonese songs: paste lyrics, read per-character Jyutping, and record/play back your pronunciation line by line. Free and open source (MIT).
+
+## Download / 下载
+
+- **Android APK:** [GitHub Releases](https://github.com/__GITHUB_OWNER__/cantonesing/releases/latest) · [Gitee 国内镜像](https://gitee.com/__GITEE_OWNER__/cantonesing/releases)
+- **Requirements:** Android 7.0+ (minSdk 24), about 24 MB (the offline syllable bank is bundled).
+- **Install:** allow “install unknown apps” for your browser, install the APK, then grant microphone access on first recording.
+- **Verify:** each release ships `SHA256SUMS.txt`; the GitHub and Gitee APKs are identical and signed with the same key.
+- **Updates:** use [Obtainium](https://github.com/ImranR98/Obtainium) with the GitHub repo URL, or install a newer APK over the old one (same signature).
+- **Data:** songs, lyrics, recordings, and imported audio stay on the device. No account, no backend. See [PRIVACY.md](PRIVACY.md).
+
+The web app can also be built and self-hosted; see “Run locally”. Store listings and iOS are intentionally deferred; see [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
 
 ## Features
 
@@ -35,8 +46,16 @@ pnpm start                              # installs audio if needed, starts Vite,
 Open <http://localhost:5173>. Microphone access works on `localhost` (a secure context); on a LAN IP you need HTTPS.
 
 ```bash
-pnpm verify      # typecheck + lint + test + architecture check + build
+pnpm verify      # version check + typecheck + lint + test + architecture check + build
 pnpm check:spec  # OpenSpec strict validation
+```
+
+Android release builds need JDK 21 + Android SDK 36 and a local release keystore; see [`docs/RELEASING.md`](docs/RELEASING.md).
+
+```bash
+pnpm mobile:apk:release   # signed APK (requires android/keystore.properties)
+pnpm mobile:apk           # debug APK
+pnpm mobile:aab           # Android App Bundle for future store use
 ```
 
 ## Project docs
@@ -45,6 +64,10 @@ pnpm check:spec  # OpenSpec strict validation
 - [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md) — full plan and live execution table
 - [`docs/STATUS.md`](docs/STATUS.md) — current milestone, next steps, blockers, verification
 - [`docs/UI_MAP.md`](docs/UI_MAP.md) — canonical page/feature names and where each control lives
+- [`docs/RELEASING.md`](docs/RELEASING.md) — signing, versioning, CI, and GitHub/Gitee release steps
+- [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) — current download channels and deferred store/iOS thresholds
+- [`PRIVACY.md`](PRIVACY.md) — local-first data handling and the optional Azure path
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — development, verification, and commit conventions
 - [`docs/adr/0001-layered-architecture.md`](docs/adr/0001-layered-architecture.md) — why the layers exist
 - [`docs/adr/0002-standard-pronunciation.md`](docs/adr/0002-standard-pronunciation.md) — offline + Azure pronunciation design
 - [`docs/adr/0003-local-reference-track.md`](docs/adr/0003-local-reference-track.md) — local reference audio, LRC alignment, and storage v2
@@ -68,7 +91,7 @@ domain (pure) → application (use cases) → adapters (browser/IDB/dictionary/a
 
 ## Data and privacy
 
-Songs, recordings, and any imported reference audio/LRC are stored locally in IndexedDB. User recordings, singing takes, and reference files never leave the browser. Clearing site data deletes them; audio export is not currently offered; the previous standalone full-recording export was retired. Reference audio and LRC must be files you have the right to use: CantoneSing does not fetch, stream, bundle, or distribute music, and does not bypass DRM. Headphones are recommended while recording over the backing; speakers can bleed into the microphone.
+Songs, recordings, and any imported reference audio/LRC are stored locally in IndexedDB. User recordings, singing takes, and reference files never leave the browser. Clearing site data deletes them; audio export is not currently offered; the previous standalone full-recording export was retired. Reference audio and LRC must be files you have the right to use: CantoneSing does not fetch, stream, bundle, or distribute music, and does not bypass DRM. Headphones are recommended while recording over the backing; speakers can bleed into the microphone. See [PRIVACY.md](PRIVACY.md) for the full policy.
 
 Standard pronunciation is offline by default using the jyutnet syllable bank. If you configure an Azure Speech key in “发音设置”, whole-line text is sent to Microsoft Azure for natural speech; character-level audio stays offline. The key is stored only in this browser's localStorage and can be cleared. See [`docs/adr/0002-standard-pronunciation.md`](docs/adr/0002-standard-pronunciation.md).
 
@@ -87,4 +110,4 @@ Standard character audio uses the [jyutnet Cantonese syllable bank](https://gith
 3. ~~Sing-along recording over the reference with two-layer playback~~ (done in v0.5).
 4. Pitch comparison per line (Web Audio decode + pitch extraction).
 5. Pronunciation overrides and tone-mark display.
-6. Capacitor mobile packaging and data export/import.
+6. ~~Capacitor Android packaging and signed APK distribution~~ (v0.8); data export/import and iOS remain.

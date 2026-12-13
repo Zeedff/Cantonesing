@@ -119,6 +119,20 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | T29 | 重建移动端 APK（歌词变更后） | 完成（已推送手机） |
 | T30 | 发布 v0.7.0：标题建歌、手写歌词、LRC 自动歌词、Android shell | 完成（v0.7.0） |
 
+### v0.8 发布与分发清单
+
+| # | 事项 | 状态 |
+| --- | --- | --- |
+| D1 | 正式签名：仓库外 keystore、`keystore.properties`（忽略）、Gradle release signing、版本 0.8.0/versionCode 3 | 完成（签名 APK 已构建并验证） |
+| D2 | 版本一致性：`pnpm check:version` 纳入 `pnpm verify`，Android versionName 与 package.json 对齐 | 完成 |
+| D3 | 品牌资产：唱片图标、自适应图标、启动图；`scripts/generate-android-icons.py` 可重建 | 完成 |
+| D4 | CI：PR verify、tag 构建签名 APK + web zip + SHA256SUMS、GitHub Release；Pages 下载页工作流 | 完成（待首次实际运行） |
+| D5 | 文档：PRIVACY、CONTRIBUTING、SECURITY、issue 模板、RELEASING、DISTRIBUTION、README 下载区 | 完成 |
+| D6 | About 页脚：版本、MIT、源码、隐私链接 + UI 测试 | 完成 |
+| D7 | 替换 `__GITHUB_OWNER__` / `__GITEE_OWNER__` 占位符，创建 GitHub/Gitee 公共仓库并推送 | 待用户账号 |
+| D8 | 真机安装签名 APK（v0.8.0 / versionCode 3，约 23 MB），按 MOBILE.md 清单验收，记录结果 | 待真机 |
+| D9 | 发布 v0.8.0：GitHub Release + Gitee Release + 下载页；归档 `v0.8-distribution` | 待发布 |
+
 ### 体验打磨清单（持续，每个阶段之间）
 
 | 轮次 | 用户实测反馈 | 处理 | 状态 |

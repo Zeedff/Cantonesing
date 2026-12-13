@@ -1,7 +1,7 @@
 {
   "name": "cantonesing",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
   "scripts": {
     "start": "node scripts/start.mjs",
@@ -15,11 +15,14 @@
     "typecheck": "tsc -b --pretty false",
     "check:arch": "depcruise src --config .dependency-cruiser.cjs --output-type err",
     "check:spec": "openspec validate --strict --all --no-interactive",
+    "check:version": "node scripts/check-version.mjs",
     "mobile:sync": "pnpm build && cap sync android",
     "mobile:apk": "pnpm mobile:sync && cd android && ./gradlew assembleDebug",
+    "mobile:apk:release": "pnpm mobile:sync && cd android && ./gradlew assembleRelease",
+    "mobile:aab": "pnpm mobile:sync && cd android && ./gradlew bundleRelease",
     "mobile:open": "pnpm mobile:sync && cap open android",
     "mobile:run": "pnpm mobile:sync && cap run android",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:arch && pnpm build"
+    "verify": "pnpm check:version && pnpm typecheck && pnpm lint && pnpm test && pnpm check:arch && pnpm build"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",

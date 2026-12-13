@@ -1,9 +1,21 @@
 # CantoneSing Status
 
-- 当前里程碑：**v0.7.0 已发布** — 标题建歌、手写歌词、LRC 自动歌词与 Android shell 通过验收
+- 当前里程碑：**v0.8.0 发布工程** — 签名、版本、图标、CI、隐私政策与分发文档已落地；待替换仓库占位符、真机验收并发布
 - 约束：代码/UI/行为改动必须在同一提交更新相关文档（`AGENTS.md` 的 “Documentation follows code”）。
 - UI/动效 skills：用户级插件 `emil@emilkowalski` 1.0.0（MIT，22 skills，`/emil:*`；无 hooks/MCP/agents）。新会话重启后可用。
 - 页面与叫法基准：`docs/UI_MAP.md`（歌曲库页 → “进入练习” → 歌曲工作区顶部“逐句跟读 / 原曲跟唱” tabs；避免“学习页”“跟原曲页”“整段录制页”等旧叫法）
+- 发布基线：版本 0.8.0、Android `versionCode 3`；签名 keystore 在仓库外（`~/.local/share/cantonesing-mobile/keys/`）；见 `docs/RELEASING.md`。
+- 签名 APK 已构建并验证：`android/app/build/outputs/apk/release/app-release.apk`，约 23 MB，包名 `com.cantonesing.app`，minSdk 24，证书 SHA-256 `7b1c2f1ac5db1269ca1f14c0a413ecf68e139e848122a249c1ae3cddd37bfad8`。
+
+### v0.8 发布工程（当前）
+
+- 正式签名：Gradle 读取 `ANDROID_KEYSTORE_*` 环境变量或忽略的 `android/keystore.properties`；release keystore 已生成，需双备份。
+- 版本一致性：`pnpm check:version` 已纳入 `pnpm verify`。
+- 品牌：唱片图标 + 自适应图标 + 11 张启动图；`scripts/generate-android-icons.py` 可重建。
+- CI：`.github/workflows/verify.yml`、`release.yml`（tag → 签名 APK + web zip + SHA256SUMS）、`pages.yml`（下载页）。
+- 文档：`PRIVACY.md`、`CONTRIBUTING.md`、`SECURITY.md`、issue 模板、`docs/RELEASING.md`、`docs/DISTRIBUTION.md`。
+- 歌曲库页脚：版本、MIT、源码、隐私链接；`LibraryPage.test.tsx` 覆盖。
+- 占位符：`__GITHUB_OWNER__`、`__GITEE_OWNER__` 待用户账号确定后统一替换（`grep` 清单见 RELEASING）。
 - 已完成：
   - v0.1.0 歌曲库、逐字粤拼、按句录音/回放、本地持久化、Apple HIG 打磨
   - v0.2.0 jyutnet 离线标准发音 + 可选 Azure 自然语音 + 语速设置
@@ -38,16 +50,19 @@
   - 新端口 `LayeredPlayback` + 双 HTMLAudio 适配器；单活动播放由 UI 协调
   - 所有音频继续只存本机；界面提示戴耳机，避免外放串音
 - 验证：
-  - `pnpm verify` 通过：typecheck + lint + **139 tests** + dependency-cruiser + build
-  - `pnpm check:spec` 通过（无活动 change；12 个主 specs）
+  - `pnpm verify` 通过：version + typecheck + lint + **140 tests** + dependency-cruiser + build
+  - `pnpm check:spec` 通过（活动 change `v0.8-distribution`；12 个主 specs，共 13 项）
 - 下一步：
-  - 用户继续真实使用；如有间距/录音/滚动摩擦，按契约开 `polish-*` change
-  - 下一阶段：移动端准备已启动（Capacitor shell）；原生构建需先提供 JDK 21 + Android SDK
-  - Azure key + region 可在以后再实测
+  - 替换 `__GITHUB_OWNER__` / `__GITEE_OWNER__`，创建 GitHub/Gitee 公共仓库并推送 main + tags
+  - 真机安装签名 APK，按 `docs/MOBILE.md` 清单验收
+  - 发布 v0.8.0：GitHub Release + Gitee Release + 下载页；归档 `v0.8-distribution`
+  - 之后回到真实使用打磨（`polish-*`），再考虑功能
 - 阻塞/需要用户：
+  - GitHub 账号与仓库 owner/name；Gitee 账号（需实名）与镜像仓库
+  - 一部 Android 真机用于签名 APK 验收
   - Azure key + region（可选）
-- 最近验证：`pnpm verify`（139 tests）与 `pnpm check:spec` 通过，2026-12-13
-- 活动 OpenSpec change：无
-- 移动端：本机已装 JDK 21 + Android SDK 36 + Gradle 8.14.3；debug APK v0.7.0 已重建并推送到手机 Download，待手动覆盖安装与真机验收
+- 最近验证：`pnpm verify`（140 tests）与 `pnpm check:spec` 通过，2026-12-13
+- 活动 OpenSpec change：`v0.8-distribution`
+- 移动端：本机已装 JDK 21 + Android SDK 36 + Gradle 8.14.3；release keystore 已生成；签名 APK v0.8.0 已构建并验证，待真机安装验收
 - 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`、`rename-practice-pages`、`peer-practice-pages`、`song-workspace-tabs`、`workspace-chrome`、`polish-lyrics-notebook`、`reference-char-pronunciation`、`workspace-data-cache`、`shared-reference-player`、`mobile-foundation`、`lyrics-from-lrc`
 - 已知限制：原曲后台播放依赖独立播放器；跟唱 take 播放/录音仍随原曲跟唱页卸载；双 HTMLAudio 有毫秒级偏差；外放会把原声收进麦克风（建议耳机）；不做音准比对、不导出跟唱混音；旧独立整段录音/导出已退役但旧数据保留；Safari/iOS 的 Ogg Opus 待适配

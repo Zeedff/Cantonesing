@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-13
+goal: Ship a signed, publicly downloadable v0.8.0 Android build with GitHub/Gitee distribution and release documentation.
+skip_specs: true

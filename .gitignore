@@ -39,3 +39,8 @@ test-results
 
 # Downloaded jyutnet syllable bank (run pnpm setup:audio)
 public/audio/jyutnet/
+
+# Android release signing (never commit)
+android/keystore.properties
+*.keystore
+*.jks

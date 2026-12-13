@@ -1,0 +1,121 @@
+name: Release APK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build (for example v0.8.0)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and build tools
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" >/dev/null
+
+      - name: Cache Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache jyutnet syllable bank
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.cache/jyutnet
+          key: jyutnet-${{ runner.os }}-${{ hashFiles('scripts/fetch-jyutnet.mjs') }}
+
+      - name: Download offline pronunciation bank
+        run: pnpm setup:audio
+
+      - name: Install OpenSpec CLI
+        run: npm install --global @fission-ai/openspec@2.4.0
+
+      - name: Verify
+        run: pnpm verify
+
+      - name: Validate OpenSpec
+        run: pnpm check:spec
+
+      - name: Check tag matches package version
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          VERSION="$VERSION" node -e "const p=require('./package.json'); if (p.version !== process.env.VERSION) { console.error('tag', process.env.VERSION, '!= package.json', p.version); process.exit(1) }"
+
+      - name: Decode release keystore
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+
+      - name: Build signed APK
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: pnpm mobile:apk:release
+
+      - name: Prepare release assets
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK"
+          cp "$APK" "cantonesing-${VERSION}.apk"
+          zip -qr "cantonesing-${VERSION}-web.zip" dist
+          sha256sum "cantonesing-${VERSION}.apk" "cantonesing-${VERSION}-web.zip" > SHA256SUMS.txt
+          node scripts/release-notes.mjs "$VERSION" > release-notes.md
+          cat release-notes.md
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          gh release create "$TAG" \
+            --verify-tag \
+            --title "CantoneSing $VERSION" \
+            --notes-file release-notes.md \
+            "cantonesing-${VERSION}.apk" \
+            "cantonesing-${VERSION}-web.zip" \
+            SHA256SUMS.txt
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"

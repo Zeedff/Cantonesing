@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { createTestServices } from '../../test/fakes/testServices'
+import { APP_VERSION, GITHUB_REPO_URL, PRIVACY_POLICY_URL } from '../lib/appInfo'
 import { ServicesProvider } from '../providers/ServicesProvider'
 import { LibraryPage } from './LibraryPage'
 
@@ -42,6 +43,17 @@ describe('LibraryPage', () => {
     await user.click(screen.getByRole('button', { name: '创建并开始学习' }))
 
     expect(await screen.findByText('Song page stub')).toBeInTheDocument()
+  })
+
+  it('shows the version, source, and privacy links in the footer', async () => {
+    renderLibrary()
+
+    expect(await screen.findByText(`CantoneSing ${APP_VERSION}`)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '源码' })).toHaveAttribute('href', GITHUB_REPO_URL)
+    expect(screen.getByRole('link', { name: '隐私' })).toHaveAttribute(
+      'href',
+      PRIVACY_POLICY_URL,
+    )
   })
 
   it('shows the empty state and creates a sample song', async () => {

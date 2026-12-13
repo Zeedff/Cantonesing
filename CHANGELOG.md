@@ -4,6 +4,25 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-13
+
+### Added
+
+- Signed Android release builds (`versionCode` 3), `pnpm mobile:apk:release` / `pnpm mobile:aab`, and CI that publishes APK + web zip + `SHA256SUMS.txt` on a version tag.
+- CantoneSing launcher icon and splash (record sleeve on warm paper), replacing the Capacitor defaults.
+- GitHub Actions for verification and GitHub Pages download page.
+- Public privacy policy, contributing/security guides, issue templates, and distribution/releasing documentation.
+- App version plus source and privacy links in the 歌曲库 footer.
+
+### Changed
+
+- Version is now 0.8.0 across the web app and Android; `pnpm verify` fails if `package.json` and `versionName` drift.
+
+### Notes
+
+- No product behavior changes. Android 7.0+; the APK remains about 24 MB because the CC BY 4.0 jyutnet syllable bank is bundled.
+- The first public signed build cannot be installed over a debug build; uninstall the debug app first (this deletes its local data).
+
 ## [0.7.0] - 2026-12-13
 
 ### Added

@@ -1,0 +1,45 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache jyutnet syllable bank
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.cache/jyutnet
+          key: jyutnet-${{ runner.os }}-${{ hashFiles('scripts/fetch-jyutnet.mjs') }}
+
+      - name: Download offline pronunciation bank
+        run: pnpm setup:audio
+
+      - name: Install OpenSpec CLI
+        run: npm install --global @fission-ai/openspec@2.4.0
+
+      - name: Verify
+        run: pnpm verify
+
+      - name: Validate OpenSpec
+        run: pnpm check:spec

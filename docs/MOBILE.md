@@ -2,7 +2,7 @@
 
 ## Status
 
-The Capacitor 8 Android shell is scaffolded in `android/`. A debug APK has been built with a locally installed JDK 21 + Android SDK 36 + Gradle 8.14.3. No Android device/emulator was attached, so the device checklist below is still pending.
+The Capacitor 8 Android shell is scaffolded in `android/`. Debug and signed release APKs build with a locally installed JDK 21 + Android SDK 36 + Gradle 8.14.3. No Android device/emulator was attached during development, so the device checklist below is still pending. Public distribution starts at v0.8.0; see [`RELEASING.md`](RELEASING.md) and [`DISTRIBUTION.md`](DISTRIBUTION.md).
 
 ## Prerequisites
 
@@ -15,13 +15,27 @@ The Capacitor 8 Android shell is scaffolded in `android/`. A debug APK has been 
 ## Commands
 
 ```bash
-pnpm mobile:sync    # build web assets + cap sync android
-pnpm mobile:apk     # sync + assembleDebug (requires JDK/Android SDK on PATH)
-pnpm mobile:open    # sync + open Android Studio
-pnpm mobile:run     # sync + install/run on a connected device
+pnpm mobile:sync         # build web assets + cap sync android
+pnpm mobile:apk          # sync + assembleDebug (requires JDK/Android SDK on PATH)
+pnpm mobile:apk:release  # sync + assembleRelease (signed if keystore.properties exists)
+pnpm mobile:aab          # sync + bundleRelease (future store use)
+pnpm mobile:open         # sync + open Android Studio
+pnpm mobile:run          # sync + install/run on a connected device
 ```
 
 The generated `android/` project is source. Build outputs, `.gradle`, `local.properties`, copied web assets, and keystores are ignored or must never be committed.
+
+## Release signing
+
+- Keystore + password live outside the repo (`~/.local/share/cantonesing-mobile/keys/` on this machine); `android/keystore.properties` is an ignored symlink.
+- `android/app/build.gradle` reads `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` first, then `keystore.properties`.
+- CI uses the four repository secrets listed in [`RELEASING.md`](RELEASING.md).
+- `versionCode` must increase on every published build; `pnpm check:version` keeps `versionName` aligned with `package.json`.
+- Debug and release builds have different signatures, so installing release over debug requires uninstalling first (local data is lost).
+
+## Branding assets
+
+`python3 scripts/generate-android-icons.py` regenerates the launcher icons and splash images (Pillow is a local tool only, not an app dependency). The design is a vinyl record on warm paper, matching the app’s record-sleeve/lyric-notebook visual language.
 
 ## Local toolchain used here
 
@@ -32,6 +46,13 @@ The generated `android/` project is source. Build outputs, `.gradle`, `local.pro
 - Debug APK: `android/app/build/outputs/apk/debug/app-debug.apk` (ignored by git)
 
 A Gradle/Android Studio on another machine can use the same `mobile:sync` output; set `JAVA_HOME`/`ANDROID_HOME` (or `sdk.dir` in `local.properties`) first.
+
+If the wrapper download from `services.gradle.org` is slow, use the local Gradle directly after a sync:
+
+```bash
+pnpm mobile:sync
+~/.local/share/cantonesing-mobile/gradle-8.14.3/bin/gradle -p android assembleRelease
+```
 
 ## Permissions and native behavior
 
@@ -54,8 +75,8 @@ A Gradle/Android Studio on another machine can use the same `mobile:sync` output
 
 ## Known deferred work
 
-- iOS/Xcode project and store signing
-- Branded launcher icon/splash
+- iOS/Xcode project and App Store signing
+- App-store submission (Google Play / domestic stores) and software copyright/filing
 - Native file/share/backup plugins and data export
 - Native microphone/file-picker plugins if WebView behavior proves insufficient on a target device
 - Background audio/playback service
