@@ -7,6 +7,10 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { FakeDictionary } from '../../test/fakes/FakeDictionary'
 import { createTestServices } from '../../test/fakes/testServices'
 import { ServicesProvider } from '../providers/ServicesProvider'
+import {
+  setCachedReferenceTrack,
+  setCachedStudyView,
+} from '../state/workspaceCache'
 import { ReferenceTrackPage } from './ReferenceTrackPage'
 
 function dictionary(): FakeDictionary {
@@ -98,6 +102,23 @@ describe('ReferenceTrackPage', () => {
     } finally {
       services.getStudyView = originalGetStudyView
     }
+  })
+
+  it('uses cached workspace data without re-reading the song or track', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const view = await services.getStudyView(songId)
+    const track = await services.getReferenceTrack(songId)
+    setCachedStudyView(songId, view)
+    setCachedReferenceTrack(songId, track)
+    const getStudyView = vi.spyOn(services, 'getStudyView')
+    const getReferenceTrack = vi.spyOn(services, 'getReferenceTrack')
+
+    renderPage(services, songId)
+
+    expect(await screen.findByRole('heading', { name: '测试歌曲' })).toBeInTheDocument()
+    expect(getStudyView).not.toHaveBeenCalled()
+    expect(getReferenceTrack).not.toHaveBeenCalled()
   })
 
   it('imports local audio only, plays and pauses it, and removes it', async () => {

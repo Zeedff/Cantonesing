@@ -19,6 +19,10 @@ import { usePlayback } from '../hooks/usePlayback'
 import { usePronunciation } from '../hooks/usePronunciation'
 import { lineRecordingTarget, useRecorder, type RecorderTarget } from '../hooks/useRecorder'
 import { useServices } from '../providers/useServices'
+import {
+  getCachedStudyView,
+  setCachedStudyView,
+} from '../state/workspaceCache'
 import styles from './SongPage.module.css'
 
 type LoadStatus = 'loading' | 'ready' | 'error'
@@ -38,8 +42,9 @@ export function SongPage() {
   const { songId } = useParams<{ songId: string }>()
   const navigationState = location.state as WorkspaceNavigationState | null
 
-  const [view, setView] = useState<StudyView | null>(null)
-  const [status, setStatus] = useState<LoadStatus>('loading')
+  const cachedView = songId ? getCachedStudyView(songId) : null
+  const [view, setView] = useState<StudyView | null>(cachedView)
+  const [status, setStatus] = useState<LoadStatus>(cachedView ? 'ready' : 'loading')
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
 
@@ -64,11 +69,13 @@ export function SongPage() {
   useEffect(() => {
     let cancelled = false
     if (!songId) return
+    if (getCachedStudyView(songId) && reloadKey === 0) return
 
     services
       .getStudyView(songId)
       .then((nextView) => {
         if (cancelled) return
+        setCachedStudyView(songId, nextView)
         setView(nextView)
         setStatus('ready')
       })

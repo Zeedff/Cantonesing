@@ -1,11 +1,12 @@
 import type { AppServices } from '@application'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { FakeDictionary } from '../../test/fakes/FakeDictionary'
 import { createTestServices } from '../../test/fakes/testServices'
 import { ServicesProvider } from '../providers/ServicesProvider'
+import { setCachedStudyView } from '../state/workspaceCache'
 import { SongPage } from './SongPage'
 
 function dictionary(): FakeDictionary {
@@ -77,6 +78,19 @@ describe('SongPage', () => {
     } finally {
       services.getStudyView = originalGetStudyView
     }
+  })
+
+  it('renders cached workspace data without reading the song again', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const view = await services.getStudyView(songId)
+    setCachedStudyView(songId, view)
+    const getStudyView = vi.spyOn(services, 'getStudyView')
+
+    renderSong(services, songId)
+
+    expect(await screen.findByRole('heading', { name: '测试歌曲' })).toBeInTheDocument()
+    expect(getStudyView).not.toHaveBeenCalled()
   })
 
   it('renders annotated lines and supports a line recording round trip', async () => {

@@ -2,6 +2,7 @@ import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
 import '@testing-library/jest-dom/vitest'
 import 'fake-indexeddb/auto'
+import { clearWorkspaceCache } from '../ui/state/workspaceCache'
 
 if (!('createObjectURL' in URL)) {
   Object.defineProperty(URL, 'createObjectURL', {
@@ -17,4 +18,7 @@ if (!('revokeObjectURL' in URL)) {
   })
 }
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  clearWorkspaceCache()
+})

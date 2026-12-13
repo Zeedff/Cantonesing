@@ -11,6 +11,7 @@ import { Icon } from '../components/ui/Icon'
 import { actionErrorMessage } from '../lib/messages'
 import { SAMPLE_LYRICS, SAMPLE_SONG_TITLE } from '../lib/sample'
 import { useServices } from '../providers/useServices'
+import { clearWorkspaceCache } from '../state/workspaceCache'
 import styles from './LibraryPage.module.css'
 
 type LoadStatus = 'loading' | 'ready' | 'error'
@@ -83,6 +84,7 @@ export function LibraryPage() {
     setActionError(null)
     try {
       await services.deleteSong(deleteTarget.id)
+      clearWorkspaceCache(deleteTarget.id)
       setDeleteTarget(null)
       reload()
     } catch (error) {

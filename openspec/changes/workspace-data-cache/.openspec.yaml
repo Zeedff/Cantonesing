@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-13
+goal: Make switching 逐句跟读/原曲跟唱 preserve loaded workspace data.
+skip_specs: true

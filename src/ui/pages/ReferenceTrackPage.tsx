@@ -43,6 +43,12 @@ import {
   recordingDurationMs,
 } from '../lib/messages'
 import { useServices } from '../providers/useServices'
+import {
+  getCachedReferenceTrack,
+  getCachedStudyView,
+  setCachedReferenceTrack,
+  setCachedStudyView,
+} from '../state/workspaceCache'
 import styles from './ReferenceTrackPage.module.css'
 
 type LoadStatus = 'loading' | 'ready' | 'error'
@@ -102,9 +108,16 @@ export function ReferenceTrackPage() {
   const { songId } = useParams<{ songId: string }>()
   const navigationState = location.state as WorkspaceNavigationState | null
 
-  const [view, setView] = useState<StudyView | null>(null)
-  const [track, setTrack] = useState<ReferenceTrack | null>(null)
-  const [status, setStatus] = useState<LoadStatus>('loading')
+  const cachedView = songId ? getCachedStudyView(songId) : null
+  const cachedTrack = songId
+    ? getCachedReferenceTrack(songId)
+    : { known: false, track: null as ReferenceTrack | null }
+  const cachedTrackKnown = cachedTrack.known || cachedView?.hasReferenceTrack === false
+  const [view, setView] = useState<StudyView | null>(cachedView)
+  const [track, setTrack] = useState<ReferenceTrack | null>(cachedTrack.track)
+  const [status, setStatus] = useState<LoadStatus>(
+    cachedView && cachedTrackKnown ? 'ready' : 'loading',
+  )
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
 
@@ -185,9 +198,26 @@ export function ReferenceTrackPage() {
     let cancelled = false
     if (!songId) return
 
-    Promise.all([services.getStudyView(songId), services.getReferenceTrack(songId)])
+    const currentView = getCachedStudyView(songId)
+    const currentTrack = getCachedReferenceTrack(songId)
+    const trackKnown =
+      currentTrack.known || currentView?.hasReferenceTrack === false
+    if (reloadKey === 0 && currentView && trackKnown) return
+
+    const viewRequest =
+      currentView && reloadKey === 0
+        ? Promise.resolve(currentView)
+        : services.getStudyView(songId)
+    const trackRequest =
+      trackKnown && reloadKey === 0
+        ? Promise.resolve(currentTrack.track)
+        : services.getReferenceTrack(songId)
+
+    Promise.all([viewRequest, trackRequest])
       .then(([nextView, nextTrack]) => {
         if (cancelled) return
+        setCachedStudyView(songId, nextView)
+        setCachedReferenceTrack(songId, nextTrack)
         setView(nextView)
         setTrack(nextTrack)
         setStatus('ready')
@@ -399,8 +429,13 @@ export function ReferenceTrackPage() {
             ? { lrcText: track.lrcText }
             : {}),
       })
+      setCachedReferenceTrack(songId, result.track)
+      setView((current) => {
+        const next = current ? { ...current, hasReferenceTrack: true } : current
+        if (next) setCachedStudyView(songId, next)
+        return next
+      })
       setTrack(result.track)
-      setView((current) => (current ? { ...current, hasReferenceTrack: true } : current))
       setImportOpen(false)
       resetImportDraft()
       setSaveNotice('参考音已保存在这台设备。已有跟唱录音会保留，请留意是否仍与新的原声对齐。')
@@ -420,8 +455,13 @@ export function ReferenceTrackPage() {
 
     try {
       await services.deleteReferenceTrack(songId)
+      setCachedReferenceTrack(songId, null)
+      setView((current) => {
+        const next = current ? { ...current, hasReferenceTrack: false } : current
+        if (next) setCachedStudyView(songId, next)
+        return next
+      })
       setTrack(null)
-      setView((current) => (current ? { ...current, hasReferenceTrack: false } : current))
       setRemoveOpen(false)
       setImportOpen(false)
       resetImportDraft()
