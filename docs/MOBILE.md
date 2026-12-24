@@ -12,7 +12,7 @@
 
 ## Status
 
-The Capacitor 8 Android shell is scaffolded in `android/`. Debug and signed release APKs build with a locally installed JDK 21 + Android SDK 36 + Gradle 8.14.3. Build 3 was installed on a phone. Build 4 includes the latest mobile fixes and still needs the device checklist below. Public distribution starts at v0.8.0; see [`RELEASING.md`](RELEASING.md) and [`DISTRIBUTION.md`](DISTRIBUTION.md).
+The Capacitor 8 Android shell is scaffolded in `android/`. Debug and signed release APKs build with a locally installed JDK 21 + Android SDK 36 + Gradle 8.14.3. The signed build 4 installed over build 3 on a phone and launched. The installed APK matched the local SHA-256 and the microphone permission was retained. The functional checklist below is still pending. Public distribution starts at v0.8.0; see [`RELEASING.md`](RELEASING.md) and [`DISTRIBUTION.md`](DISTRIBUTION.md).
 
 ## Prerequisites
 
