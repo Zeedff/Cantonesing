@@ -14,7 +14,11 @@ permissions:
 
 jobs:
   release:
+    # Local releases use the same tags. Only opt in after configuring signing secrets.
+    if: github.event_name == 'workflow_dispatch' || vars.ANDROID_CI_SIGNING == 'true'
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -72,7 +76,6 @@ jobs:
 
       - name: Check tag matches package version
         run: |
-          TAG="${{ inputs.tag || github.ref_name }}"
           VERSION="${TAG#v}"
           VERSION="$VERSION" node -e "const p=require('./package.json'); if (p.version !== process.env.VERSION) { console.error('tag', process.env.VERSION, '!= package.json', p.version); process.exit(1) }"
 
@@ -92,10 +95,11 @@ jobs:
 
       - name: Prepare release assets
         run: |
-          TAG="${{ inputs.tag || github.ref_name }}"
           VERSION="${TAG#v}"
           APK="android/app/build/outputs/apk/release/app-release.apk"
           test -f "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK" > certificate.txt
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 7b1c2f1ac5db1269ca1f14c0a413ecf68e139e848122a249c1ae3cddd37bfad8' certificate.txt
           cp "$APK" "cantonesing-${VERSION}.apk"
           zip -qr "cantonesing-${VERSION}-web.zip" dist
           sha256sum "cantonesing-${VERSION}.apk" "cantonesing-${VERSION}-web.zip" > SHA256SUMS.txt
@@ -106,7 +110,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${{ inputs.tag || github.ref_name }}"
           VERSION="${TAG#v}"
           gh release create "$TAG" \
             --verify-tag \

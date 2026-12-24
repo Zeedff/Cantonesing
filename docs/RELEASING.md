@@ -22,7 +22,7 @@ Back the keystore up in two places (password manager + offline copy). Losing it 
 2. `android/app/build.gradle` → `versionName` (must match) and `versionCode` (must increase by at least 1).
 3. `CHANGELOG.md` → add `## [<version>] - YYYY-MM-DD` with user-facing notes.
 4. `docs/STATUS.md` and `docs/DEVELOPMENT_PLAN.md` → record the milestone.
-5. `site/index.html` → update the footer version and any size/version copy.
+5. `site/index.html` → update the footer version, APK URL and file name. Update the APK name in README.md too.
 6. Run `pnpm check:version` (also part of `pnpm verify`).
 
 Never reuse or decrease `versionCode`.
@@ -59,9 +59,32 @@ Signer #1 certificate SHA-256 digest: 7b1c2f1ac5db1269ca1f14c0a413ecf68e139e8481
 
 If the keystore is ever regenerated, this fingerprint changes and existing installs cannot upgrade in place.
 
+## Local publication (v0.8.0)
+
+Keep the signing key on the build machine. Leave the repository variable `ANDROID_CI_SIGNING` unset. Build and verify as above. On this workstation the cached Gradle fallback is documented in [MOBILE.md](MOBILE.md).
+
+Prepare the exact files once, before testing on a device. Use a fresh output directory per release.
+
+```bash
+out=android/app/build/distribution/v0.8.0
+mkdir -p "$out"
+cp android/app/build/outputs/apk/release/app-release.apk "$out/cantonesing-0.8.0.apk"
+zip -qr "$out/cantonesing-0.8.0-web.zip" dist
+node scripts/release-notes.mjs 0.8.0 > "$out/release-notes.md"
+(cd "$out" && sha256sum cantonesing-0.8.0.apk cantonesing-0.8.0-web.zip > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+```
+
+After acceptance, push the verified commit and its annotated tag to both hosts. Confirm public access, enable Pages with GitHub Actions, then publish using the signed local files.
+
+```bash
+gh release create v0.8.0 --verify-tag --title "CantoneSing 0.8.0" --notes-file "$out/release-notes.md" "$out/cantonesing-0.8.0.apk" "$out/cantonesing-0.8.0-web.zip" "$out/SHA256SUMS.txt"
+```
+
+Publishing via the CLI triggers Pages. For a page-only update or an automated release using GITHUB_TOKEN, run the Pages workflow manually. Verify https://zeedff.github.io/Cantonesing/ before sharing `site/download-qr.svg`.
+
 ## GitHub Actions release
 
-`.github/workflows/release.yml` runs on tags `v*` (and manual dispatch). It verifies, builds the signed APK, creates a web zip, writes `SHA256SUMS.txt`, and publishes a GitHub Release.
+`.github/workflows/release.yml` runs on tags `v*` when the repository variable `ANDROID_CI_SIGNING=true` is set, or on manual dispatch. It verifies, builds the signed APK, creates a web zip, writes `SHA256SUMS.txt`, and publishes a GitHub Release.
 
 Required repository secrets:
 
@@ -86,11 +109,10 @@ Then check the Actions run and the release page. The tag must match `package.jso
 Gitee requires a real-name-verified account for public repositories. Mirror manually for now; automate only after the cadence is stable.
 
 ```bash
-git remote add gitee git@gitee.com:zeedff/cantone-sing.git
-git push gitee master --tags
+git push gitee master v0.8.0
 ```
 
-Then create a Gitee Release for the same tag and upload the same `cantonesing-<version>.apk` and `SHA256SUMS.txt`. Do not rebuild for Gitee: the checksum must match GitHub.
+Then create a Gitee Release for the same tag and upload the same APK, web zip and SHA256SUMS.txt. Do not rebuild for Gitee: the checksum must match GitHub.
 
 ## Repository URLs
 
@@ -101,7 +123,7 @@ Then create a Gitee Release for the same tag and upload the same `cantonesing-<v
 Before tagging, confirm no placeholders remain:
 
 ```bash
-grep -rn "__GITHUB_OWNER__\|__GITEE_OWNER__\|__AFDIAN_ID__" README.md src/ site/ .github/ docs/ 2>/dev/null
+grep -rn "__GITHUB_OWNER__\|__GITEE_OWNER__\|__AFDIAN_ID__" README.md src/ site/ .github/ 2>/dev/null
 ```
 
 Expected: no output. `FUNDING.yml` stays commented until a donation account exists.

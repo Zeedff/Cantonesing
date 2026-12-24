@@ -12,7 +12,7 @@
 
 ## Status
 
-The Capacitor 8 Android shell is scaffolded in `android/`. Debug and signed release APKs build with a locally installed JDK 21 + Android SDK 36 + Gradle 8.14.3. No Android device/emulator was attached during development, so the device checklist below is still pending. Public distribution starts at v0.8.0; see [`RELEASING.md`](RELEASING.md) and [`DISTRIBUTION.md`](DISTRIBUTION.md).
+The Capacitor 8 Android shell is scaffolded in `android/`. Debug and signed release APKs build with a locally installed JDK 21 + Android SDK 36 + Gradle 8.14.3. Build 3 was installed on a phone. Build 4 includes the latest mobile fixes and still needs the device checklist below. Public distribution starts at v0.8.0; see [`RELEASING.md`](RELEASING.md) and [`DISTRIBUTION.md`](DISTRIBUTION.md).
 
 ## Prerequisites
 
@@ -39,7 +39,7 @@ The generated `android/` project is source. Build outputs, `.gradle`, `local.pro
 
 - Keystore + password live outside the repo (`~/.local/share/cantonesing-mobile/keys/` on this machine); `android/keystore.properties` is an ignored symlink.
 - `android/app/build.gradle` reads `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` first, then `keystore.properties`.
-- CI uses the four repository secrets listed in [`RELEASING.md`](RELEASING.md).
+- Optional CI signing requires the repository variable `ANDROID_CI_SIGNING=true` for tag pushes and the four repository secrets listed in [`RELEASING.md`](RELEASING.md).
 - `versionCode` must increase on every published build; `pnpm check:version` keeps `versionName` aligned with `package.json`.
 - Debug and release builds have different signatures, so installing release over debug requires uninstalling first (local data is lost).
 

@@ -1,5 +1,14 @@
 # CantoneSing Status
 
+## v0.8.0 发行准备 · 2026-12-25
+
+- 已本地签名 build 4，包含最近四次手机适配、许可证、隐私政策、第三方署名和 5,358 个离线音节。签名证书与 build 3 一致，已核对 APK 和 dist 的全部文件。
+- 产物位于 `android/app/build/distribution/v0.8.0/`，APK SHA-256 为 `233fbb498ac612d227b7cde256c148dff7dd432ea2bfa06c31b4f2e08cda0ef4`。
+- 中文下载说明、正式版直链和下载页二维码已准备。GitHub 匿名访问返回 404，Gitee 发行版页公开且为空。需登录发布，设备未连接。下载页待浏览器检查。
+- 本地验证通过 `pnpm verify`（142 项测试）、`pnpm check:spec`（17 项）、Gradle 离线构建、apksigner 和 SHA-256 校验。下载页已检查静态链接和 SVG 结构。
+
+## 近期打磨
+
 - polish-reading-spacing：手机逐句跟读行高 2.2，操作行间距 4px。320、375、393、1280px 浏览器验证，verify（142 项测试）和 check:spec 通过，待用户视觉确认。
 
 - polish-reading-type：逐句跟读手机端默认汉字 18px、粤拼 12px。375/393px 示例第二句单行，320px 均衡分行，桌面字号保持不变。pnpm verify（142 项测试）及 check:spec 通过。待用户视觉确认及真机验证。
@@ -8,11 +17,11 @@
 
 - 手机预览打磨（polish-mobile-preview）：`pnpm dev:mobile` 可实时检查手机布局，已调整系统栏、歌曲库、创建弹窗及练习页。浏览器检查 320、375、1280，verify 141 项测试及 check:spec 通过。待用户视觉确认、Android 真机验收。
 
-- 当前里程碑：**v0.8.0 发布工程** — 签名、版本、图标、CI、隐私政策与分发文档已落地；待替换仓库占位符、真机验收并发布
+- 当前里程碑：**v0.8.0 发布工程** — 签名、版本、图标、CI、隐私政策与分发文档已落地；待新版真机验收、公开下载与发布
 - 约束：代码/UI/行为改动必须在同一提交更新相关文档（`AGENTS.md` 的 “Documentation follows code”）。
 - UI/动效 skills：用户级插件 `emil@emilkowalski` 1.0.0（MIT，22 skills，`/emil:*`；无 hooks/MCP/agents）。新会话重启后可用。
 - 页面与叫法基准：`docs/UI_MAP.md`（歌曲库页 → “进入练习” → 歌曲工作区顶部“逐句跟读 / 原曲跟唱” tabs；避免“学习页”“跟原曲页”“整段录制页”等旧叫法）
-- 发布基线：版本 0.8.0、Android `versionCode 3`；签名 keystore 在仓库外（`~/.local/share/cantonesing-mobile/keys/`）；见 `docs/RELEASING.md`。
+- 发布基线：版本 0.8.0、Android `versionCode 4`；签名 keystore 在仓库外（`~/.local/share/cantonesing-mobile/keys/`）；见 `docs/RELEASING.md`。
 - 签名 APK 已构建并验证：`android/app/build/outputs/apk/release/app-release.apk`，约 23 MB，包名 `com.cantonesing.app`，minSdk 24，证书 SHA-256 `7b1c2f1ac5db1269ca1f14c0a413ecf68e139e848122a249c1ae3cddd37bfad8`。
 
 ### v0.8 发布工程（当前）
@@ -20,7 +29,7 @@
 - 正式签名：Gradle 读取 `ANDROID_KEYSTORE_*` 环境变量或忽略的 `android/keystore.properties`；release keystore 已生成，需双备份。
 - 版本一致性：`pnpm check:version` 已纳入 `pnpm verify`。
 - 品牌：唱片图标 + 自适应图标 + 11 张启动图；`scripts/generate-android-icons.py` 可重建。
-- CI：`.github/workflows/verify.yml`、`release.yml`（tag → 签名 APK + web zip + SHA256SUMS）、`pages.yml`（下载页）。
+- CI：`.github/workflows/verify.yml`、`release.yml`（可选 tag 自动发布 → 签名 APK + web zip + SHA256SUMS）、`pages.yml`（下载页）。
 - 文档：`PRIVACY.md`、`CONTRIBUTING.md`、`SECURITY.md`、issue 模板、`docs/RELEASING.md`、`docs/DISTRIBUTION.md`。
 - 歌曲库页脚：版本、MIT、源码、隐私链接；`LibraryPage.test.tsx` 覆盖。
 - 仓库：GitHub `Zeedff/Cantonesing`、Gitee `zeedff/cantone-sing`；`master` + 历史 tags 已推送，GitHub 默认分支为 `master`。
@@ -62,16 +71,16 @@
   - `pnpm verify` 通过：version + typecheck + lint + **140 tests** + dependency-cruiser + build
   - `pnpm check:spec` 通过（活动 change `v0.8-distribution`；12 个主 specs，共 13 项）
 - 下一步：
-  - 配置 GitHub Actions 签名 secrets（keystore base64、密码、alias、key 密码）并启用 Pages（Source: GitHub Actions）
+  - 本次采用本地签名。确认 GitHub 公开权限并启用 Pages（GitHub Actions）。后续如启用云签名，按 RELEASING.md 配置变量和 secrets。
   - 真机安装签名 APK（已确认安装 0.8.0 / versionCode 3），按 `docs/MOBILE.md` 清单验收
-  - 打 `v0.8.0` tag 触发 GitHub Release；把同一 APK + SHA256SUMS 上传 Gitee Release
+  - 验收 build 4 后打 `v0.8.0` tag，上传同一份 APK、web zip 和 SHA256SUMS 到两站，验证匿名下载与下载页二维码。
   - 归档 `v0.8-distribution`；之后回到真实使用打磨（`polish-*`）
 - 阻塞/需要用户：
-  - GitHub CLI 登录或 PAT（用于设置 secrets / 启用 Pages）
+  - GitHub CLI 登录（用于核实公开状态、发布及启用 Pages）
   - Gitee Release 令牌或手动上传
   - 手机重新连接 USB 以完成真机清单
   - Azure key + region（可选）
-- 最近验证：本地 `pnpm verify`（140 tests）与 `pnpm check:spec` 通过；GitHub Actions `Verify` 通过，2026-12-14
+- 2026-12-14 验证：本地 `pnpm verify`（140 tests）与 `pnpm check:spec` 通过；GitHub Actions `Verify` 通过，2026-12-14
 - 活动 OpenSpec change：`v0.8-distribution`
 - 移动端：本机已装 JDK 21 + Android SDK 36 + Gradle 8.14.3；release keystore 已生成；签名 APK v0.8.0 已安装到真机（versionCode 3），设备随后断开，签名核对与清单待重连
 - 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`、`rename-practice-pages`、`peer-practice-pages`、`song-workspace-tabs`、`workspace-chrome`、`polish-lyrics-notebook`、`reference-char-pronunciation`、`workspace-data-cache`、`shared-reference-player`、`mobile-foundation`、`lyrics-from-lrc`

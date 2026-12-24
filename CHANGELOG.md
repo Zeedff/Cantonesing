@@ -4,32 +4,26 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
-- Tightened wrapped lines and the space above 标准 and 录音 on mobile 逐句跟读.
+## [0.8.0] - 2026-12-25
 
-- Reduced mobile study lyric and Jyutping sizes to fit more characters per row and balance longer lines.
+### CantoneSing 安卓版
 
-- 逐句跟读 gives Jyutping more space, groups listening and recording below each line, and shortens the microphone notice. Both practice modes use a more compact mobile header.
+下载 **cantonesing-0.8.0.apk** 在 Android 7.0 及以上系统安装，约 24 MB。无需账号，默认离线使用。网页压缩包供自行部署。
 
-- Added a live phone preview (`pnpm dev:mobile`) with layout warnings. Fixed Android system bar spacing, narrow library and create-dialog layouts, and practice header alignment.
+- 逐字显示粤拼和声调，点字或整句听标准发音，录下自己的跟读并回放。
+- 导入本机音频和 LRC，跟着原曲逐句或整段练唱。请自行准备有权使用的素材。
+- 改善手机系统栏遮挡和歌词换行，把「标准」「录音」放在每句歌词下方。
+- 正式签名版本号 0.8.0，内部版本号 4。安装包和网页版附带许可证、第三方署名及隐私政策。
 
-## [0.8.0] - 2026-12-13
+歌曲、歌词、录音和原声保存在本机。仅使用自选 Azure 自然语音时会发送当前行文字。调试版无法直接覆盖安装，卸载会清除本机数据。
 
-### Added
+核对文件请使用附件 `SHA256SUMS.txt`。签名证书 SHA-256 为
+`7b1c2f1ac5db1269ca1f14c0a413ecf68e139e848122a249c1ae3cddd37bfad8`。
 
-- Signed Android release builds (`versionCode` 3), `pnpm mobile:apk:release` / `pnpm mobile:aab`, and CI that publishes APK + web zip + `SHA256SUMS.txt` on a version tag.
-- CantoneSing launcher icon and splash (record sleeve on warm paper), replacing the Capacitor defaults.
-- GitHub Actions for verification and GitHub Pages download page.
-- Public privacy policy, contributing/security guides, issue templates, and distribution/releasing documentation.
-- App version plus source and privacy links in the 歌曲库 footer.
+### 开发与发布
 
-### Changed
-
-- Version is now 0.8.0 across the web app and Android; `pnpm verify` fails if `package.json` and `versionName` drift.
-
-### Notes
-
-- No product behavior changes. Android 7.0+; the APK remains about 24 MB because the CC BY 4.0 jyutnet syllable bank is bundled.
-- The first public signed build cannot be installed over a debug build; uninstall the debug app first (this deletes its local data).
+- 新增手机预览、正式签名构建、应用图标、启动页、版本检查和可选的自动签名发布。
+- 新增下载页、隐私政策、安全报告渠道、反馈模板及歌曲库页脚的版本和隐私链接。
 
 ## [0.7.0] - 2026-12-13
 

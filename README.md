@@ -1,17 +1,24 @@
-# CantoneSing
+# CantoneSing · 粤语歌练习
 
-A local-first app for learning Cantonese songs: paste lyrics, read per-character Jyutping, and record/play back your pronunciation line by line. Free and open source (MIT).
+把喜欢的歌带进来，点一个字听粤语发音，录下一句跟读，再配着自己的原曲练唱。免费开源，无需注册。
 
-## Download / 下载
+## 下载 Android 版
 
-- **Android APK:** [GitHub Releases](https://github.com/Zeedff/Cantonesing/releases/latest) · [Gitee 国内镜像](https://gitee.com/zeedff/cantone-sing/releases)
-- **Requirements:** Android 7.0+ (minSdk 24), about 24 MB (the offline syllable bank is bundled).
-- **Install:** allow “install unknown apps” for your browser, install the APK, then grant microphone access on first recording.
-- **Verify:** each release ships `SHA256SUMS.txt`; the GitHub and Gitee APKs are identical and signed with the same key.
-- **Updates:** use [Obtainium](https://github.com/ImranR98/Obtainium) with the GitHub repo URL, or install a newer APK over the old one (same signature).
-- **Data:** songs, lyrics, recordings, and imported audio stay on the device. No account, no backend. See [PRIVACY.md](PRIVACY.md).
+**[Gitee 国内下载](https://gitee.com/zeedff/cantone-sing/releases)** · **[GitHub 下载](https://github.com/Zeedff/Cantonesing/releases/latest)**
 
-The web app can also be built and self-hosted; see “Run locally”. Store listings and iOS are intentionally deferred; see [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
+适用于 Android 7.0 及以上，约 24 MB。请在发行版附件中选择 `cantonesing-0.8.0.apk`。网页压缩包供自行部署，源码压缩包不能在手机上安装。
+
+1. 用手机浏览器下载 APK，按系统提示允许安装。首次录音时允许使用麦克风。
+2. 新建歌曲，输入歌名。在「逐句跟读」粘贴歌词，或在「原曲跟唱」导入自己的音频和 LRC 文件。
+3. 点汉字听单字读音，点「标准」听整句。戴耳机录音可减少原声串入。
+
+**更新前请保留现有应用。** 相同正式签名的新版可直接覆盖安装。调试版签名不同，卸载会删除本机歌曲和录音。请先确认是否需要保留这些数据。
+
+应用不附带歌曲或歌词。默认离线使用，只有启用自选 Azure 自然语音时会发送当前行文字。详见[隐私政策](PRIVACY.md)和[第三方署名](NOTICE.md)。下载后可对照发行版的 `SHA256SUMS.txt` 校验文件。
+
+## English
+
+A local-first app for learning Cantonese songs. Download the signed APK from [GitHub Releases](https://github.com/Zeedff/Cantonesing/releases/latest) or [Gitee](https://gitee.com/zeedff/cantone-sing/releases) for Android 7.0+. The web build is for self-hosting. See [distribution](docs/DISTRIBUTION.md).
 
 ## Features
 

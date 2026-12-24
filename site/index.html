@@ -156,6 +156,7 @@
         margin-top: 6px;
       }
       code {
+        overflow-wrap: anywhere;
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         font-size: 0.9em;
         background: var(--paper-deep);
@@ -202,9 +203,9 @@
       <div class="actions">
         <a
           class="button"
-          href="https://github.com/Zeedff/Cantonesing/releases/latest"
+          href="https://github.com/Zeedff/Cantonesing/releases/download/v0.8.0/cantonesing-0.8.0.apk"
           rel="noreferrer"
-          >GitHub 下载 APK</a
+          >直接下载 APK · GitHub</a
         >
         <a
           class="button secondary"
@@ -218,10 +219,10 @@
       <section>
         <h2>安装步骤</h2>
         <ol>
-          <li>在手机上打开 GitHub 或 Gitee 的 Release 页面，下载 <code>cantonesing-*.apk</code>。</li>
+          <li>点上方按钮直接下载，或在 Gitee 发行版中选择 <code>cantonesing-0.8.0.apk</code>。</li>
           <li>系统提示时允许浏览器“安装未知应用”。</li>
           <li>安装后打开 CantoneSing，首次录音时允许麦克风权限。</li>
-          <li>歌曲、歌词和录音都保存在本机；卸载或清除应用数据会删除它们。</li>
+          <li>更新时请直接覆盖安装。卸载或清除应用数据会删除本机歌曲和录音。</li>
         </ol>
       </section>
 
@@ -229,7 +230,7 @@
         <h2>校验下载</h2>
         <p>
           每个 Release 都附带 <code>SHA256SUMS.txt</code>。下载后可在电脑上运行
-          <code>sha256sum cantonesing-*.apk</code> 对照；也可以在手机上用支持 SHA-256 的文件工具核对。
+          <code>sha256sum cantonesing-*.apk</code> 对照。也可以在手机上用支持 SHA-256 的文件工具核对。
           两个渠道的 APK 是同一个签名文件，校验和应当一致。
         </p>
       </section>
@@ -246,12 +247,20 @@
         <h2>隐私与版权</h2>
         <p class="note">
           默认完全离线。只有你配置自己的 Azure Speech key 并选择“自然语音”时，当前行的歌词文本才会发送给
-          Microsoft；录音和原声从不上传。应用不内置、不下载、不分发任何歌词或音乐；导入的原声、LRC
+          Microsoft。录音和原声从不上传。应用不内置、不下载、不分发任何歌词或音乐；导入的原声、LRC
           和歌词必须是你有权使用的文件。
         </p>
         <p>
           详见 <a href="https://github.com/Zeedff/Cantonesing/blob/master/PRIVACY.md">隐私政策</a>。
         </p>
+      </section>
+
+      <section>
+        <h2>把下载页发到手机</h2>
+        <a href="./download-qr.svg" download="CantoneSing.svg">
+          <img src="./download-qr.svg" width="164" height="164" alt="保存 CantoneSing 下载页二维码" />
+        </a>
+        <p class="meta">用手机扫码打开本页，或点击二维码保存图片。</p>
       </section>
 
       <footer>

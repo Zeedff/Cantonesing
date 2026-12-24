@@ -9,7 +9,18 @@ const pkg = JSON.parse(
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'bundle-distribution-notices',
+      generateBundle() {
+        for (const fileName of ['LICENSE', 'NOTICE.md', 'PRIVACY.md']) {
+          const source = readFileSync(new URL(fileName, import.meta.url), 'utf8')
+          this.emitFile({ type: 'asset', fileName, source })
+        }
+      },
+    },
+  ],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
