@@ -182,29 +182,8 @@ export function LibraryPage() {
       </main>
 
       <footer className={styles.footer}>
-        <div>
-          <p>录音只保存在本机，不会上传。</p>
-          <p className={styles.credit}>
-            粤拼 · <span>CanCLID ToJyutping</span> · <span>Rime-Cantonese</span>
-          </p>
-        </div>
-        <p className={styles.footerMeta}>
-          <span className={styles.metaGroup}>
-            <span>CantoneSing {APP_VERSION}</span>
-            <span aria-hidden="true">·</span>
-            <span>MIT 许可</span>
-          </span>
-          <span className={styles.metaGroup}>
-            <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer">
-              源码
-            </a>
-            <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">
-              隐私
-            </a>
-          </span>
-        </p>
-        <p className={styles.footerMeta} lang="en">
-          <span>Author: Zeed</span>
+        <p className={styles.contact} lang="en">
+          <span>Author: <strong>Zeed</strong></span>
           <span>
             Email:{' '}
             <a className={styles.email} href={`mailto:${AUTHOR_EMAIL}`}>
@@ -212,6 +191,28 @@ export function LibraryPage() {
             </a>
           </span>
         </p>
+        <details className={styles.about}>
+          <summary>
+            <span>CantoneSing {APP_VERSION}</span>
+            <span className={styles.aboutLabel}>
+              关于与隐私
+              <Icon name="chevron" size={14} />
+            </span>
+          </summary>
+          <p>录音只保存在本机，不会上传。</p>
+          <p className={styles.credit}>
+            粤拼 · <span>CanCLID ToJyutping</span> · <span>Rime-Cantonese</span>
+          </p>
+          <p className={styles.links}>
+            <span>MIT 许可</span>
+            <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer">
+              源码
+            </a>
+            <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">
+              隐私
+            </a>
+          </p>
+        </details>
       </footer>
 
       {createOpen ? (

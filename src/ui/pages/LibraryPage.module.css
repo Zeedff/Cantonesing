@@ -179,12 +179,81 @@
 
 .footer {
   margin-top: auto;
-  padding: var(--space-4) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
+  padding: var(--space-2) var(--space-2) calc(var(--space-2) + var(--safe-bottom));
   border-top: 1px solid var(--color-outline);
   color: var(--color-muted);
-  font-size: 0.78rem;
-  line-height: 1.7;
+  font-size: 0.75rem;
+  line-height: 1.5;
   text-align: center;
+}
+
+.contact,
+.links,
+.about summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.875rem;
+  min-height: 24px;
+}
+
+.contact {
+  font-size: 0.78rem;
+}
+
+.contact strong {
+  color: var(--color-on-surface);
+}
+
+.footer a {
+  display: inline-block;
+  line-height: 24px;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.email {
+  -webkit-user-select: text;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+
+.about summary {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  min-height: 28px;
+  column-gap: var(--space-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.about summary::-webkit-details-marker {
+  display: none;
+}
+
+.aboutLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-primary);
+}
+
+.aboutLabel::before {
+  content: '';
+  height: 0.9em;
+  margin-right: var(--space-1);
+  border-left: 1px solid var(--color-outline);
+}
+
+.about[open] svg {
+  transform: rotate(180deg);
+}
+
+.about[open] summary {
+  margin-bottom: var(--space-1);
 }
 
 .credit {
@@ -195,46 +264,18 @@
   white-space: nowrap;
 }
 
-.footerMeta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-1) var(--space-4);
-  margin-top: var(--space-3);
-}
-
-.footerMeta + .footerMeta {
+.links {
   margin-top: var(--space-1);
 }
 
-.metaGroup {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.footerMeta a {
-  display: inline-block;
-  min-height: 24px;
-  color: var(--color-primary);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.footerMeta a:hover {
+.footer a:hover,
+.about summary:hover .aboutLabel {
   color: var(--color-on-surface);
 }
 
-.email {
-  -webkit-user-select: text;
-  user-select: text;
-  overflow-wrap: anywhere;
-}
-
-.footerMeta a:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: 2px;
+.footer a:focus-visible,
+.about summary:focus-visible {
+  outline-offset: 0;
   border-radius: 2px;
 }
 

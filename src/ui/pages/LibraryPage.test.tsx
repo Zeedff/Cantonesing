@@ -77,11 +77,22 @@ describe('LibraryPage', () => {
     expect(await screen.findByText('Song page stub')).toBeInTheDocument()
   })
 
-  it('shows the version, source, and privacy links in the footer', async () => {
+  it('keeps contact and version visible while expanding and closing the about details', async () => {
+    const user = userEvent.setup()
     renderLibrary()
 
-    expect(await screen.findByText(`CantoneSing ${APP_VERSION}`)).toBeInTheDocument()
+    await screen.findByText('还没有歌曲')
     const footer = within(screen.getByRole('contentinfo'))
+    const version = footer.getByText(`CantoneSing ${APP_VERSION}`)
+    const toggle = footer.getByText('关于与隐私')
+    const email = footer.getByRole('link', { name: 'fanwenjier@163.com' })
+    const license = footer.getByText('MIT 许可')
+    expect(version).toBeVisible()
+    expect(email).toBeVisible()
+    expect(license).not.toBeVisible()
+
+    await user.click(toggle)
+    expect(license).toBeVisible()
     expect(footer.getByText('录音只保存在本机，不会上传。')).toBeVisible()
     expect(footer.getByText('CanCLID ToJyutping')).toBeVisible()
     expect(footer.getByText('Rime-Cantonese')).toBeVisible()
@@ -90,6 +101,12 @@ describe('LibraryPage', () => {
       'href',
       PRIVACY_POLICY_URL,
     )
+
+    await user.click(toggle)
+    expect(license).not.toBeVisible()
+    expect(version).toBeVisible()
+    expect(email).toBeVisible()
+    expect(footer.getByText('Zeed')).toBeVisible()
   })
 
   it.each([false, true])('shows the author and email in the footer (has songs: %s)', async (hasSongs) => {
@@ -99,7 +116,9 @@ describe('LibraryPage', () => {
     await screen.findByText(hasSongs ? '测试歌曲' : '还没有歌曲')
 
     const footer = within(screen.getByRole('contentinfo'))
-    expect(footer.getByText('Author: Zeed')).toBeVisible()
+    const author = footer.getByText('Author:')
+    expect(author).toBeVisible()
+    expect(author).toHaveTextContent('Author: Zeed')
     const email = footer.getByRole('link', { name: 'fanwenjier@163.com' })
     expect(footer.getByText('Email:')).toContainElement(email)
     expect(email).toHaveAttribute('href', 'mailto:fanwenjier@163.com')

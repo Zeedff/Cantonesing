@@ -1,6 +1,6 @@
 # Distribution Strategy
 
-Last updated: 2026-12-25 (v0.8.0 build 8).
+Last updated: 2026-12-25 (v0.8.0 build 9).
 
 ## Current decision
 

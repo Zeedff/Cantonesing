@@ -37,7 +37,7 @@ A local-first app for learning Cantonese songs. Download the signed APK from [Gi
 - Both practice pages support standard Jyutping: tap individual characters or use the whole-line button. On phones, 逐句跟读 uses compact type, keeps the controls close to the lyrics and balances longer lines where supported. In 逐句跟读, 标准 and 录音 sit together below the lyrics, followed by playback with duration and delete after recording. In 原曲跟唱, timed lines on phones put standard pronunciation and the timestamp on the action row below the lyrics. Other lines keep the speaker before the text. This works even before importing a reference track.
 - Standard pronunciation: tap a character for its offline Jyutping syllable, or play the whole line (Azure natural speech when configured, otherwise silence-trimmed offline syllable playback); adjustable 1.0×–1.6× with a 1.3× default “适中” pace.
 - In 歌曲库, find the song title first, with its update date below. The progress bar, recorded line count and 进入练习 share a row. The delete button is at the top right of each song.
-- The 歌曲库 footer shows the author and a contact email. Copy the address or select it to open your email app.
+- The 歌曲库 footer shows the author and a contact email. Copy the address or select it to open your email app. Expand 关于与隐私 next to the version for recording storage details, Jyutping credits, the license, source code and privacy policy.
 - Responsive 歌曲库, 逐句跟读, and 原曲跟唱 pages, dark mode, keyboard focus, reduced-motion support.
 - By default everything stays in your browser (IndexedDB); no account and no backend. Optional Azure natural line speech sends only line text when a key is configured.
 
