@@ -99,8 +99,8 @@ pnpm mobile:sync
 
 - Ubuntu 可运行 `pnpm install --frozen-lockfile`、`pnpm ios:sync` 和 `python3 -B scripts/test_verify_ipa.py`。同步会准备离线音节库、构建网页、复制资源并刷新 Swift 包配置。首次下载需要联网。
 - 有 Xcode 26+ 的 Mac 可直接运行 `pnpm ios:ipa`。输出在 `ios/App/output/`。图标和启动图已入库，可在装有 Pillow 与项目字体的 Ubuntu 上通过 `python3 scripts/generate-ios-icons.py` 重建。
-- 无本地 Mac 时，推送 `feat/ios-foundation` 的非文档改动会触发 [GitHub Actions](https://github.com/Zeedff/Cantonesing/actions) 的 **Build unsigned iOS IPA**。工作流进入默认分支后还可手动触发。它不使用 Apple 凭据，不生成 Release，不更新 APK。
-- 打包脚本检查 arm64、iPhoneOS、麦克风说明、版本、应用资源、至少 5,358 个音节及署名，并逐个比对 dist 文件。每次运行以 GitHub 运行编号作为 iOS 构建号。
+- 无本地 Mac 时，推送 `feat/ios-foundation` 的非文档改动会触发 [GitHub Actions](https://github.com/Zeedff/Cantonesing/actions) 的 **Build unsigned iOS IPA**。首次 macos-26 排队延迟后，推送默认使用 `macos-26-intel`。工作流进入默认分支后，手动触发可改选 `macos-26`。两种宿主都生成 arm64 真机包。它不使用 Apple 凭据，不生成 Release，不更新 APK。
+- 打包脚本读取 IPA 内的 Mach-O 头并检查 arm64、iPhoneOS、麦克风说明、版本、应用资源、至少 5,358 个音节及署名，并逐个比对 dist 文件。每次运行以 GitHub 运行编号作为 iOS 构建号。
 
 ### Windows 下载和真机验收
 

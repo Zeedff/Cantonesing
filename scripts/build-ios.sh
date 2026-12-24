@@ -22,7 +22,6 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App \
 
 app="$work/Payload/App.app"
 ditto "$work/DerivedData/Build/Products/Release-iphoneos/App.app" "$app"
-xcrun lipo -verify_arch arm64 "$app/App"
 (cd "$work" && zip -qry "$ipa" Payload)
 python3 scripts/verify_ipa.py "$work/$ipa" dist
 mv "$work/$ipa" "$out/$ipa"

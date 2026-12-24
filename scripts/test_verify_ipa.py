@@ -1,6 +1,7 @@
 """Exercise IPA validation on Linux with temporary ZIP fixtures, no Xcode required."""
 import json
 import plistlib
+import struct
 import unittest
 from io import BytesIO
 from tempfile import TemporaryDirectory
@@ -10,7 +11,7 @@ from zipfile import ZipFile, ZipInfo
 from verify_ipa import APP, ROOT, verify
 
 
-def fixture(*, platform="iPhoneOS", count=5358, version=None, credit="ATTRIBUTION.txt"):
+def fixture(*, cpu=0x0100000C, platform="iPhoneOS", count=5358, version=None, credit="ATTRIBUTION.txt"):
     data = BytesIO()
     with ZipFile(data, "w") as archive:
         info = plistlib.loads((ROOT / "ios/App/App/Info.plist").read_bytes())
@@ -22,7 +23,7 @@ def fixture(*, platform="iPhoneOS", count=5358, version=None, credit="ATTRIBUTIO
         archive.writestr(APP + "Info.plist", plistlib.dumps(info))
         binary = ZipInfo(APP + "App")
         binary.external_attr = 0o100755 << 16
-        archive.writestr(binary, b"fixture")
+        archive.writestr(binary, struct.pack("<IIII", 0xFEEDFACF, cpu, 0, 2))
         for name in ("Assets.car", "capacitor.config.json", "public/index.html",
                      "public/LICENSE", "public/NOTICE.md", "public/PRIVACY.md"):
             archive.writestr(APP + name, b"fixture")
@@ -41,6 +42,7 @@ class TestIPA(unittest.TestCase):
     def test_reject_invalid_builds(self):
         for params, reason in [
             (dict(platform="iPhoneSimulator"), "iPhoneOS"),
+            (dict(cpu=0x01000007), "arm64 Mach-O"),  # x86_64
             (dict(version="invalid"), "version mismatch"),
             (dict(count=5357), "Incomplete offline"),
             (dict(credit="unknown"), "Missing jyutnet"),

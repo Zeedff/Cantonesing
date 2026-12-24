@@ -1,6 +1,7 @@
 """Verify a CantoneSing device test archive without requiring Xcode."""
 import json
 import plistlib
+import struct
 import sys
 from pathlib import Path
 from zipfile import ZipFile
@@ -29,6 +30,12 @@ def verify(archive, dist=None):
         require(APP + "_CodeSignature/CodeResources" not in files, "Unexpected app signature")
         binary = ipa.getinfo(APP + info["CFBundleExecutable"])
         require(binary.file_size and (binary.external_attr >> 16) & 0o111, "Missing executable")
+        # Release-iphoneos produces a thin little-endian 64-bit Mach-O for arm64.
+        with ipa.open(binary) as executable:
+            header = executable.read(16)
+        require(len(header) == 16, "Truncated Mach-O")
+        magic, cpu, _, kind = struct.unpack("<IIII", header)
+        require((magic, cpu, kind) == (0xFEEDFACF, 0x0100000C, 2), "Expected arm64 Mach-O executable")
         for name in ("Assets.car", "capacitor.config.json", "public/index.html",
                      "public/LICENSE", "public/NOTICE.md", "public/PRIVACY.md"):
             require(ipa.getinfo(APP + name).file_size, f"Empty resource: {name}")
