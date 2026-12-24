@@ -85,8 +85,27 @@ pnpm mobile:sync
 
 ## Known deferred work
 
-- iOS/Xcode project and App Store signing
+- iOS device acceptance, TestFlight and App Store signing
 - App-store submission (Google Play / domestic stores) and software copyright/filing
 - Native file/share/backup plugins and data export
 - Native microphone/file-picker plugins if WebView behavior proves insufficient on a target device
 - Background audio/playback service
+
+## iOS 测试构建
+
+`ios/` 与 Android 共用 Capacitor 8、`com.cantonesing.app`、`dist` 和业务代码。首轮部署目标为 iOS 18.4，详见 [ADR 0007](adr/0007-ios-foundation.md)。安装和系统备份仍待实测，只使用可丢弃的自有测试素材。
+
+### Ubuntu 开发与 macOS 构建
+
+- Ubuntu 可运行 `pnpm install --frozen-lockfile`、`pnpm ios:sync` 和 `python3 -B scripts/test_verify_ipa.py`。同步会准备离线音节库、构建网页、复制资源并刷新 Swift 包配置。首次下载需要联网。
+- 有 Xcode 26+ 的 Mac 可直接运行 `pnpm ios:ipa`。输出在 `ios/App/output/`。图标和启动图已入库，可在装有 Pillow 与项目字体的 Ubuntu 上通过 `python3 scripts/generate-ios-icons.py` 重建。
+- 无本地 Mac 时，推送 `feat/ios-foundation` 的非文档改动会触发 [GitHub Actions](https://github.com/Zeedff/Cantonesing/actions) 的 **Build unsigned iOS IPA**。工作流进入默认分支后还可手动触发。它不使用 Apple 凭据，不生成 Release，不更新 APK。
+- 打包脚本检查 arm64、iPhoneOS、麦克风说明、版本、应用资源、至少 5,358 个音节及署名，并逐个比对 dist 文件。每次运行以 GitHub 运行编号作为 iOS 构建号。
+
+### Windows 下载和真机验收
+
+1. 登录 GitHub，选择对应提交的成功运行，在 Artifacts 下载 `CantoneSing-ios-unsigned-<编号>`，保留期 14 天。解压外层 ZIP，保留 IPA 原文件。
+2. 在解压目录用 PowerShell 执行 `Get-FileHash .\CantoneSing-ios-unsigned.ipa -Algorithm SHA256`，与 `SHA256SUMS.txt` 核对。未签名 IPA 无法直接在 iPhone 打开。
+3. 在 Windows 宿主机通过 USB 连接测试手机。若选择第三方工具在本地签名，先评估其系统兼容性和账户访问风险。仅在本机处理凭据，不上传到仓库、Actions 或问题报告。当前流程不含 TestFlight 分发。
+4. 签名安装后，记录系统版本、构建号和首次启动结果。飞行模式下建歌，核对粤拼、单字与整句发音，测试麦克风拒绝、重新授权、录制与回放。
+5. 从「文件」导入本机音频和 LRC。戴耳机录制逐句和整段跟唱，检查原曲音量、人声同步和中断恢复。核对安全区域、键盘和底栏。强制退出再启动，确认歌曲、原曲、录音保留并可播放。覆盖升级前后分别复查。

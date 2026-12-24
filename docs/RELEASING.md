@@ -20,6 +20,7 @@ Back the keystore up in two places (password manager + offline copy). Losing it 
 
 1. `package.json` → `version`.
 2. `android/app/build.gradle` → `versionName` (must match) and `versionCode` (must increase by at least 1).
+   Update both `MARKETING_VERSION` values in `ios/App/App.xcodeproj/project.pbxproj` to match. iOS tests use an independent build number.
 3. `CHANGELOG.md` → add `## [<version>] - YYYY-MM-DD` with user-facing notes.
 4. `docs/STATUS.md` and `docs/DEVELOPMENT_PLAN.md` → record the milestone.
 5. `site/index.html` → update the footer version, APK URL and file name. Update the APK, release notes, web archive and checksum URLs in README.md and site/index.html as applicable.

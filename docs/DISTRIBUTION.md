@@ -7,7 +7,7 @@ Last updated: 2026-12-25 (v0.8.0 build 9).
 - License: MIT, free open source.
 - Revenue: donations only. No paywall, accounts, or license server.
 - First channels: GitHub Releases + Gitee Releases + a static download page.
-- App stores and iOS: deferred; thresholds are recorded below.
+- iOS device testing uses [unsigned CI artifacts](MOBILE.md#ios-测试构建). Store distribution is deferred.
 - Downloads: signed APK for Android 7.0+ (minSdk 24), plus an optional web zip.
 - Copyright stance: the app never bundles, fetches, streams, or distributes lyrics or music. Users import their own files.
 
@@ -39,13 +39,13 @@ Release notes must state Android version, approximate size (about 24 MB because 
 | F-Droid | Must be fully FOSS; the bundled Microsoft Speech SDK is proprietary | Only after a `foss` flavor without Azure and a reproducible build |
 | Google Play | $25; personal accounts need 12 testers for 14 days; Data safety, target API, privacy policy | When there is overseas demand |
 | Mainland stores (Huawei/Xiaomi/OPPO/vivo/应用宝) | Software copyright (软著), APP filing (备案), real-name, privacy policy; 1–3 months | When mainland scale justifies compliance work |
-| iOS / App Store | $99/year, macOS/Xcode or cloud macOS CI, Capacitor iOS project, review; China storefront also needs APP filing | Deferred; TestFlight is the cheaper first step |
+| iOS / App Store | $99/year, macOS/Xcode or cloud macOS CI, Capacitor iOS project, review; China storefront also needs APP filing | Deferred. TestFlight also requires membership |
 
 ### Why not stores yet
 
 - The current app is a local-first WebView shell. Store review is manageable, but the account, filing, and asset work is large relative to the user base.
 - Domestic stores require software copyright and APP filing; those are business/compliance costs, not engineering blockers.
-- iOS needs a separate native project and signing pipeline; nothing in the current roadmap requires it.
+- The iOS project builds unsigned test packages. Store signing and distribution are separate work.
 
 ### If stores are revisited
 

@@ -17,6 +17,9 @@ importers:
       '@capacitor/core':
         specifier: ^8.7.1
         version: 8.7.1
+      '@capacitor/ios':
+        specifier: 8.7.1
+        version: 8.7.1(@capacitor/core@8.7.1)
       idb:
         specifier: 8.0.4
         version: 8.0.4
@@ -211,6 +214,11 @@ packages:
 
   '@capacitor/core@8.7.1':
     resolution: {integrity: sha512-ysrJo4CG4ympkKotvSWLR1y/mDdJArUcIApVQcULGHWAc06fWwXK66kSFght9q/6Nmcdfr8yTzVn/tu2U9iMZQ==}
+
+  '@capacitor/ios@8.7.1':
+    resolution: {integrity: sha512-FQD0pshjQnU9KsysiGEdn9hkllna41SPTMCiX3Dj/9fN7mqOzPz+eJiQuukej/7mfJQAGVgMa9QDTfWlnhZ85w==}
+    peerDependencies:
+      '@capacitor/core': ^8.7.0
 
   '@eslint-community/eslint-utils@4.10.1':
     resolution: {integrity: sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==}
@@ -1994,6 +2002,10 @@ snapshots:
   '@capacitor/core@8.7.1':
     dependencies:
       tslib: 2.9.1
+
+  '@capacitor/ios@8.7.1(@capacitor/core@8.7.1)':
+    dependencies:
+      '@capacitor/core': 8.7.1
 
   '@eslint-community/eslint-utils@4.10.1(eslint@10.16.0(supports-color@7.2.0))':
     dependencies:

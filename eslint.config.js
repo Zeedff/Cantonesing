@@ -10,7 +10,7 @@ const layerRule = (patterns, message) => ({
 })
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'android']),
+  globalIgnores(['dist', 'coverage', 'android', 'ios']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

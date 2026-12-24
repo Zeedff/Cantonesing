@@ -9,7 +9,7 @@ import { createServices } from './createServices'
 
 const services = createServices()
 
-if (Capacitor.isNativePlatform()) {
+if (Capacitor.getPlatform() === 'android') {
   void CapacitorApp.addListener('backButton', ({ canGoBack }) => {
     if (canGoBack) window.history.back()
     else void CapacitorApp.minimizeApp()

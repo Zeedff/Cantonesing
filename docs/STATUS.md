@@ -1,5 +1,11 @@
 # CantoneSing Status
 
+## iOS 测试工程 · ios-foundation
+
+- `feat/ios-foundation` 基于 v0.8.0，沿用产品版本与 Android 发布渠道。新增 iOS 18.4+ 工程及 GitHub macOS 未签名 IPA 构建。操作见 [MOBILE](MOBILE.md#ios-测试构建)。
+- Ubuntu 已通过 iOS 同步、5,358 个音节检查、图标与启动图检查、3 项 IPA 校验器测试、actionlint、pnpm verify（150 项测试）、pnpm check:spec（23 项）和 Android 离线 assembleDebug。
+- 下一步在 GitHub 核验实际 IPA，再由 Windows 端签名安装，检查启动、标准音、录音、跟唱和数据保留。当前无本机 Xcode 和 iPhone 连接，未确认第三方签名兼容性。
+
 ## v0.8.0 发布构建 · build 9 · 2026-12-25
 
 - `polish-library-about` 按用户选择的 C 方案将页脚改为两行。第一行是作者和邮箱，第二行是版本和「关于与隐私」。展开可查看录音说明、粤拼来源、许可和链接。

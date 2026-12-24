@@ -2,6 +2,8 @@
 
 把喜欢的歌带进来，点一个字听粤语发音，录下一句跟读，再配着自己的原曲练唱。免费开源，无需注册。
 
+iOS 版正在进行[真机构建测试](docs/MOBILE.md#ios-测试构建)。测试包需要另行签名，暂未公开发行。
+
 ## 下载 Android 版
 
 **[直接下载安卓版 APK · v0.8.0](https://github.com/Zeedff/Cantonesing/releases/download/v0.8.0/cantonesing-0.8.0.apk)**　·　[手机扫码下载](https://zeedff.github.io/Cantonesing/)　·　[版本说明](https://github.com/Zeedff/Cantonesing/releases/tag/v0.8.0)
@@ -82,7 +84,7 @@ pnpm mobile:aab           # Android App Bundle for future store use
 - [`docs/STATUS.md`](docs/STATUS.md) — current milestone, next steps, blockers, verification
 - [`docs/UI_MAP.md`](docs/UI_MAP.md) — canonical page/feature names and where each control lives
 - [`docs/RELEASING.md`](docs/RELEASING.md) — signing, versioning, CI, and GitHub/Gitee release steps
-- [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) — current download channels and deferred store/iOS thresholds
+- [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md) — current download channels and store requirements
 - [`PRIVACY.md`](PRIVACY.md) — local-first data handling and the optional Azure path
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — development, verification, and commit conventions
 - [`docs/adr/0001-layered-architecture.md`](docs/adr/0001-layered-architecture.md) — why the layers exist
@@ -127,4 +129,4 @@ Standard character audio uses the [jyutnet Cantonese syllable bank](https://gith
 3. ~~Sing-along recording over the reference with two-layer playback~~ (done in v0.5).
 4. Pitch comparison per line (Web Audio decode + pitch extraction).
 5. Pronunciation overrides and tone-mark display.
-6. ~~Capacitor Android packaging and signed APK distribution~~ (v0.8); data export/import and iOS remain.
+6. ~~Capacitor Android packaging and signed APK distribution~~ (v0.8); iOS device testing and data export/import remain.

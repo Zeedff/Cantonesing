@@ -10,6 +10,7 @@ CantoneSing is local-first. It has no account system, no backend, no analytics, 
 
 - 歌曲、歌词、逐句录音、整段跟唱、原声参考音、LRC 时间轴和发音设置保存在你设备的浏览器 IndexedDB / localStorage 中。
 - Android 版使用 WebView 的本地存储，并关闭了 Android 云备份（`allowBackup=false`），因此这些数据不会被自动上传到 Google 或厂商云。
+- iOS 测试版使用 WKWebView 本地存储。系统备份行为仍待真机验证，请仅使用测试素材。
 - 卸载应用、清除站点数据或在应用内删除歌曲/录音，会删除对应数据，且无法恢复。
 
 ### 网络请求
@@ -45,6 +46,7 @@ CantoneSing is local-first. It has no account system, no backend, no analytics, 
 
 - Songs, lyrics, per-line recordings, full takes, imported reference audio, LRC timelines, and pronunciation settings are stored in your device's browser IndexedDB/localStorage.
 - The Android build uses WebView local storage and disables Android cloud backup (`allowBackup=false`), so this data is not uploaded to Google or vendor clouds.
+- The iOS test build stores data in WKWebView. System backup behavior still needs device verification. Use sample data only.
 - Uninstalling the app, clearing site data, or deleting a song/recording in the app removes the corresponding data permanently.
 
 ### Network requests

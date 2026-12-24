@@ -1,0 +1,47 @@
+name: Build unsigned iOS IPA
+
+on:
+  push:
+    branches: [feat/ios-foundation]
+    paths-ignore:
+      - 'docs/**'
+      - 'openspec/**'
+      - 'README.md'
+      - 'CHANGELOG.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: python3 -B scripts/test_verify_ipa.py
+      - name: Build and verify unsigned device IPA
+        run: pnpm ios:ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CantoneSing-ios-unsigned-${{ github.run_number }}
+          path: |
+            ios/App/output/CantoneSing-ios-unsigned.ipa
+            ios/App/output/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

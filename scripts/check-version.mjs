@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Keeps the web app version and the Android versionName in sync.
+ * Keeps the web, Android and iOS product versions in sync.
  * versionCode is intentionally manual: it must increase on every store/APK upload.
  */
 import { readFileSync } from 'node:fs'
@@ -21,6 +21,12 @@ if (!match) {
     `check:version failed: package.json is ${pkg.version} but Android versionName is ${match[1]}`,
   )
   process.exitCode = 1
-} else {
-  console.log(`version aligned: ${pkg.version}`)
 }
+
+const project = readFileSync(path.join(ROOT, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8')
+const versions = Array.from(project.matchAll(/MARKETING_VERSION\s*=\s*([^;]+);/g), m => m[1])
+if (versions.length !== 2 || versions.some(version => version !== pkg.version)) {
+  console.error(`check:version failed: expected iOS Debug and Release ${pkg.version}, got ${versions.join(', ')}`)
+  process.exitCode = 1
+}
+if (!process.exitCode) console.log(`Web, Android and iOS versions aligned: ${pkg.version}`)
