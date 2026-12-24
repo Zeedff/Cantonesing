@@ -122,7 +122,7 @@
 @media (max-width: 640px) {
   .text {
     font-size: var(--study-size, 1.15rem);
-    line-height: 2.4;
+    line-height: var(--study-line-height, 2.4);
     letter-spacing: 0.07em;
   }
 

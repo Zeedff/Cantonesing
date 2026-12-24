@@ -4,6 +4,8 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+- Tightened wrapped lines and the space above 标准 and 录音 on mobile 逐句跟读.
+
 - Reduced mobile study lyric and Jyutping sizes to fit more characters per row and balance longer lines.
 
 - 逐句跟读 gives Jyutping more space, groups listening and recording below each line, and shortens the microphone notice. Both practice modes use a more compact mobile header.

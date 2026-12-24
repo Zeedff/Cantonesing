@@ -1,5 +1,7 @@
 # CantoneSing Status
 
+- polish-reading-spacing：手机逐句跟读行高 2.2，操作行间距 4px。320、375、393、1280px 浏览器验证，verify（142 项测试）和 check:spec 通过，待用户视觉确认。
+
 - polish-reading-type：逐句跟读手机端默认汉字 18px、粤拼 12px。375/393px 示例第二句单行，320px 均衡分行，桌面字号保持不变。pnpm verify（142 项测试）及 check:spec 通过。待用户视觉确认及真机验证。
 
 - 逐句跟读打磨（polish-reading-layout）：标准和录音移至歌词下，手机字号随后由 polish-reading-type 调整，简化权限提示和两页顶栏。320、375、393 与桌面预览检查完成，pnpm verify（142 项测试）与 check:spec 通过。待用户视觉确认及真机录音验收。

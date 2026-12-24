@@ -85,3 +85,7 @@ Real-use feedback rounds. Every round becomes a small `polish-*` OpenSpec change
 ## 手机歌词字号（polish-reading-type）
 
 用户反馈歌词容易折行。逐句跟读默认汉字从 20.8px 调至 18px，粤拼从 13px 调至 12px，收紧字距并为歌词增加 12px 宽度。浏览器回归检查用内置示例，375/393px 第二句十字应为单行，第一句十二字分成两行各六字。320px 可换行，1280px 保留桌面字号，均无横向溢出。待用户确认。
+
+## 逐句跟读行距（polish-reading-spacing）
+
+按反馈将手机端行高由 2.4 调至 2.2，操作行间距由 8px 减至 4px。375 和 393px 内置示例第一句两行、第二句单行，操作区均高 44px。320px 双行无溢出，桌面保持原间距。待用户视觉确认。
