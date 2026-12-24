@@ -284,6 +284,7 @@
   }
 
   .lines {
+    margin-inline: -6px;
     padding: 0 var(--space-3);
   }
 }

@@ -4,6 +4,8 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+- Reduced mobile study lyric and Jyutping sizes to fit more characters per row and balance longer lines.
+
 - 逐句跟读 gives Jyutping more space, groups listening and recording below each line, and shortens the microphone notice. Both practice modes use a more compact mobile header.
 
 - Added a live phone preview (`pnpm dev:mobile`) with layout warnings. Fixed Android system bar spacing, narrow library and create-dialog layouts, and practice header alignment.

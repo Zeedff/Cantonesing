@@ -1,6 +1,8 @@
 # CantoneSing Status
 
-- 逐句跟读打磨（polish-reading-layout）：标准和录音移至歌词下，增大手机端字距及字号，简化权限提示和两页顶栏。320、375、393 与桌面预览检查完成，pnpm verify（142 项测试）与 check:spec 通过。待用户视觉确认及真机录音验收。
+- polish-reading-type：逐句跟读手机端默认汉字 18px、粤拼 12px。375/393px 示例第二句单行，320px 均衡分行，桌面字号保持不变。pnpm verify（142 项测试）及 check:spec 通过。待用户视觉确认及真机验证。
+
+- 逐句跟读打磨（polish-reading-layout）：标准和录音移至歌词下，手机字号随后由 polish-reading-type 调整，简化权限提示和两页顶栏。320、375、393 与桌面预览检查完成，pnpm verify（142 项测试）与 check:spec 通过。待用户视觉确认及真机录音验收。
 
 - 手机预览打磨（polish-mobile-preview）：`pnpm dev:mobile` 可实时检查手机布局，已调整系统栏、歌曲库、创建弹窗及练习页。浏览器检查 320、375、1280，verify 141 项测试及 check:spec 通过。待用户视觉确认、Android 真机验收。
 

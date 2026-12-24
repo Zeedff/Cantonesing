@@ -124,9 +124,10 @@
   }
 
   .lyrics {
-    --study-size: 1.3rem;
-    --reading-size: 0.8125rem;
-    --ruby-gap: 0.17em;
+    --study-size: 1.125rem;
+    --reading-size: 0.75rem;
+    --ruby-gap: 0.11em;
+    text-wrap: balance;
   }
 }
 
