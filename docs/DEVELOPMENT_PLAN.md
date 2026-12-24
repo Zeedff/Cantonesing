@@ -130,7 +130,7 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | D5 | 文档：PRIVACY、CONTRIBUTING、SECURITY、issue 模板、RELEASING、DISTRIBUTION、README 下载区 | 完成 |
 | D6 | 两行页脚：作者、邮箱、版本与可展开的「关于与隐私」及 UI 测试 | 完成 |
 | D7 | 仓库已建（GitHub `Zeedff/Cantonesing`、Gitee `zeedff/cantone-sing`），占位符已替换，`master` + tags 已推送，GitHub CI Verify 通过 | 完成 |
-| D7b | 本地签名，CI 签名改为可选，启用 Pages（Source: GitHub Actions） | 待 GitHub 登录及部署 |
+| D7b | 本地签名，CI 签名改为可选，启用 Pages（Source: GitHub Actions） | 已从 master 部署，下载页与二维码匿名访问成功 |
 | D8 | 真机安装签名 APK（v0.8.0 / versionCode 9，约 23 MB），按 MOBILE.md 清单验收，记录结果 | build 3 → 4 → 5 → 6 → 7 → 8 → 9 覆盖更新、启动和 SHA-256 核对通过，待使用验收 |
 | P-about | 歌曲库页脚采用方案 C，默认两行，详细信息可收起 | build 9 真机默认两行，三种宽度开合验证通过，待用户确认 |
 | P-library | 歌曲库歌名优先、进度与练习同排、删除移至右上角，页脚分组 | build 8 已覆盖安装，320、375、1280px 检查通过，待视觉确认 |
@@ -141,8 +141,8 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | P-type | 调小手机逐句跟读字号，减少换行 | 示例浏览器检查通过，待视觉确认 |
 | P-reading | 逐句跟读排版、录音操作与窄屏顶栏 | 已实现，待用户视觉确认 |
 | P-mobile | 开发时实时预览手机布局，调整系统栏与小屏排版 | 浏览器及自动检查通过，待用户确认 |
-| D8b | 本地构建、证书核验、离线资源和分发包校验、中文发布说明与二维码 | 完成，待在线验证 |
-| D9 | 发布 v0.8.0 至 GitHub、Gitee 和下载页，归档 `v0.8-distribution` | 已选定签名 build 9，150 项测试和 22 项规范检查通过，待上线核验 |
+| D8b | 本地构建、证书核验、离线资源和分发包校验、中文发布说明与二维码 | 已验证 GitHub 三个附件及二维码 |
+| D9 | 发布 v0.8.0 至 GitHub、Gitee 和下载页，归档 `v0.8-distribution` | 两站标签已核对。GitHub 已发布并验证匿名下载，Gitee 首页使用相同直链，独立附件待上传 |
 
 ### 体验打磨清单（持续，每个阶段之间）
 

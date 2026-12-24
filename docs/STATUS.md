@@ -6,7 +6,8 @@
 - WebKit 离线组件检查覆盖空库和多首歌曲，320、375、1280px 下按回车展开、点击收起，无横向溢出。手机已从 build 8 覆盖安装，确认首页为两行，原有歌曲与录音进度保留。
 - pnpm verify（150 项测试）、pnpm check:spec（22 项）通过。签名与前版一致，机内和本地 APK 的 SHA-256 均为 `f5bb7183fdc7a4795d595f4278f71e0250aeb36ebcd1ff625fe4e93451ff101a`。与 dist 核对了 APK 和网页包中的 5,369 个文件。目录为 `android/app/build/distribution/v0.8.0-build9/`。
 - 已选定 build 9 作为 v0.8.0 的发布构建。发布前再次通过 pnpm verify、pnpm check:spec、签名验证、双包校验和逐文件核对。网页版 ZIP 的 SHA-256 为 `44200ed4c5c86a40171dfcb72e88e20089f4e33e4ea517b6143f795e0fed0821`。
-- 标签和安装包分别分发。后续核对两站发行版、匿名下载、下载页和真机功能清单。
+- GitHub 和 Gitee 的带注释标签 `v0.8.0` 均指向 `28777bc`。[GitHub 正式版](https://github.com/Zeedff/Cantonesing/releases/tag/v0.8.0) 已公开。未登录下载 APK、网页包、SHA256SUMS.txt 均成功，三项 SHA-256 与本机一致。
+- [下载页](https://zeedff.github.io/Cantonesing/) 已从 master 部署。已验证匿名访问、安装包链接和二维码解码。GitHub 与 Gitee 的仓库首页共用 GitHub APK 直链。Gitee 仅同步源码与标签，独立附件暂未上传。真机完整功能清单仍待核对。
 
 ## v0.8.0 早期候选版 · build 8 · 已被 build 9 替代
 

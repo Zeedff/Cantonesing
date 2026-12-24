@@ -4,9 +4,11 @@
 
 ## 下载 Android 版
 
-**[Gitee 国内下载](https://gitee.com/zeedff/cantone-sing/releases)** · **[GitHub 下载](https://github.com/Zeedff/Cantonesing/releases/latest)**
+**[直接下载安卓版 APK · v0.8.0](https://github.com/Zeedff/Cantonesing/releases/download/v0.8.0/cantonesing-0.8.0.apk)**　·　[手机扫码下载](https://zeedff.github.io/Cantonesing/)　·　[版本说明](https://github.com/Zeedff/Cantonesing/releases/tag/v0.8.0)
 
-适用于 Android 7.0 及以上，约 24 MB。请在发行版附件中选择 `cantonesing-0.8.0.apk`。网页压缩包供自行部署，源码压缩包不能在手机上安装。
+适用于 Android 7.0 及以上，约 24 MB。点击上方链接从 GitHub 下载 `cantonesing-0.8.0.apk`，无需登录。电脑用户可打开[下载页](https://zeedff.github.io/Cantonesing/)，用手机扫描页面底部的二维码。
+
+[校验文件](https://github.com/Zeedff/Cantonesing/releases/download/v0.8.0/SHA256SUMS.txt) · [网页版 ZIP（自行部署）](https://github.com/Zeedff/Cantonesing/releases/download/v0.8.0/cantonesing-0.8.0-web.zip)
 
 1. 用手机浏览器下载 APK，按系统提示允许安装。首次录音时允许使用麦克风。
 2. 新建歌曲，输入歌名。在「逐句跟读」粘贴歌词，或在「原曲跟唱」导入自己的音频和 LRC 文件。
@@ -22,7 +24,7 @@
 
 ## English
 
-A local-first app for learning Cantonese songs. Download the signed APK from [GitHub Releases](https://github.com/Zeedff/Cantonesing/releases/latest) or [Gitee](https://gitee.com/zeedff/cantone-sing/releases) for Android 7.0+. The web build is for self-hosting. See [distribution](docs/DISTRIBUTION.md).
+A local-first app for learning Cantonese songs. [Download the signed APK](https://github.com/Zeedff/Cantonesing/releases/download/v0.8.0/cantonesing-0.8.0.apk) for Android 7.0+ from GitHub Releases. The web build is for self-hosting. See [distribution](docs/DISTRIBUTION.md).
 
 ## Features
 

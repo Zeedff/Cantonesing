@@ -22,7 +22,7 @@ Back the keystore up in two places (password manager + offline copy). Losing it 
 2. `android/app/build.gradle` → `versionName` (must match) and `versionCode` (must increase by at least 1).
 3. `CHANGELOG.md` → add `## [<version>] - YYYY-MM-DD` with user-facing notes.
 4. `docs/STATUS.md` and `docs/DEVELOPMENT_PLAN.md` → record the milestone.
-5. `site/index.html` → update the footer version, APK URL and file name. Update the APK name in README.md too.
+5. `site/index.html` → update the footer version, APK URL and file name. Update the APK, release notes, web archive and checksum URLs in README.md and site/index.html as applicable.
 6. Run `pnpm check:version` (also part of `pnpm verify`).
 
 Never reuse or decrease `versionCode`.
@@ -80,7 +80,7 @@ After acceptance, push the verified commit and its annotated tag to both hosts. 
 gh release create v0.8.0 --verify-tag --title "CantoneSing 0.8.0" --notes-file "$out/release-notes.md" "$out/cantonesing-0.8.0.apk" "$out/cantonesing-0.8.0-web.zip" "$out/SHA256SUMS.txt"
 ```
 
-Publishing via the CLI triggers Pages. For a page-only update or an automated release using GITHUB_TOKEN, run the Pages workflow manually. Verify https://zeedff.github.io/Cantonesing/ before sharing `site/download-qr.svg`.
+The github-pages environment accepts deployments from master only. The release event uses the tag, so its deployment is rejected. Once the assets are public and the links on master are correct, run `gh workflow run pages.yml --ref master`. Check the resulting run, verify https://zeedff.github.io/Cantonesing/ and compare an anonymous download against the local SHA256SUMS.txt before sharing the QR code.
 
 ## GitHub Actions release
 
