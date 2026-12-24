@@ -4,7 +4,9 @@
 
 - `feat/ios-foundation` 基于 v0.8.0，沿用产品版本与 Android 发布渠道。新增 iOS 18.4+ 工程及 GitHub macOS 未签名 IPA 构建。操作见 [MOBILE](MOBILE.md#ios-测试构建)。
 - Ubuntu 已通过 iOS 同步、5,358 个音节检查、图标与启动图检查、3 项 IPA 校验器测试、actionlint、pnpm verify（150 项测试）、pnpm check:spec（23 项）和 Android 离线 assembleDebug。
-- 首次 Xcode 26.6 编译成功，lipo 参数顺序导致构建后检查失败。改为直接检查 IPA 中的 arm64 Mach-O 头，添加 x86_64 拒绝测试和可选 macOS 运行器。下一步在 GitHub 核验实际 IPA，再由 Windows 端签名安装，检查启动、标准音、录音、跟唱和数据保留。当前无本机 Xcode 和 iPhone 连接，未确认第三方签名兼容性。
+- 首次 Xcode 26.6 编译成功，修复构建后架构检查并加上 x86_64 拒绝测试。[GitHub Actions build 2](https://github.com/Zeedff/Cantonesing/actions/runs/51640834142) 使用 macos-26-intel 和 Xcode 26.6，从 `d2bb7b2` 生成未签名 iPhoneOS arm64 包。版本 0.8.0 (2)，最低 iOS 18.4。
+- 已下载并校验 ZIP 和 IPA。IPA SHA-256 为 `72705ee94379e6072c6eeb18a720c26e57005c4a22ac05f56bb87e3e43631ae2`，本机副本位于 `ios/App/output/build-2/`。CI 已逐文件比对 dist。本机与 CI 共有 5,368 个相同文件，另一个为离线库署名，本地旧缓存为 ATTRIBUTION-README.md，CI 使用 ATTRIBUTION.txt，已核对来源和许可。
+- 下一步由 Windows 端签名安装，检查启动、标准音、录音、跟唱、系统备份和数据保留。未连接 iPhone，第三方签名兼容性未知，暂不合并或归档。CI 有旧版 Actions 的 Node 20 运行时弃用提示，构建已通过。
 
 ## v0.8.0 发布构建 · build 9 · 2026-12-25
 

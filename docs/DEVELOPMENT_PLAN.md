@@ -144,7 +144,7 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | D8b | 本地构建、证书核验、离线资源和分发包校验、中文发布说明与二维码 | 已验证 GitHub 三个附件及二维码 |
 | D9 | 发布 v0.8.0 至 GitHub、Gitee 和下载页，归档 `v0.8-distribution` | 两站标签已核对。GitHub 已发布并验证匿名下载，Gitee 首页使用相同直链，独立附件待上传 |
 | I1 | iOS 原生工程、同步、麦克风说明、品牌资源及版本校验 | 已完成本地同步及 Android 调试包回归 |
-| I2 | GitHub macOS 真机 IPA 与 SHA-256 | 首次 Xcode 编译通过，修复架构校验后待实际 IPA 核验 |
+| I2 | GitHub macOS 真机 IPA 与 SHA-256 | 已完成 [build 2](https://github.com/Zeedff/Cantonesing/actions/runs/51640834142)，真机 arm64、资源、ZIP 及 IPA 校验通过 |
 | I3 | Windows 端签名及 iPhone 真机验收 | 待安装、音频及数据保留验证 |
 
 ### 体验打磨清单（持续，每个阶段之间）
