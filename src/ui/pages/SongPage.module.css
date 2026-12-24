@@ -132,50 +132,29 @@
 .micNotice {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, var(--color-outline));
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface-raised));
+  gap: 6px;
+  color: var(--color-muted);
+  font-size: 0.8rem;
 }
 
-.micNoticeIcon {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
+.micNotice > svg {
   flex: none;
+  color: var(--color-primary);
 }
 
 .micNoticeCopy {
   flex: 1;
-  display: grid;
-  gap: 2px;
-  font-family: var(--font-hanzi);
-}
-
-.micNoticeCopy strong {
-  font-size: 0.86rem;
-}
-
-.micNoticeCopy p {
-  color: var(--color-muted);
-  font-size: 0.82rem;
-  line-height: 1.6;
 }
 
 .micNoticeDismiss {
   flex: none;
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-outline);
-  border-radius: 999px;
-  background: var(--color-surface);
-  font-size: 0.82rem;
-  font-weight: 600;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
 }
 
 .notices:empty {
@@ -275,6 +254,15 @@
 }
 
 @media (max-width: 760px) {
+  .headerInner {
+    padding-block: calc(var(--space-1) + var(--safe-top)) var(--space-2);
+  }
+
+  .modeRow {
+    margin-bottom: 0;
+    padding-top: 0;
+  }
+
   .headerInner,
   .main {
     padding-inline: var(--space-4);
@@ -286,13 +274,13 @@
     gap: var(--space-2);
   }
 
-  .micNotice {
-    align-items: flex-start;
-    flex-wrap: wrap;
+  .main {
+    padding-top: var(--space-2);
+    gap: var(--space-2);
   }
 
-  .micNoticeDismiss {
-    margin-left: 48px;
+  .headerProgress {
+    padding-top: var(--space-1);
   }
 
   .lines {
@@ -306,7 +294,7 @@
     background: var(--color-primary-soft);
   }
   .micNoticeDismiss:hover {
-    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
     color: var(--color-primary);
   }
 }

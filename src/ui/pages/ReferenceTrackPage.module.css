@@ -695,6 +695,15 @@
 }
 
 @media (max-width: 760px) {
+  .headerInner {
+    padding-block: calc(var(--space-1) + var(--safe-top)) var(--space-2);
+  }
+
+  .modeRow {
+    margin-bottom: 0;
+    padding-top: 0;
+  }
+
   .topRow {
     gap: var(--space-2);
   }

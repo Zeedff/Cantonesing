@@ -418,19 +418,18 @@ export function SongPage() {
 
         {view.lines.length > 0 && view.recordedLineCount === 0 && !micNoticeDismissed ? (
           <aside className={styles.micNotice} aria-label="录音权限说明">
-            <span className={styles.micNoticeIcon} aria-hidden="true">
-              <Icon name="mic" size={18} />
-            </span>
+            <Icon name="mic" size={16} />
             <div className={styles.micNoticeCopy}>
-              <strong>第一次录音前</strong>
-              <p>浏览器会请求麦克风权限。录音只保存在本机，不会上传。</p>
+              <span className="sr-only">第一次录音前</span>
+              需麦克风权限，录音仅存本机
             </div>
             <button
               type="button"
               className={styles.micNoticeDismiss}
               onClick={() => setMicNoticeDismissed(true)}
             >
-              知道了
+              <Icon name="close" size={16} />
+              <span className="sr-only">知道了</span>
             </button>
           </aside>
         ) : null}

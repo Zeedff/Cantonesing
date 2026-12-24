@@ -22,7 +22,7 @@
 .reading {
   color: var(--color-muted);
   font-family: var(--font-latin);
-  font-size: max(0.53em, 12px);
+  font-size: var(--reading-size, max(0.53em, 12px));
   font-weight: 500;
   letter-spacing: 0;
   line-height: 1.25;
@@ -121,13 +121,13 @@
 
 @media (max-width: 640px) {
   .text {
-    font-size: 1.15rem;
+    font-size: var(--study-size, 1.15rem);
     line-height: 2.4;
     letter-spacing: 0.07em;
   }
 
   .ruby {
-    margin-inline: 0.11em;
+    margin-inline: var(--ruby-gap, 0.11em);
   }
 }
 

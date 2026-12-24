@@ -138,6 +138,40 @@ describe('SongPage', () => {
     expect(screen.queryByRole('article', { name: '第 2 句' })).not.toBeInTheDocument()
   })
 
+  it('keeps permission guidance dismissible and groups actions below the text', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const user = userEvent.setup()
+    renderSong(services, songId)
+
+    const line = within(await screen.findByRole('article', { name: '第 1 句' }))
+    const notice = screen.getByRole('complementary', { name: '录音权限说明' })
+    expect(notice).toHaveTextContent('需麦克风权限，录音仅存本机')
+    await user.click(within(notice).getByRole('button', { name: '知道了' }))
+    expect(notice).not.toBeInTheDocument()
+
+    const actions = line.getByRole('group', { name: '本句操作' })
+    const lyrics = line.getByRole('group', { name: '第 1 句歌词逐字发音' })
+    expect(lyrics.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const controls = within(actions)
+    const [standard, record] = controls.getAllByRole('button')
+    expect(standard).toHaveTextContent('标准')
+    expect(record).toHaveAccessibleName('录音')
+    await user.click(record)
+    const stop = await controls.findByRole('button', { name: '停止' })
+    expect(standard).toBeDisabled()
+    expect(controls.getByRole('img', { name: '麦克风输入电平' })).toBeInTheDocument()
+    await user.click(stop)
+    const play = await controls.findByRole('button', { name: '回放录音' })
+    expect(play).toHaveTextContent(/\d+:\d+/)
+    expect(controls.getAllByRole('button')).toEqual([
+      standard,
+      controls.getByRole('button', { name: '重录' }),
+      play,
+      controls.getByRole('button', { name: '删除这句录音' }),
+    ])
+  })
+
   it('renders annotated lines and supports a line recording round trip', async () => {
     const services = createTestServices(dictionary())
     const songId = await seedSong(services)

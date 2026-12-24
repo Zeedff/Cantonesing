@@ -132,6 +132,7 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | D7 | 仓库已建（GitHub `Zeedff/Cantonesing`、Gitee `zeedff/cantone-sing`），占位符已替换，`master` + tags 已推送，GitHub CI Verify 通过 | 完成 |
 | D7b | 配置 GitHub Actions 签名 secrets + 启用 Pages（Source: GitHub Actions） | 待用户 |
 | D8 | 真机安装签名 APK（v0.8.0 / versionCode 3，约 23 MB），按 MOBILE.md 清单验收，记录结果 | 待真机 |
+| P-reading | 逐句跟读排版、录音操作与窄屏顶栏 | 已实现，待用户视觉确认 |
 | P-mobile | 开发时实时预览手机布局，调整系统栏与小屏排版 | 浏览器及自动检查通过，待用户确认 |
 | D9 | 发布 v0.8.0：GitHub Release + Gitee Release + 下载页；归档 `v0.8-distribution` | 待发布 |
 
