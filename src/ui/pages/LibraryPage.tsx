@@ -8,7 +8,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorBanner } from '../components/ui/ErrorBanner'
 import { Icon } from '../components/ui/Icon'
-import { APP_VERSION, GITHUB_REPO_URL, PRIVACY_POLICY_URL } from '../lib/appInfo'
+import { APP_VERSION, AUTHOR_EMAIL, GITHUB_REPO_URL, PRIVACY_POLICY_URL } from '../lib/appInfo'
 import { actionErrorMessage } from '../lib/messages'
 import { SAMPLE_LYRICS, SAMPLE_SONG_TITLE } from '../lib/sample'
 import { useServices } from '../providers/useServices'
@@ -195,6 +195,12 @@ export function LibraryPage() {
           <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">
             隐私
           </a>
+        </p>
+        <p className={styles.footerMeta} lang="en">
+          <span>Author: Zeed</span>
+          <span>
+            Email: <a className={styles.email} href={`mailto:${AUTHOR_EMAIL}`}>{AUTHOR_EMAIL}</a>
+          </span>
         </p>
       </footer>
 

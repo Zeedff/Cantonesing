@@ -209,6 +209,12 @@
   color: var(--color-on-surface);
 }
 
+.email {
+  -webkit-user-select: text;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+
 .footerMeta a:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 2px;

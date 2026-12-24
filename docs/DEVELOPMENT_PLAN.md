@@ -123,17 +123,18 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 
 | # | 事项 | 状态 |
 | --- | --- | --- |
-| D1 | 正式签名：仓库外 keystore、`keystore.properties`（忽略）、Gradle release signing、版本 0.8.0/versionCode 6 | 完成（签名 APK 已构建并验证） |
+| D1 | 正式签名：仓库外 keystore、`keystore.properties`（忽略）、Gradle release signing、版本 0.8.0/versionCode 7 | 完成（签名 APK 已构建并验证） |
 | D2 | 版本一致性：`pnpm check:version` 纳入 `pnpm verify`，Android versionName 与 package.json 对齐 | 完成 |
 | D3 | 品牌资产：唱片图标、自适应图标、启动图；`scripts/generate-android-icons.py` 可重建 | 完成 |
 | D4 | CI：PR verify、tag 构建签名 APK + web zip + SHA256SUMS、GitHub Release；Pages 下载页工作流 | 完成（待首次实际运行） |
 | D5 | 文档：PRIVACY、CONTRIBUTING、SECURITY、issue 模板、RELEASING、DISTRIBUTION、README 下载区 | 完成 |
-| D6 | About 页脚：版本、MIT、源码、隐私链接 + UI 测试 | 完成 |
+| D6 | About 页脚：版本、MIT、源码、隐私链接、Author 和 Email + UI 测试 | 完成 |
 | D7 | 仓库已建（GitHub `Zeedff/Cantonesing`、Gitee `zeedff/cantone-sing`），占位符已替换，`master` + tags 已推送，GitHub CI Verify 通过 | 完成 |
 | D7b | 本地签名，CI 签名改为可选，启用 Pages（Source: GitHub Actions） | 待 GitHub 登录及部署 |
-| D8 | 真机安装签名 APK（v0.8.0 / versionCode 6，约 23 MB），按 MOBILE.md 清单验收，记录结果 | build 3 → 4 → 5 → 6 覆盖更新、启动和 SHA-256 核对通过，待使用验收 |
-| P-lines | 手机原曲跟唱高亮行让出歌词宽度，时间与整句操作同排 | build 6 已安装，未录句真机检查通过，145 项测试通过，待视觉验收 |
-| P-dock | 手机原曲跟唱底部两行控制、原曲信息折叠 | build 5 已安装，待视觉确认和浏览器多宽度检查 |
+| D8 | 真机安装签名 APK（v0.8.0 / versionCode 7，约 23 MB），按 MOBILE.md 清单验收，记录结果 | build 3 → 4 → 5 → 6 → 7 覆盖更新、启动和 SHA-256 核对通过，待使用验收 |
+| P-contact | 歌曲库页脚增加英文作者和邮箱，地址可复制或点按 | build 7 已安装，147 项测试通过，真机页脚单行显示署名和邮箱，待视觉验收 |
+| P-lines | 手机原曲跟唱高亮行让出歌词宽度，时间与整句操作同排 | build 6 已安装，未录句真机检查通过，145 项测试通过，用户已确认，待多宽度检查 |
+| P-dock | 手机原曲跟唱底部两行控制、原曲信息折叠 | 用户已确认 build 6 整体布局，待浏览器多宽度检查 |
 | P-spacing | 收紧逐句跟读换行及按钮间距 | 已验证，待视觉确认 |
 | P-type | 调小手机逐句跟读字号，减少换行 | 示例浏览器检查通过，待视觉确认 |
 | P-reading | 逐句跟读排版、录音操作与窄屏顶栏 | 已实现，待用户视觉确认 |

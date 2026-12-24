@@ -18,6 +18,8 @@
 
 应用不附带歌曲或歌词。默认离线使用，只有启用自选 Azure 自然语音时会发送当前行文字。详见[隐私政策](PRIVACY.md)和[第三方署名](NOTICE.md)。下载后可对照发行版的 `SHA256SUMS.txt` 校验文件。
 
+**Author:** Zeed · **Email:** [fanwenjier@163.com](mailto:fanwenjier@163.com)
+
 ## English
 
 A local-first app for learning Cantonese songs. Download the signed APK from [GitHub Releases](https://github.com/Zeedff/Cantonesing/releases/latest) or [Gitee](https://gitee.com/zeedff/cantone-sing/releases) for Android 7.0+. The web build is for self-hosting. See [distribution](docs/DISTRIBUTION.md).
@@ -34,6 +36,7 @@ A local-first app for learning Cantonese songs. Download the signed APK from [Gi
 - Clear all recordings for the current song from the top of the 逐句跟读 or 原曲跟唱 page with confirmation; the song, lyrics, and imported reference stay.
 - Both practice pages support standard Jyutping: tap individual characters or use the whole-line button. On phones, 逐句跟读 uses compact type, keeps the controls close to the lyrics and balances longer lines where supported. In 逐句跟读, 标准 and 录音 sit together below the lyrics, followed by playback with duration and delete after recording. In 原曲跟唱, timed lines on phones put standard pronunciation and the timestamp on the action row below the lyrics. Other lines keep the speaker before the text. This works even before importing a reference track.
 - Standard pronunciation: tap a character for its offline Jyutping syllable, or play the whole line (Azure natural speech when configured, otherwise silence-trimmed offline syllable playback); adjustable 1.0×–1.6× with a 1.3× default “适中” pace.
+- The 歌曲库 footer shows the author and a contact email. Copy the address or select it to open your email app.
 - Responsive 歌曲库, 逐句跟读, and 原曲跟唱 pages, dark mode, keyboard focus, reduced-motion support.
 - By default everything stays in your browser (IndexedDB); no account and no backend. Optional Azure natural line speech sends only line text when a key is configured.
 

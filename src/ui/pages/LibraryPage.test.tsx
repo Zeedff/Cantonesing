@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -54,6 +54,19 @@ describe('LibraryPage', () => {
       'href',
       PRIVACY_POLICY_URL,
     )
+  })
+
+  it.each([false, true])('shows the author and email in the footer (has songs: %s)', async (hasSongs) => {
+    const services = createTestServices()
+    if (hasSongs) await services.createSong({ title: '测试歌曲', lyricsText: '第一句' })
+    renderLibrary(services)
+    await screen.findByText(hasSongs ? '测试歌曲' : '还没有歌曲')
+
+    const footer = within(screen.getByRole('contentinfo'))
+    expect(footer.getByText('Author: Zeed')).toBeVisible()
+    const email = footer.getByRole('link', { name: 'fanwenjier@163.com' })
+    expect(footer.getByText('Email:')).toContainElement(email)
+    expect(email).toHaveAttribute('href', 'mailto:fanwenjier@163.com')
   })
 
   it('shows the empty state and creates a sample song', async () => {

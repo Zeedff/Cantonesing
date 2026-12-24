@@ -95,3 +95,11 @@ Real-use feedback rounds. Every round becomes a small `polish-*` OpenSpec change
 ## 逐句跟读行距（polish-reading-spacing）
 
 按反馈将手机端行高由 2.4 调至 2.2，操作行间距由 8px 减至 4px。375 和 393px 内置示例第一句两行、第二句单行，操作区均高 44px。320px 双行无溢出，桌面保持原间距。待用户视觉确认。
+
+## 手机原曲跟唱（polish-reference-dock、polish-reference-lines）
+
+底栏压缩为两行，有时间标记的歌词把时间和整句读音移入操作行。用户已确认 build 6 的整体布局，保留当前尺寸。待补浏览器多宽度检查和已录句对照。
+
+## 歌曲库署名（polish-library-contact）
+
+在版本下方用英文 Author 和 Email 显示署名与邮箱。沿用页脚样式，空间不足时分行，邮箱文字允许选中。空库与已有歌曲均有组件测试。待多宽度检查和用户视觉确认。

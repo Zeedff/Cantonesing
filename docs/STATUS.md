@@ -1,10 +1,17 @@
 # CantoneSing Status
 
-## v0.8.0 当前候选版 · build 6 · 2026-12-25
+## v0.8.0 当前候选版 · build 7 · 2026-12-25
+
+- `polish-library-contact` 在歌曲库版本信息下新增 Author 和 Email，公开署名和邮箱，支持复制及 mailto 链接。用户已确认 build 6 的原曲跟唱布局，两个练习页均未改动。
+- 同签名覆盖安装后真机显示署名和地址并排居中，原有歌曲和录音计数保留。安装文件与本地 SHA-256 均为 `42f45cea03d8343ce6e624ec76fd1f791c9262de5df60ec09020e081091a62d1`。产物目录为 `android/app/build/distribution/v0.8.0-build7/`。
+- pnpm verify（147 项测试）、pnpm check:spec（20 项）通过。APK、网页压缩包与 dist 的 5,369 个文件逐个相符。
+- 待用户视觉确认，待补 320px、375px、桌面浏览器检查和真机邮件客户端跳转验证。GitHub、Gitee 发行版仍需登录，GitHub 仓库的公开访问待确认。
+
+## v0.8.0 早期候选版 · build 6 · 已被 build 7 替代
 
 - `polish-reference-lines` 针对手机原曲跟唱高亮句空白过多的反馈。≤480px 有时间标记的歌词把整句读音和时间戳移入操作行，序号避开高亮条。未对齐的歌词、桌面和底栏保持原布局。
 - 已从 build 5 覆盖安装并启动，机内 APK 与本地 SHA-256 均为 `2104c53922494f4d762f1d409abd76acd0b3aa3cf0e061dba61e95abb5e93567`。本版目录为 `android/app/build/distribution/v0.8.0-build6/`。
-- pnpm verify（145 项测试）与 pnpm check:spec（19 项）通过。真机旧版已录单行高亮约 525 像素，新版未录单行约 345 像素。待核对新版已录句、用户视觉确认和多宽度浏览器验证。公开发布仍需 GitHub、Gitee 登录。
+- pnpm verify（145 项测试）与 pnpm check:spec（19 项）通过。真机旧版已录单行高亮约 525 像素，新版未录单行约 345 像素。用户已确认整体布局，待核对新版已录句和多宽度浏览器验证。公开发布仍需 GitHub、Gitee 登录。
 
 ## v0.8.0 早期候选版 · build 5 · 已被 build 6 替代
 
