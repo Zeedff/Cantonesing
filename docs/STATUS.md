@@ -1,5 +1,7 @@
 # CantoneSing Status
 
+- 手机预览打磨（polish-mobile-preview）：`pnpm dev:mobile` 可实时检查手机布局，已调整系统栏、歌曲库、创建弹窗及练习页。浏览器检查 320、375、1280，verify 141 项测试及 check:spec 通过。待用户视觉确认、Android 真机验收。
+
 - 当前里程碑：**v0.8.0 发布工程** — 签名、版本、图标、CI、隐私政策与分发文档已落地；待替换仓库占位符、真机验收并发布
 - 约束：代码/UI/行为改动必须在同一提交更新相关文档（`AGENTS.md` 的 “Documentation follows code”）。
 - UI/动效 skills：用户级插件 `emil@emilkowalski` 1.0.0（MIT，22 skills，`/emil:*`；无 hooks/MCP/agents）。新会话重启后可用。

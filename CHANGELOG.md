@@ -4,6 +4,8 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+- Added a live phone preview (`pnpm dev:mobile`) with layout warnings. Fixed Android system bar spacing, narrow library and create-dialog layouts, and practice header alignment.
+
 ## [0.8.0] - 2026-12-13
 
 ### Added

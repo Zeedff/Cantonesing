@@ -1,5 +1,15 @@
 # Mobile Build Notes
 
+## Live preview
+
+运行 `pnpm dev:mobile` 自动打开手机预览。已有开发服务时，在同一地址打开 `/mobile.html`，默认是 http://127.0.0.1:5173/mobile.html 。预览与同源开发页共享本地数据，增删歌曲会同步影响开发库。工具页不进入 dist 或 APK。
+
+- 切换 320、360、375、393、412 或桌面 1280 宽度，应用保持当前页面。保存样式后可直接查看热更新。取消“适应窗口”查看原始大小。
+- 手机模式默认模拟顶部 32px、底部 24px，灰色区域表示系统栏。桌面模式自动关闭模拟。出现横向溢出、首页标题超过两行、顶部遮挡或弹窗按钮换行时，工具栏显示提示。
+- 回归检查用空歌曲库切至 320 × 568，确认首页标题两行、标志位于灰区下方、新建歌曲弹窗按钮各为单行。用示例检查两种练习模式，再切 375 和桌面确认无横向溢出。
+- 电脑浏览器的字体、触控、软键盘与实际 Android WebView 有差异，发布前仍需真机验收。
+
+
 ## Status
 
 The Capacitor 8 Android shell is scaffolded in `android/`. Debug and signed release APKs build with a locally installed JDK 21 + Android SDK 36 + Gradle 8.14.3. No Android device/emulator was attached during development, so the device checklist below is still pending. Public distribution starts at v0.8.0; see [`RELEASING.md`](RELEASING.md) and [`DISTRIBUTION.md`](DISTRIBUTION.md).

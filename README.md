@@ -43,6 +43,8 @@ pnpm start                              # installs audio if needed, starts Vite,
 
 `pnpm start` is the one-command path. `pnpm dev` starts Vite without opening a browser; `pnpm setup:audio` only refreshes the offline syllable bank. Set `NO_OPEN=1` if you do not want a browser window.
 
+Run `pnpm dev:mobile` for a live phone-sized preview. If Vite is already running, open [/mobile.html](http://127.0.0.1:5173/mobile.html) on its origin. The library and practice headers respect Android system bars. See [mobile preview](docs/MOBILE.md#live-preview).
+
 Open <http://localhost:5173>. Microphone access works on `localhost` (a secure context); on a LAN IP you need HTTPS.
 
 ```bash

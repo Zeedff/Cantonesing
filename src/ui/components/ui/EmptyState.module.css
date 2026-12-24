@@ -26,3 +26,13 @@
 .action {
   margin-top: var(--space-2);
 }
+
+@media (max-width: 640px) {
+  .empty {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .action {
+    justify-self: stretch;
+  }
+}

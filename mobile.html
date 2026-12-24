@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>手机预览 · CantoneSing</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #ebece8; color: #26382e; font: 14px system-ui, sans-serif }
+    header { display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+      padding: 12px; gap: 12px 20px; background: #fff; border-bottom: 1px solid #d8dcd7 }
+    select { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid #b9c5bc }
+    label { display: flex; align-items: center; gap: 6px }
+    input { accent-color: #256143; width: 16px; height: 16px }
+    main { margin: 24px auto; position: relative; overflow: clip; border-radius: 16px;
+      box-shadow: 0 0 0 6px #222825, 0 16px 34px #19271d30 }
+    section { position: relative; transform-origin: top left }
+    iframe { display: block; width: 100%; height: 100%; border: none }
+    .bars::before, .bars::after { content: ''; position: absolute; inset-inline: 0;
+      pointer-events: none; z-index: 1; background: #737c8226 }
+    .bars::before { top: 0; height: var(--top) }
+    .bars::after { bottom: 0; height: var(--bottom);
+      background: linear-gradient(#888, #888) center / 108px 4px no-repeat #737c8226 }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>CantoneSing · 手机预览</strong>
+    <select aria-label="屏幕尺寸">
+      <option>320 × 568</option>
+      <option>360 × 800</option>
+      <option>375 × 812</option>
+      <option selected>393 × 851</option>
+      <option>412 × 915</option>
+      <option>1280 × 800</option>
+    </select>
+    <label><input id="bars" type="checkbox" checked>模拟系统栏</label>
+    <label><input id="fit" type="checkbox" checked>适应窗口</label>
+    <output></output>
+    <span role="status" style="color: #aa321c"></span>
+  </header>
+  <main>
+    <section><iframe src="/" title="CantoneSing 应用"></iframe></section>
+  </main>
+  <script type="module">
+    import { layoutWarnings } from './scripts/mobile-layout.js'
+    const frame = document.querySelector('iframe')
+    const screen = document.querySelector('section')
+    const stage = document.querySelector('main')
+    const header = document.querySelector('header')
+    // Run layout regression checks on the rendered app, including after HMR.
+    function checkLayout() {
+      const doc = frame.contentDocument
+      if (!doc) return
+      document.querySelector('[role=status]').textContent = layoutWarnings(doc).join(' · ')
+    }
+    const observer = new ResizeObserver(checkLayout)
+    const changes = new MutationObserver(checkLayout)
+    function update() {
+      const [width, height] = document.querySelector('select').value.split(' × ').map(Number)
+      const bars = document.querySelector('#bars').checked && width < 768
+      // Avoid losing 15px of the phone viewport to desktop scrollbars.
+      if (frame.contentDocument) {
+        frame.contentDocument.documentElement.style.scrollbarWidth = width < 768 ? 'none' : ''
+      }
+      const scale = document.querySelector('#fit').checked
+        ? Math.min(1, (innerWidth - 48) / width, Math.max(240, innerHeight - header.offsetHeight - 48) / height)
+        : 1
+      stage.style.width = width * scale + 'px'
+      stage.style.height = height * scale + 'px'
+      screen.style.width = width + 'px'
+      screen.style.height = height + 'px'
+      screen.style.transform = 'scale(' + scale + ')'
+      screen.classList.toggle('bars', bars)
+      for (const [side, size] of [['top', '32px'], ['bottom', '24px']]) {
+        screen.style.setProperty('--' + side, size)
+        frame.contentDocument?.documentElement.style.setProperty('--safe-area-inset-' + side, bars ? size : '')
+      }
+      document.querySelector('output').textContent = Math.round(scale * 100) + '%'
+      requestAnimationFrame(checkLayout)
+    }
+    header.addEventListener('change', update)
+    frame.addEventListener('load', () => {
+      observer.disconnect()
+      changes.disconnect()
+      const body = frame.contentDocument?.body
+      if (body) {
+        observer.observe(body)
+        changes.observe(body, { childList: true, subtree: true, attributeFilter: ['open'] })
+      }
+      update()
+    })
+    window.addEventListener('resize', update)
+    update()
+  </script>
+</body>
+</html>

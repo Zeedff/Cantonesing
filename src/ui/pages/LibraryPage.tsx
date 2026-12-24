@@ -149,7 +149,7 @@ export function LibraryPage() {
         {status === 'ready' && songs.length === 0 ? (
           <EmptyState
             title="还没有歌曲"
-            description="先给歌曲起个标题；歌词可以在学习页手写，或导入原曲 LRC 自动生成。也可以先试试示例歌词。"
+            description="先填歌名，歌词稍后再加。也可以用示例歌词试唱。"
             action={
               <div className={styles.emptyActions}>
                 <button type="button" className={styles.primaryAction} onClick={openBlankDialog}>

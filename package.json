@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node scripts/start.mjs",
     "dev": "vite",
+    "dev:mobile": "vite --open /mobile.html",
     "setup:audio": "node scripts/fetch-jyutnet.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",

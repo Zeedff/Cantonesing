@@ -73,3 +73,7 @@ Real-use feedback rounds. Every round becomes a small `polish-*` OpenSpec change
 - Files changed:
 - Verification (`pnpm verify`, tests, widths, browser confirmation):
 - Status (`进行中` / `待用户确认` / `完成`):
+
+## 手机预览与窄屏布局（polish-mobile-preview）
+
+开发时无法直接检查手机效果。增加可热更新的尺寸预览及回归提示。320px 下首页标志与模拟状态栏相交、标题落成三行、弹窗取消按钮逐字换行。修正后标志避让系统栏，标题两行，按钮单行。两种练习模式统一窄屏标题间距。已检查 320、375 和桌面宽度，待用户视觉确认及真机验证。

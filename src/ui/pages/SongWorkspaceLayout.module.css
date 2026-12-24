@@ -21,7 +21,7 @@
   min-height: 64px;
   margin: 0 auto;
   padding: var(--space-2) var(--space-5)
-    calc(var(--space-2) + env(safe-area-inset-bottom));
+    calc(var(--space-2) + var(--safe-bottom));
 }
 
 .miniButton,
