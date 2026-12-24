@@ -1,11 +1,12 @@
 # CantoneSing Status
 
-## v0.8.0 当前候选版 · build 9 · 2026-12-25
+## v0.8.0 发布构建 · build 9 · 2026-12-25
 
 - `polish-library-about` 按用户选择的 C 方案将页脚改为两行。第一行是作者和邮箱，第二行是版本和「关于与隐私」。展开可查看录音说明、粤拼来源、许可和链接。
 - WebKit 离线组件检查覆盖空库和多首歌曲，320、375、1280px 下按回车展开、点击收起，无横向溢出。手机已从 build 8 覆盖安装，确认首页为两行，原有歌曲与录音进度保留。
 - pnpm verify（150 项测试）、pnpm check:spec（22 项）通过。签名与前版一致，机内和本地 APK 的 SHA-256 均为 `f5bb7183fdc7a4795d595f4278f71e0250aeb36ebcd1ff625fe4e93451ff101a`。与 dist 核对了 APK 和网页包中的 5,369 个文件。目录为 `android/app/build/distribution/v0.8.0-build9/`。
-- 待用户视觉确认。GitHub、Gitee 发行版仍需登录，GitHub 公开访问待确认。
+- 已选定 build 9 作为 v0.8.0 的发布构建。发布前再次通过 pnpm verify、pnpm check:spec、签名验证、双包校验和逐文件核对。网页版 ZIP 的 SHA-256 为 `44200ed4c5c86a40171dfcb72e88e20089f4e33e4ea517b6143f795e0fed0821`。
+- 标签和安装包分别分发。后续核对两站发行版、匿名下载、下载页和真机功能清单。
 
 ## v0.8.0 早期候选版 · build 8 · 已被 build 9 替代
 
