@@ -11,7 +11,8 @@
 1. 用手机浏览器下载 APK，按系统提示允许安装。首次录音时允许使用麦克风。
 2. 新建歌曲，输入歌名。在「逐句跟读」粘贴歌词，或在「原曲跟唱」导入自己的音频和 LRC 文件。
 3. 点汉字听单字读音，点「标准」听整句。戴耳机录音可减少原声串入。
-4. 手机上「原曲跟唱」底部可直接播放、拖动进度和录制整段。点时间旁的「原曲」可查看文件名、LRC 匹配情况，或替换、移除参考音。
+4. 手机上，有时间标记的歌词下方可听标准读音、试听原声、跟唱和录音。点这一排最右边的时间跳到该句。
+5. 手机上「原曲跟唱」底部可直接播放、拖动进度和录制整段。点时间旁的「原曲」可查看文件名、LRC 匹配情况，或替换、移除参考音。
 
 **更新前请保留现有应用。** 相同正式签名的新版可直接覆盖安装。调试版签名不同，卸载会删除本机歌曲和录音。请先确认是否需要保留这些数据。
 
@@ -31,7 +32,7 @@ A local-first app for learning Cantonese songs. Download the signed APK from [Gi
 - Open the workspace with one “进入练习” entry; inside the song workspace, use the top `逐句跟读 | 原曲跟唱` tabs. If reference audio is playing, it keeps playing when you switch to 逐句跟读, which shows a compact background player.
 - Sing along with the reference: record a full take or re-record any timed line while the backing plays. Replay voice + backing together, lower or mute the backing to hear only your voice, and listen to any line's original segment. Per-line takes are shared with the 逐句跟读 page.
 - Clear all recordings for the current song from the top of the 逐句跟读 or 原曲跟唱 page with confirmation; the song, lyrics, and imported reference stay.
-- Both practice pages support standard Jyutping: tap individual characters or use the whole-line button. On phones, 逐句跟读 uses compact type, keeps the controls close to the lyrics and balances longer lines where supported. In 逐句跟读, 标准 and 录音 sit together below the lyrics, followed by playback with duration and delete after recording. In 原曲跟唱 the standard button precedes the lyrics. This works even before importing a reference track.
+- Both practice pages support standard Jyutping: tap individual characters or use the whole-line button. On phones, 逐句跟读 uses compact type, keeps the controls close to the lyrics and balances longer lines where supported. In 逐句跟读, 标准 and 录音 sit together below the lyrics, followed by playback with duration and delete after recording. In 原曲跟唱, timed lines on phones put standard pronunciation and the timestamp on the action row below the lyrics. Other lines keep the speaker before the text. This works even before importing a reference track.
 - Standard pronunciation: tap a character for its offline Jyutping syllable, or play the whole line (Azure natural speech when configured, otherwise silence-trimmed offline syllable playback); adjustable 1.0×–1.6× with a 1.3× default “适中” pace.
 - Responsive 歌曲库, 逐句跟读, and 原曲跟唱 pages, dark mode, keyboard focus, reduced-motion support.
 - By default everything stays in your browser (IndexedDB); no account and no backend. Optional Azure natural line speech sends only line text when a key is configured.

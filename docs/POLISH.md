@@ -65,6 +65,12 @@ Real-use feedback rounds. Every round becomes a small `polish-*` OpenSpec change
 - Status: 完成（用户“验收通过”）。
 - Next: shared workspace playback continuity or pitch comparison.
 
+## 手机原曲跟唱高亮行 · 2026-12-25
+
+- 反馈：原曲跟唱的短句占用空间过多，标准读音挤窄歌词，跳转时间单独占行。
+- 变更：`polish-reference-lines` 将有时间标记的手机歌词与按钮分成两排，保留字号、点字发音和高亮跟随。
+- 验证：同一部手机上的单行高亮区域，旧版已录句约 525 像素，新版未录句约 345 像素。pnpm verify 145 项测试和 check:spec 19 项通过。预览检查已覆盖模拟的 320、375 和桌面宽度，待实际浏览器检查与用户确认。
+
 ## Round template
 
 - Date:

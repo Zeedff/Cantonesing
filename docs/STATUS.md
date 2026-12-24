@@ -1,6 +1,12 @@
 # CantoneSing Status
 
-## v0.8.0 当前候选版 · build 5 · 2026-12-25
+## v0.8.0 当前候选版 · build 6 · 2026-12-25
+
+- `polish-reference-lines` 针对手机原曲跟唱高亮句空白过多的反馈。≤480px 有时间标记的歌词把整句读音和时间戳移入操作行，序号避开高亮条。未对齐的歌词、桌面和底栏保持原布局。
+- 已从 build 5 覆盖安装并启动，机内 APK 与本地 SHA-256 均为 `2104c53922494f4d762f1d409abd76acd0b3aa3cf0e061dba61e95abb5e93567`。本版目录为 `android/app/build/distribution/v0.8.0-build6/`。
+- pnpm verify（145 项测试）与 pnpm check:spec（19 项）通过。真机旧版已录单行高亮约 525 像素，新版未录单行约 345 像素。待核对新版已录句、用户视觉确认和多宽度浏览器验证。公开发布仍需 GitHub、Gitee 登录。
+
+## v0.8.0 早期候选版 · build 5 · 已被 build 6 替代
 
 - `polish-reference-dock` 针对手机原曲跟唱底栏占屏约 42% 的反馈，将原曲控制和整段录音默认排成两行。「原曲」展开文件信息与管理操作。桌面保留左右分栏。
 - 已在同一手机上覆盖升级至 build 5，确认启动、已存歌曲和录音计数。已核对正式签名和在机文件。当前产物目录 `android/app/build/distribution/v0.8.0-build5/`，APK SHA-256 为 `d62d3cb63d2a1083b6f74ac11b5afe013cafde8552ea0b3f4b27ec0621e6f818`。
@@ -28,7 +34,7 @@
 - 约束：代码/UI/行为改动必须在同一提交更新相关文档（`AGENTS.md` 的 “Documentation follows code”）。
 - UI/动效 skills：用户级插件 `emil@emilkowalski` 1.0.0（MIT，22 skills，`/emil:*`；无 hooks/MCP/agents）。新会话重启后可用。
 - 页面与叫法基准：`docs/UI_MAP.md`（歌曲库页 → “进入练习” → 歌曲工作区顶部“逐句跟读 / 原曲跟唱” tabs；避免“学习页”“跟原曲页”“整段录制页”等旧叫法）
-- 发布基线：版本 0.8.0、Android `versionCode 5`；签名 keystore 在仓库外（`~/.local/share/cantonesing-mobile/keys/`）；见 `docs/RELEASING.md`。
+- 发布基线：版本 0.8.0、Android `versionCode 6`；签名 keystore 在仓库外（`~/.local/share/cantonesing-mobile/keys/`）；见 `docs/RELEASING.md`。
 - 签名 APK 已构建并验证：`android/app/build/outputs/apk/release/app-release.apk`，约 23 MB，包名 `com.cantonesing.app`，minSdk 24，证书 SHA-256 `7b1c2f1ac5db1269ca1f14c0a413ecf68e139e848122a249c1ae3cddd37bfad8`。
 
 ### v0.8 发布工程（当前）
@@ -58,7 +64,7 @@
   - 两个模式的 tabs 位置统一：顶部行 → tabs →（仅逐句跟读）进度行
   - 原曲跟唱底部 dock 改为桌面一行左右分栏：左侧原曲播放状态，右侧跟唱/录音控制；手机默认两行，原曲信息可展开
   - 原曲跟唱支持点击汉字播放标准粤拼读音；右侧时间按钮保留跳转到该句
-  - 原曲跟唱整句“标准”按钮移到歌词前方，与逐句跟读布局一致
+  - 原曲跟唱整句“标准”按钮在手机有时间标记时移到歌词下方，其他情况下位于歌词前
   - 当前歌曲 workspace 数据缓存：Switching tabs reuses loaded StudyView/reference track；首次/显式 reload/变更后更新缓存，删除歌曲时清理
   - 新建歌曲只填标题；歌词可在逐句跟读页录入/编辑；原曲跟唱把 LRC 导入空歌词歌曲时自动生成歌词和时间轴；已有歌词不会被覆盖
   - Capacitor 8 Android shell (JDK/SDK/Gradle 国内镜像工具链已装在用户目录；debug 和 release APK 已构建)：`android/`、麦克风/音频权限、`allowBackup=false`、硬件返回键、mobile scripts、`docs/MOBILE.md`
@@ -69,7 +75,7 @@
   - “更多”菜单统一提供发音设置和清除本歌录音；录音/保存/导入时 tabs 锁定
   - 声调图例移到页面底部；移动端 viewport/theme-color/touch/range 基线补齐
   - 逐句跟读页与原曲跟唱页顶部新增“清除本歌全部录音”（确认后原子删除逐句/整段/跟唱及分析，保留歌曲/歌词/原声/LRC）
-  - 逐句跟读页“播放整行标准读音”移到歌词同一行、歌词前方；录音/重录/停止按钮作为歌词下方功能按钮区第一个
+  - 逐句跟读页整行标准读音和录音按钮均在歌词下方
   - 原声/LRC 更换后保留旧录音并提示可能失步；录音中离开需确认
   - IndexedDB v3：记录新增可选 `referenceSync` 与 `reference-full` scope，无新 store；v2→v3 迁移测试；ADR 0004
   - 新端口 `LayeredPlayback` + 双 HTMLAudio 适配器；单活动播放由 UI 协调
@@ -79,8 +85,8 @@
   - `pnpm check:spec` 通过（活动 change `v0.8-distribution`；12 个主 specs，共 13 项）
 - 下一步：
   - 本次采用本地签名。确认 GitHub 公开权限并启用 Pages（GitHub Actions）。后续如启用云签名，按 RELEASING.md 配置变量和 secrets。
-  - 真机已安装 0.8.0 / versionCode 5，继续按 `docs/MOBILE.md` 清单验收
-  - 验收 build 5 后打 `v0.8.0` tag，上传同一份 APK、web zip 和 SHA256SUMS 到两站，验证匿名下载与下载页二维码。
+  - 真机已安装 0.8.0 / versionCode 6，继续按 `docs/MOBILE.md` 清单验收
+  - 验收 build 6 后打 `v0.8.0` tag，上传同一份 APK、web zip 和 SHA256SUMS 到两站，验证匿名下载与下载页二维码。
   - 归档 `v0.8-distribution`；之后回到真实使用打磨（`polish-*`）
 - 阻塞/需要用户：
   - GitHub CLI 登录（用于核实公开状态、发布及启用 Pages）
@@ -88,7 +94,7 @@
   - 真机录音、跟唱与数据保留的实际使用反馈
   - Azure key + region（可选）
 - 2026-12-14 验证：本地 `pnpm verify`（140 tests）与 `pnpm check:spec` 通过；GitHub Actions `Verify` 通过，2026-12-14
-- 发布与本轮打磨的活动 OpenSpec change：`v0.8-distribution`、`polish-reference-dock`
-- 移动端：本机已装 JDK 21 + Android SDK 36 + Gradle 8.14.3；release keystore 已生成；签名 APK v0.8.0 已安装到真机（versionCode 5），签名与安装文件哈希已核对
+- 发布与本轮打磨的活动 OpenSpec change：`v0.8-distribution`、`polish-reference-dock`、`polish-reference-lines`
+- 移动端：本机已装 JDK 21 + Android SDK 36 + Gradle 8.14.3；release keystore 已生成；签名 APK v0.8.0 已安装到真机（versionCode 6），签名与安装文件哈希已核对
 - 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`、`rename-practice-pages`、`peer-practice-pages`、`song-workspace-tabs`、`workspace-chrome`、`polish-lyrics-notebook`、`reference-char-pronunciation`、`workspace-data-cache`、`shared-reference-player`、`mobile-foundation`、`lyrics-from-lrc`
 - 已知限制：原曲后台播放依赖独立播放器；跟唱 take 播放/录音仍随原曲跟唱页卸载；双 HTMLAudio 有毫秒级偏差；外放会把原声收进麦克风（建议耳机）；不做音准比对、不导出跟唱混音；旧独立整段录音/导出已退役但旧数据保留；Safari/iOS 的 Ogg Opus 待适配

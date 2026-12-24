@@ -12,6 +12,7 @@ import {
   setCachedStudyView,
 } from '../state/workspaceCache'
 import { ReferenceTrackPage } from './ReferenceTrackPage'
+import styles from './ReferenceTrackPage.module.css'
 import { SongWorkspaceLayout } from './SongWorkspaceLayout'
 
 function dictionary(): FakeDictionary {
@@ -276,6 +277,25 @@ describe('ReferenceTrackPage', () => {
     expect(services.pronunciationPlayer.lastPlayed).not.toBeNull()
     expect(services.pronunciationPlayer.getState()).toBe('playing')
     expect(await screen.findByRole('button', { name: '暂停第 1 句标准读音' })).toBeInTheDocument()
+  })
+
+  it('keeps the compact layout on timed lines when the highlight changes', async () => {
+    const services = createTestServices(dictionary())
+    const songId = await seedSong(services)
+    const user = userEvent.setup()
+    await importAudioOnly(services, songId, user, '[00:01.00]銀行')
+
+    const [timed, untimed] = screen.getAllByRole('article')
+    expect(timed).toHaveClass(styles.lineTimed)
+    expect(untimed).not.toHaveClass(styles.lineTimed)
+    const time = within(timed).getByRole('button', { name: '跳到 0:01：銀行' })
+    await user.click(time)
+    expect(time).toHaveAttribute('aria-current', 'true')
+    expect(timed).toHaveClass(styles.lineTimed, styles.lineActive)
+    expect(within(timed).getByRole('button', { name: '播放第 1 句标准读音' })).toBeEnabled()
+    expect(within(timed).getByRole('button', { name: '录制第 1 句' })).toBeEnabled()
+    expect(within(untimed).queryByRole('button', { name: /^跳到/ })).toBeNull()
+    expect(within(untimed).getByRole('button', { name: '播放第 2 句标准读音' })).toBeEnabled()
   })
 
   it('aligns an LRC timeline, highlights the active line, and seeks by clicking a line', async () => {

@@ -821,17 +821,75 @@
     padding: var(--space-3) 0 var(--space-1);
   }
 
-  .lineTimeButton {
-    grid-column: 3;
-    justify-self: start;
+  /* Let the lyrics use the full row. Keep the time and all actions below. */
+  .lineTimed {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1);
+    width: auto;
+    margin-inline: calc(-1 * var(--space-2));
+    padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2);
+  }
+
+  .lineTimed .lineSeekStatic {
+    display: contents;
+  }
+
+  .lineTimed .lineIndex {
+    grid-area: 1 / 1;
+    align-self: start;
+    padding-top: 6px;
+    letter-spacing: 0;
+  }
+
+  .lineTimed .lineText {
+    grid-area: 1 / 1 / 2 / -1;
+    padding-inline-start: 1.55rem;
+    --study-line-height: 2.2;
+    text-wrap: balance;
+  }
+
+  .lineTimed .lineStandardButton {
+    grid-area: 2 / 1;
   }
 
   .lineActions {
-    padding: 0 0 var(--space-2);
+    grid-area: 2 / 2;
+    padding: 0;
+  }
+
+  .lineAction {
+    justify-content: center;
+    min-width: 44px;
+    padding-inline: 5px;
+    white-space: nowrap;
+  }
+
+  .lineTimeButton {
+    grid-area: 2 / 3;
+    padding-inline: 2px;
+    white-space: nowrap;
+  }
+
+  .lineActive .lineTimeButton,
+  .lineActive .lineIndex {
+    color: var(--color-primary);
+    font-weight: 600;
   }
 
   .lineTakeDuration {
     margin-left: 0;
+  }
+}
+
+@media (max-width: 359px) {
+  .lineTimed,
+  .lineActions {
+    column-gap: 2px;
+  }
+
+  .lineAction svg {
+    display: none;
   }
 }
 

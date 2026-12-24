@@ -1152,7 +1152,7 @@ export function ReferenceTrackPage() {
             ) : null}
             {track.lrcText && track.lineTimings.length > 0 ? (
               <p className={styles.hint}>
-                点击汉字可听标准读音，点右侧时间跳到该句；每句可试听原声、跟唱或重录。逐句录音会同步替换逐句跟读页的同一句录音。
+                点汉字听标准读音，点右侧时间跳到该句。每句可试听原声、跟唱或重录。逐句录音会同步替换逐句跟读页的同一句录音。
               </p>
             ) : null}
           </div>
@@ -1184,6 +1184,7 @@ export function ReferenceTrackPage() {
             const isStandardActive = isStandardLineActive || activeCharKey !== null
             const rowClass = [
               styles.line,
+              timing ? styles.lineTimed : '',
               isActive ? styles.lineActive : '',
               isRecordingLine ? styles.lineRecording : '',
               isStandardActive ? styles.lineStandardActive : '',
