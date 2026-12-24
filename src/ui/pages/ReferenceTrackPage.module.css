@@ -169,6 +169,10 @@
   white-space: nowrap;
 }
 
+.detailsToggle {
+  display: none;
+}
+
 .playerActions {
   display: flex;
   align-items: center;
@@ -724,10 +728,9 @@
   }
 
   .dockInner {
-    grid-template-columns: 1fr;
-    gap: var(--space-2);
-    padding-right: var(--space-4);
-    padding-left: var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-4) calc(var(--space-2) + var(--safe-bottom));
   }
 
   .fileSlots {
@@ -743,48 +746,71 @@
     width: 100%;
   }
 
+  .player {
+    grid-template-columns: 44px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+  }
+
   .playerMain {
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-3);
+    display: contents;
   }
 
-  .trackInfo {
-    flex-basis: calc(100% - 120px);
-  }
-
-  .time {
-    margin-left: 104px;
-  }
-
-  .playerActions {
-    margin-left: auto;
-  }
-}
-
-@media (max-width: 480px) {
   .disc {
-    width: 40px;
-    height: 40px;
+    display: none;
   }
 
   .playButton {
     width: 44px;
     height: 44px;
+    grid-area: 1 / 1;
   }
 
-  .trackInfo {
-    flex-basis: calc(100% - 100px);
+  .seek {
+    grid-area: 1 / 2;
+    min-width: 0;
   }
 
   .time {
-    margin-left: 0;
-    order: 3;
+    grid-area: 1 / 3;
+    font-size: 0.75rem;
+  }
+
+  .detailsToggle {
+    grid-area: 1 / 4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-primary);
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .detailsToggle[aria-expanded='false'] svg {
+    transform: rotate(180deg);
+  }
+
+  .detailsToggle[aria-expanded='false'] ~ .trackInfo,
+  .detailsToggle[aria-expanded='false'] ~ .playerActions {
+    display: none;
+  }
+
+  .trackInfo {
+    grid-area: 2 / 1 / 3 / 3;
   }
 
   .playerActions {
-    order: 4;
+    grid-area: 2 / 3 / 3 / 5;
+    justify-self: end;
   }
+}
 
+@media (max-width: 480px) {
   .lyrics {
     padding: 0 var(--space-3);
   }

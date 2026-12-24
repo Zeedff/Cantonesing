@@ -231,7 +231,7 @@ export function ReferenceTakeBar({
           </span>
           <div className={styles.copy}>
             <p className={styles.title}>跟唱录音</p>
-            <p className={styles.meta}>从当前原声位置开始，戴耳机可减少原声串入</p>
+            <p className={styles.meta}>从当前进度开始，建议戴耳机</p>
           </div>
           <button
             type="button"

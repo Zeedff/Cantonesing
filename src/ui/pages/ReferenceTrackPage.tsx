@@ -141,6 +141,7 @@ export function ReferenceTrackPage() {
   const [leaveOpen, setLeaveOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [lyricsOpen, setLyricsOpen] = useState(false)
+  const [trackDetailsOpen, setTrackDetailsOpen] = useState(false)
   const [dockHeight, setDockHeight] = useState(0)
   const [clearOpen, setClearOpen] = useState(false)
   const [clearing, setClearing] = useState(false)
@@ -1355,7 +1356,19 @@ export function ReferenceTrackPage() {
                   <Icon name={playback.isPlaying ? 'pause' : 'play'} size={22} />
                 </button>
 
-                <div className={styles.trackInfo}>
+                <button
+                  type="button"
+                  className={styles.detailsToggle}
+                  aria-label="原曲详情"
+                  aria-expanded={trackDetailsOpen}
+                  aria-controls="reference-info reference-actions"
+                  onClick={() => setTrackDetailsOpen((open) => !open)}
+                >
+                  原曲
+                  <Icon name="chevron" size={16} />
+                </button>
+
+                <div id="reference-info" className={styles.trackInfo}>
                   <p className={styles.fileName} title={track.fileName}>
                     {track.fileName}
                   </p>
@@ -1373,7 +1386,7 @@ export function ReferenceTrackPage() {
                   {playback.durationMs ? formatDuration(playback.durationMs) : '--:--'}
                 </p>
 
-                <div className={styles.playerActions}>
+                <div id="reference-actions" className={styles.playerActions}>
                   <button
                     type="button"
                     className={styles.quietButton}
@@ -1383,6 +1396,7 @@ export function ReferenceTrackPage() {
                       setActionError(null)
                       setSaveNotice(null)
                       resetImportDraft()
+                      setTrackDetailsOpen(false)
                       setImportOpen(true)
                     }}
                   >
@@ -1393,7 +1407,10 @@ export function ReferenceTrackPage() {
                     className={styles.quietButton}
                     aria-label="移除参考音"
                     disabled={busy}
-                    onClick={() => setRemoveOpen(true)}
+                    onClick={() => {
+                      setTrackDetailsOpen(false)
+                      setRemoveOpen(true)
+                    }}
                   >
                     移除
                   </button>

@@ -1,6 +1,12 @@
 # CantoneSing Status
 
-## v0.8.0 发行准备 · 2026-12-25
+## v0.8.0 当前候选版 · build 5 · 2026-12-25
+
+- `polish-reference-dock` 针对手机原曲跟唱底栏占屏约 42% 的反馈，将原曲控制和整段录音默认排成两行。「原曲」展开文件信息与管理操作。桌面保留左右分栏。
+- 已在同一手机上覆盖升级至 build 5，确认启动、已存歌曲和录音计数。已核对正式签名和在机文件。当前产物目录 `android/app/build/distribution/v0.8.0-build5/`，APK SHA-256 为 `d62d3cb63d2a1083b6f74ac11b5afe013cafde8552ea0b3f4b27ec0621e6f818`。
+- pnpm verify（含 143 项测试，其中原曲跟唱组件 20 项）、pnpm check:spec（18 项）均通过。浏览器未授权本地预览，待补 320px、375px、桌面检查和用户真机确认。GitHub 设备码已过期，Gitee 待登录，发行版和下载页尚未发布。
+
+## v0.8.0 早期候选版 · build 4 · 已被 build 5 替代
 
 - 已本地签名 build 4，包含最近四次手机适配、许可证、隐私政策、第三方署名和 5,358 个离线音节。签名证书与 build 3 一致，已核对 APK 和 dist 的全部文件。
 - 产物位于 `android/app/build/distribution/v0.8.0/`，APK SHA-256 为 `233fbb498ac612d227b7cde256c148dff7dd432ea2bfa06c31b4f2e08cda0ef4`。
@@ -22,7 +28,7 @@
 - 约束：代码/UI/行为改动必须在同一提交更新相关文档（`AGENTS.md` 的 “Documentation follows code”）。
 - UI/动效 skills：用户级插件 `emil@emilkowalski` 1.0.0（MIT，22 skills，`/emil:*`；无 hooks/MCP/agents）。新会话重启后可用。
 - 页面与叫法基准：`docs/UI_MAP.md`（歌曲库页 → “进入练习” → 歌曲工作区顶部“逐句跟读 / 原曲跟唱” tabs；避免“学习页”“跟原曲页”“整段录制页”等旧叫法）
-- 发布基线：版本 0.8.0、Android `versionCode 4`；签名 keystore 在仓库外（`~/.local/share/cantonesing-mobile/keys/`）；见 `docs/RELEASING.md`。
+- 发布基线：版本 0.8.0、Android `versionCode 5`；签名 keystore 在仓库外（`~/.local/share/cantonesing-mobile/keys/`）；见 `docs/RELEASING.md`。
 - 签名 APK 已构建并验证：`android/app/build/outputs/apk/release/app-release.apk`，约 23 MB，包名 `com.cantonesing.app`，minSdk 24，证书 SHA-256 `7b1c2f1ac5db1269ca1f14c0a413ecf68e139e848122a249c1ae3cddd37bfad8`。
 
 ### v0.8 发布工程（当前）
@@ -50,7 +56,7 @@
   - 页面命名统一为“逐句跟读 / 原曲跟唱”，入口、返回、标题、文案与测试已同步
   - 修复模式切换时顶部栏刷新：标题、进度、录音数、tabs、菜单通过导航状态在 loading 阶段直接渲染；直接打开用骨架代替错误 fallback
   - 两个模式的 tabs 位置统一：顶部行 → tabs →（仅逐句跟读）进度行
-  - 原曲跟唱底部 dock 改为桌面一行左右分栏：左侧原曲播放状态，右侧跟唱/录音控制；窄屏堆叠
+  - 原曲跟唱底部 dock 改为桌面一行左右分栏：左侧原曲播放状态，右侧跟唱/录音控制；手机默认两行，原曲信息可展开
   - 原曲跟唱支持点击汉字播放标准粤拼读音；右侧时间按钮保留跳转到该句
   - 原曲跟唱整句“标准”按钮移到歌词前方，与逐句跟读布局一致
   - 当前歌曲 workspace 数据缓存：Switching tabs reuses loaded StudyView/reference track；首次/显式 reload/变更后更新缓存，删除歌曲时清理
@@ -73,8 +79,8 @@
   - `pnpm check:spec` 通过（活动 change `v0.8-distribution`；12 个主 specs，共 13 项）
 - 下一步：
   - 本次采用本地签名。确认 GitHub 公开权限并启用 Pages（GitHub Actions）。后续如启用云签名，按 RELEASING.md 配置变量和 secrets。
-  - 真机已安装 0.8.0 / versionCode 4，继续按 `docs/MOBILE.md` 清单验收
-  - 验收 build 4 后打 `v0.8.0` tag，上传同一份 APK、web zip 和 SHA256SUMS 到两站，验证匿名下载与下载页二维码。
+  - 真机已安装 0.8.0 / versionCode 5，继续按 `docs/MOBILE.md` 清单验收
+  - 验收 build 5 后打 `v0.8.0` tag，上传同一份 APK、web zip 和 SHA256SUMS 到两站，验证匿名下载与下载页二维码。
   - 归档 `v0.8-distribution`；之后回到真实使用打磨（`polish-*`）
 - 阻塞/需要用户：
   - GitHub CLI 登录（用于核实公开状态、发布及启用 Pages）
@@ -82,7 +88,7 @@
   - 真机录音、跟唱与数据保留的实际使用反馈
   - Azure key + region（可选）
 - 2026-12-14 验证：本地 `pnpm verify`（140 tests）与 `pnpm check:spec` 通过；GitHub Actions `Verify` 通过，2026-12-14
-- 活动 OpenSpec change：`v0.8-distribution`
-- 移动端：本机已装 JDK 21 + Android SDK 36 + Gradle 8.14.3；release keystore 已生成；签名 APK v0.8.0 已安装到真机（versionCode 4），签名与安装文件哈希已核对
+- 发布与本轮打磨的活动 OpenSpec change：`v0.8-distribution`、`polish-reference-dock`
+- 移动端：本机已装 JDK 21 + Android SDK 36 + Gradle 8.14.3；release keystore 已生成；签名 APK v0.8.0 已安装到真机（versionCode 5），签名与安装文件哈希已核对
 - 已归档 OpenSpec change：`v1-foundation`、`v1-ui-recording`、`v1-release`、`polish-jyutping-spacing`、`polish-apple-design`、`polish-lyric-width`、`standard-pronunciation`、`whole-song-recording`、`full-recording-export`、`local-reference-track`、`reference-singing-takes`、`rename-practice-pages`、`peer-practice-pages`、`song-workspace-tabs`、`workspace-chrome`、`polish-lyrics-notebook`、`reference-char-pronunciation`、`workspace-data-cache`、`shared-reference-player`、`mobile-foundation`、`lyrics-from-lrc`
 - 已知限制：原曲后台播放依赖独立播放器；跟唱 take 播放/录音仍随原曲跟唱页卸载；双 HTMLAudio 有毫秒级偏差；外放会把原声收进麦克风（建议耳机）；不做音准比对、不导出跟唱混音；旧独立整段录音/导出已退役但旧数据保留；Safari/iOS 的 Ogg Opus 待适配
