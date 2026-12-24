@@ -182,24 +182,34 @@ export function LibraryPage() {
       </main>
 
       <footer className={styles.footer}>
-        <p>录音只保存在本机，不会上传。粤拼由 CanCLID ToJyutping 与 Rime-Cantonese 提供。</p>
+        <div>
+          <p>录音只保存在本机，不会上传。</p>
+          <p className={styles.credit}>
+            粤拼 · <span>CanCLID ToJyutping</span> · <span>Rime-Cantonese</span>
+          </p>
+        </div>
         <p className={styles.footerMeta}>
-          <span>CantoneSing {APP_VERSION}</span>
-          <span aria-hidden="true">·</span>
-          <span>MIT 许可</span>
-          <span aria-hidden="true">·</span>
-          <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer">
-            源码
-          </a>
-          <span aria-hidden="true">·</span>
-          <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">
-            隐私
-          </a>
+          <span className={styles.metaGroup}>
+            <span>CantoneSing {APP_VERSION}</span>
+            <span aria-hidden="true">·</span>
+            <span>MIT 许可</span>
+          </span>
+          <span className={styles.metaGroup}>
+            <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer">
+              源码
+            </a>
+            <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">
+              隐私
+            </a>
+          </span>
         </p>
         <p className={styles.footerMeta} lang="en">
           <span>Author: Zeed</span>
           <span>
-            Email: <a className={styles.email} href={`mailto:${AUTHOR_EMAIL}`}>{AUTHOR_EMAIL}</a>
+            Email:{' '}
+            <a className={styles.email} href={`mailto:${AUTHOR_EMAIL}`}>
+              {AUTHOR_EMAIL}
+            </a>
           </span>
         </p>
       </footer>

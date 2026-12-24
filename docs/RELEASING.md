@@ -66,7 +66,7 @@ Keep the signing key on the build machine. Leave the repository variable `ANDROI
 Prepare the exact files once, before testing on a device. Use a fresh output directory per release.
 
 ```bash
-out=android/app/build/distribution/v0.8.0-build7
+out=android/app/build/distribution/v0.8.0-build8
 mkdir -p "$out"
 cp android/app/build/outputs/apk/release/app-release.apk "$out/cantonesing-0.8.0.apk"
 zip -qr "$out/cantonesing-0.8.0-web.zip" dist

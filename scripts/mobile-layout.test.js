@@ -1,6 +1,21 @@
 import { expect, it, vi } from 'vitest'
 import { layoutWarnings } from './mobile-layout.js'
 
+it('flags wrapping library actions and progress counts on small screens', () => {
+  const doc = document
+  doc.body.innerHTML = `<header><button style="line-height:20px">新建歌曲</button></header>
+    <section aria-labelledby="library-title">
+      <div role="progressbar"></div><span style="line-height:20px">已录 123 / 123 句</span>
+    </section>`
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(320)
+  const range = doc.createRange()
+  vi.spyOn(doc, 'createRange').mockReturnValue(range)
+  range.getBoundingClientRect = () => ({ height: 40 })
+  expect(layoutWarnings(doc)).toEqual(['新建歌曲按钮换行', '歌曲已录句数换行'])
+  range.getBoundingClientRect = () => ({ height: 20 })
+  expect(layoutWarnings(doc)).toEqual([])
+})
+
 it('flags a separate timestamp row only on narrow timed reference lines', () => {
   const doc = document.implementation.createHTMLDocument()
   doc.body.innerHTML = `<section aria-label="歌词与时间轴">

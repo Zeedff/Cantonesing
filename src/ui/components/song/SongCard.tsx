@@ -13,50 +13,45 @@ export function SongCard({
   onDelete: (song: SongSummary) => void
 }) {
   const hasLyrics = song.lineCount > 0
+  const progress = `已录 ${song.recordedLineCount} / ${song.lineCount} 句`
 
   return (
     <article className={styles.card}>
-      <div className={styles.body}>
-        <p className={styles.meta}>
-          {hasLyrics ? `${song.lineCount} 句` : '待录入歌词'} · 更新于{' '}
-          {formatDate(song.updatedAt)}
-        </p>
+      <div className={styles.summary}>
         <h2 className={styles.title}>{song.title}</h2>
-        <div className={styles.progress}>
-          {hasLyrics ? (
-            <>
-              <ProgressBar
-                value={song.recordedLineCount}
-                total={song.lineCount}
-                label={`${song.title}：已录 ${song.recordedLineCount} / ${song.lineCount} 句`}
-              />
-              <span className={styles.progressText}>
-                已录 {song.recordedLineCount} / {song.lineCount} 句
-              </span>
-            </>
-          ) : (
-            <span className={styles.progressText}>在逐句跟读页录入歌词</span>
-          )}
-        </div>
+        <p className={styles.meta}>
+          {!hasLyrics && '待录入歌词 · '}更新于 {formatDate(song.updatedAt)}
+        </p>
       </div>
 
-      <div className={styles.actions}>
-        <Link
-          to={`/songs/${song.id}`}
-          className={styles.open}
-          aria-label={`进入练习：${song.title}`}
-        >
-          进入练习
-        </Link>
-        <button
-          type="button"
-          className={styles.delete}
-          onClick={() => onDelete(song)}
-          aria-label={`删除歌曲 ${song.title}`}
-        >
-          <Icon name="trash" size={18} />
-        </button>
-      </div>
+      {hasLyrics ? (
+        <div className={styles.progress}>
+          <ProgressBar
+            value={song.recordedLineCount}
+            total={song.lineCount}
+            label={`${song.title}：${progress}`}
+          />
+          <span>{progress}</span>
+        </div>
+      ) : (
+        <span className={styles.hint}>在逐句跟读页录入歌词</span>
+      )}
+
+      <Link
+        to={`/songs/${song.id}`}
+        className={styles.open}
+        aria-label={`进入练习：${song.title}`}
+      >
+        进入练习
+      </Link>
+      <button
+        type="button"
+        className={styles.delete}
+        onClick={() => onDelete(song)}
+        aria-label={`删除歌曲 ${song.title}`}
+      >
+        <Icon name="trash" size={18} />
+      </button>
     </article>
   )
 }

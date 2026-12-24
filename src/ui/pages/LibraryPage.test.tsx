@@ -33,6 +33,38 @@ describe('LibraryPage', () => {
     expect(screen.queryByRole('link', { name: /原曲跟唱/ })).not.toBeInTheDocument()
   })
 
+  it('leads with the title and only shows recording progress for songs with lyrics', async () => {
+    const services = createTestServices()
+    await services.createSong({ title: '两句歌曲', lyricsText: '第一句\n第二句' })
+    await services.createSong({ title: '只有歌名', lyricsText: '' })
+    renderLibrary(services)
+
+    const title = await screen.findByRole('heading', { name: '两句歌曲' })
+    const song = within(title.closest('article')!)
+    expect(title).toAppearBefore(song.getByText(/更新于/))
+    expect(song.getByText('已录 0 / 2 句')).toBeVisible()
+    expect(song.getByRole('progressbar')).toHaveAccessibleName('两句歌曲：已录 0 / 2 句')
+    const empty = within(screen.getByRole('heading', { name: '只有歌名' }).closest('article')!)
+    expect(empty.queryByRole('progressbar')).not.toBeInTheDocument()
+    expect(empty.getByText(/待录入歌词/)).toBeVisible()
+  })
+
+  it('keeps the song and its practice entry after cancelling deletion', async () => {
+    const user = userEvent.setup()
+    const services = createTestServices()
+    const song = await services.createSong({ title: '测试歌曲', lyricsText: '第一句' })
+    renderLibrary(services)
+
+    await user.click(await screen.findByRole('button', { name: '删除歌曲 测试歌曲' }))
+    const dialog = within(screen.getByRole('dialog', { name: '删除「测试歌曲」？' }))
+    expect(dialog.getByText(/所有录音/)).toBeVisible()
+    await user.click(dialog.getByRole('button', { name: '取消' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '进入练习：测试歌曲' })).toHaveAttribute(
+      'href', `/songs/${song.id}`,
+    )
+  })
+
   it('creates a title-only song without asking for lyrics', async () => {
     const user = userEvent.setup()
     renderLibrary()
@@ -49,6 +81,10 @@ describe('LibraryPage', () => {
     renderLibrary()
 
     expect(await screen.findByText(`CantoneSing ${APP_VERSION}`)).toBeInTheDocument()
+    const footer = within(screen.getByRole('contentinfo'))
+    expect(footer.getByText('录音只保存在本机，不会上传。')).toBeVisible()
+    expect(footer.getByText('CanCLID ToJyutping')).toBeVisible()
+    expect(footer.getByText('Rime-Cantonese')).toBeVisible()
     expect(screen.getByRole('link', { name: '源码' })).toHaveAttribute('href', GITHUB_REPO_URL)
     expect(screen.getByRole('link', { name: '隐私' })).toHaveAttribute(
       'href',

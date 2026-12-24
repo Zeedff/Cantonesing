@@ -103,3 +103,7 @@ Real-use feedback rounds. Every round becomes a small `polish-*` OpenSpec change
 ## 歌曲库署名（polish-library-contact）
 
 在版本下方用英文 Author 和 Email 显示署名与邮箱。沿用页脚样式，空间不足时分行，邮箱文字允许选中。空库与已有歌曲均有组件测试。待多宽度检查和用户视觉确认。
+
+## 歌曲库布局（polish-library-layout）
+
+歌名移至首行，更新日期放在下方，删除按钮移至右上角。进度条、句数和练习入口同排。页脚将录音说明和粤拼来源分行，版本与链接、英文署名与邮箱各成一组。真机同一首歌的卡片高度减少约 30%，进度保留。离线 WebKit 组件检查覆盖空库、长标题、三位数进度和无歌词状态，320、375、1280px 均通过。待用户视觉确认。

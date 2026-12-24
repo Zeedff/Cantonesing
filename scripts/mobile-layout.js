@@ -13,6 +13,16 @@ export function layoutWarnings(doc) {
     issues.push('顶部被遮挡')
   }
   if (root.clientWidth > 0 && root.clientWidth <= 480) {
+    const create = doc.querySelector('header button')
+    if (create?.textContent.trim() === '新建歌曲' && wraps(doc, create)) {
+      issues.push('新建歌曲按钮换行')
+    }
+    for (const count of doc.querySelectorAll('[aria-labelledby="library-title"] [role="progressbar"] + span')) {
+      if (wraps(doc, count)) {
+        issues.push('歌曲已录句数换行')
+        break
+      }
+    }
     for (const row of doc.querySelectorAll('[aria-label="歌词与时间轴"] article')) {
       const time = row.querySelector('button[aria-label^="跳到 "]')
       const original = row.querySelector('button[aria-label^="试听第"]')
@@ -26,12 +36,16 @@ export function layoutWarnings(doc) {
     }
   }
   for (const button of doc.querySelectorAll('dialog[open] button')) {
-    const range = doc.createRange()
-    range.selectNodeContents(button)
-    if (range.getBoundingClientRect().height > parseFloat(getComputedStyle(button).lineHeight) * 1.5) {
+    if (wraps(doc, button)) {
       issues.push('弹窗按钮换行')
       break
     }
   }
   return issues
+}
+
+function wraps(doc, element) {
+  const range = doc.createRange()
+  range.selectNodeContents(element)
+  return range.getBoundingClientRect().height > parseFloat(getComputedStyle(element).lineHeight) * 1.5
 }

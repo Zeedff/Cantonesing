@@ -1,6 +1,13 @@
 # CantoneSing Status
 
-## v0.8.0 当前候选版 · build 7 · 2026-12-25
+## v0.8.0 当前候选版 · build 8 · 2026-12-25
+
+- `polish-library-layout` 调整歌曲库歌名、进度、操作和页脚。真机上单行歌名的卡片高度从约 667 降到 466 个屏幕像素，署名和邮箱同排，已录句数保留。练习页面无改动。
+- 在离线 WebKit 测试中用模拟数据检查空库、长标题、三位数进度和待录入歌词。320px、375px、1280px 无横向溢出。修复 320px 新建歌曲和进度换行，并给手机预览添加回归提示。
+- pnpm verify（150 项测试）与 pnpm check:spec（21 项）通过。APK、网页压缩包和 dist 的 5,369 个文件一致。已核对签名并保留数据覆盖安装，机内 APK 与本地产物的 SHA-256 均为 `5e69e2eb5d987179dcc84ae962ed0b45cd50aa473bb195b0c6514e3c4e03a273`。产物目录为 `android/app/build/distribution/v0.8.0-build8/`。
+- 待用户视觉确认后归档。GitHub、Gitee 的发行版仍需登录，GitHub 匿名访问仍待确认。
+
+## v0.8.0 早期候选版 · build 7 · 已被 build 8 替代
 
 - `polish-library-contact` 在歌曲库版本信息下新增 Author 和 Email，公开署名和邮箱，支持复制及 mailto 链接。用户已确认 build 6 的原曲跟唱布局，两个练习页均未改动。
 - 同签名覆盖安装后真机显示署名和地址并排居中，原有歌曲和录音计数保留。安装文件与本地 SHA-256 均为 `42f45cea03d8343ce6e624ec76fd1f791c9262de5df60ec09020e081091a62d1`。产物目录为 `android/app/build/distribution/v0.8.0-build7/`。

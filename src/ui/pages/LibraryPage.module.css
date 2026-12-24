@@ -56,6 +56,7 @@
   color: var(--color-on-primary);
   font-size: 0.9rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .heroCopy {
@@ -178,29 +179,45 @@
 
 .footer {
   margin-top: auto;
-  padding: var(--space-6) var(--space-5) calc(var(--space-6) + var(--safe-bottom));
+  padding: var(--space-4) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
   border-top: 1px solid var(--color-outline);
   color: var(--color-muted);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   line-height: 1.7;
   text-align: center;
 }
 
-.footer p {
-  margin: 0;
+.credit {
+  text-wrap: balance;
+}
+
+.credit span {
+  white-space: nowrap;
 }
 
 .footerMeta {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.35rem 0.6rem;
-  margin-top: var(--space-2);
-  font-size: 0.78rem;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.footerMeta + .footerMeta {
+  margin-top: var(--space-1);
+}
+
+.metaGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .footerMeta a {
-  color: inherit;
+  display: inline-block;
+  min-height: 24px;
+  color: var(--color-primary);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -256,13 +273,19 @@
   .list {
     padding: 0 var(--space-4);
   }
-
-  .newButton span {
-    display: none;
-  }
 }
 
 @media (max-width: 360px) {
+  .heroTop {
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .newButton {
+    padding-inline: var(--space-3);
+    gap: var(--space-1);
+  }
+
   .heroCopy {
     gap: var(--space-2);
     margin-top: var(--space-4);
