@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { HtmlAudioPlayback } from '@adapters/audio/HtmlAudioPlayback'
 import { HtmlLayeredPlayback } from '@adapters/audio/HtmlLayeredPlayback'
 import { WebMediaRecorder } from '@adapters/audio/WebMediaRecorder'
@@ -64,6 +65,7 @@ export function createServices(): AppServices {
     referencePlayback: new HtmlAudioPlayback(),
     layeredPlayback: new HtmlLayeredPlayback(),
     pronunciationPlayback: new HtmlAudioPlayback(),
-    filePicker: new BrowserFilePicker(),
+    // iOS Files can grey out valid files when the provider lacks matching type metadata.
+    filePicker: new BrowserFilePicker({ filterByType: Capacitor.getPlatform() !== 'ios' }),
   }
 }

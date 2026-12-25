@@ -111,3 +111,7 @@ Real-use feedback rounds. Every round becomes a small `polish-*` OpenSpec change
 ## 歌曲库两行页脚（polish-library-about）
 
 用户反馈四行文字分散，选定 C 方案。第一行保留英文署名和邮箱，第二行显示版本与「关于与隐私」。详细说明和链接默认收起。真机确认两行，原有进度保留。离线 WebKit 已验证空库和多首歌曲下 320、375、1280px 的回车展开和点击收起。待用户视觉确认。
+
+## iOS 文件选择（polish-ios-file-picker）
+
+build 2 真机的系统「文件」把本机 MP3 和 LRC 显示为灰色。两个入口在 iOS 上都改为先选文件、再在应用内校验，保留已选内容及现有大小限制。7 项新增回归测试、21 项原曲跟唱组件测试通过。WebKit 模拟 iOS 平台验证 320、375、1280px 下选取、取消、误选、保存时间轴均正常，无横向溢出。待用户在 iPhone 复测原文件。

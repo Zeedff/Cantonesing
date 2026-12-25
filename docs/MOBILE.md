@@ -93,7 +93,7 @@ pnpm mobile:sync
 
 ## iOS 测试构建
 
-`ios/` 与 Android 共用 Capacitor 8、`com.cantonesing.app`、`dist` 和业务代码。首轮部署目标为 iOS 18.4，详见 [ADR 0007](adr/0007-ios-foundation.md)。安装和系统备份仍待实测，只使用可丢弃的自有测试素材。
+`ios/` 与 Android 共用 Capacitor 8、`com.cantonesing.app`、`dist` 和业务代码。首轮部署目标为 iOS 18.4，详见 [ADR 0007](adr/0007-ios-foundation.md)。系统备份仍待实测，只使用可丢弃的自有测试素材。
 
 ### Ubuntu 开发与 macOS 构建
 
@@ -102,10 +102,15 @@ pnpm mobile:sync
 - 无本地 Mac 时，推送 `feat/ios-foundation` 的非文档改动会触发 [GitHub Actions](https://github.com/Zeedff/Cantonesing/actions) 的 **Build unsigned iOS IPA**。首次 macos-26 排队延迟后，推送默认使用 `macos-26-intel`。工作流进入默认分支后，手动触发可改选 `macos-26`。两种宿主都生成 arm64 真机包。它不使用 Apple 凭据，不生成 Release，不更新 APK。
 - 打包脚本读取 IPA 内的 Mach-O 头并检查 arm64、iPhoneOS、麦克风说明、版本、应用资源、至少 5,358 个音节及署名，并逐个比对 dist 文件。每次运行以 GitHub 运行编号作为 iOS 构建号。
 
-### Windows 下载和真机验收
+### 下载和真机验收
 
 1. 登录 GitHub，选择对应提交的成功运行，在 Artifacts 下载 `CantoneSing-ios-unsigned-<编号>`，保留期 14 天。解压外层 ZIP，保留 IPA 原文件。
 2. 在解压目录用 PowerShell 执行 `Get-FileHash .\CantoneSing-ios-unsigned.ipa -Algorithm SHA256`，与 `SHA256SUMS.txt` 核对。未签名 IPA 无法直接在 iPhone 打开。
-3. 在 Windows 宿主机通过 USB 连接测试手机。若选择第三方工具在本地签名，先评估其系统兼容性和账户访问风险。仅在本机处理凭据，不上传到仓库、Actions 或问题报告。当前流程不含 TestFlight 分发。
+3. 在 Windows 宿主机或已通过 USB 直通并配对的 Ubuntu 虚拟机连接测试手机。Ubuntu 在解压目录运行 `sha256sum -c SHA256SUMS.txt`。若选择第三方工具在本地签名，先评估其系统兼容性和账户访问风险。仅在本机处理凭据，不上传到仓库、Actions 或问题报告。当前流程不含 TestFlight 分发。
 4. 签名安装后，记录系统版本、构建号和首次启动结果。飞行模式下建歌，核对粤拼、单字与整句发音，测试麦克风拒绝、重新授权、录制与回放。
 5. 从「文件」导入本机音频和 LRC。戴耳机录制逐句和整段跟唱，检查原曲音量、人声同步和中断恢复。核对安全区域、键盘和底栏。强制退出再启动，确认歌曲、原曲、录音保留并可播放。覆盖升级前后分别复查。
+
+### iOS 文件选择回归
+
+- 在「原曲跟唱」分别点「选择音频文件」和「选择 LRC 文件」。若看到来源菜单，点「选取文件」。从「我的 iPhone」选取原先灰显的 MP3 和 LRC，确认两个文件名都显示，再点「保存参考音」，检查播放和逐句高亮。
+- iOS 不向系统传文件类型筛选条件。应用仍检查音频类型、LRC 文本和时间戳，音频上限 100 MB，LRC 上限 2 MB。误选非音频、无关文件或取消后，原选择应保留。Android 与网页保留系统筛选。
