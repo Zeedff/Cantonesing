@@ -3,7 +3,8 @@
 ## iOS 本地文件选择 · polish-ios-file-picker
 
 - 用户反馈 build 2 中「我的 iPhone」内的 MP3 和 LRC 显示灰色。仅在 iOS 原生壳取消系统预筛，选择后校验类型、时间戳与大小。保留原有 Android 和网页筛选。
-- pnpm verify（157 项测试）、pnpm check:spec（24 项）、iOS 同步通过。WebKit 模拟 iOS 平台，在 320、375、1280px 下使用文件替身检查选择、取消、误选和时间轴保存。未模拟 iPhone 系统「文件」界面，待新包及真机确认。
+- pnpm verify（157 项测试）、pnpm check:spec（24 项）、iOS 同步通过。WebKit 模拟 iOS 平台，在 320、375、1280px 下使用文件替身检查选择、取消、误选和时间轴保存。WebKit 测试不包含 iPhone 系统「文件」界面。Android 调试 APK 构建通过，5,369 个网页资源与本机 iOS 同步目录一致。
+- [iOS build 3](https://github.com/Zeedff/Cantonesing/actions/runs/51725036592) 已从 `2e5247d` 构建。ZIP、未签名 IPA、arm64 主程序、5,358 个音节和前端资源校验通过。IPA SHA-256 为 `bd942a6525cd3d07727b89843d907c63d90bb5b5910e4ba315598ede6bd0a48f`。待用户覆盖安装并确认本机 MP3 和 LRC 可选、保存、播放及高亮。
 
 ## iOS 测试工程 · ios-foundation
 

@@ -146,7 +146,7 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | I1 | iOS 原生工程、同步、麦克风说明、品牌资源及版本校验 | 已完成本地同步及 Android 调试包回归 |
 | I2 | GitHub macOS 真机 IPA 与 SHA-256 | 已完成 [build 2](https://github.com/Zeedff/Cantonesing/actions/runs/51640834142)，真机 arm64、资源、ZIP 及 IPA 校验通过 |
 | I3 | 本地签名及 iPhone 真机验收 | 用户确认 build 2 可安装和启动。音频导入、录音和持久化待验收 |
-| P-ios-files | iOS 本机音频和 LRC 灰显（polish-ios-file-picker） | 已通过本地测试和 WebKit 三宽度检查，待新版 IPA 及真机复测 |
+| P-ios-files | iOS 本机音频和 LRC 灰显（polish-ios-file-picker） | 本地测试、WebKit 三宽度检查和 build 3 IPA 校验通过，待真机复测 |
 
 ### 体验打磨清单（持续，每个阶段之间）
 
