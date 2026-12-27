@@ -4,7 +4,7 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
-- iOS 回放时将可解码的录音转换为临时双声道音频，两侧播放相同的人声，保留原始录音。「原曲跟唱」回放时可单独调节或静音原声。
+- iOS 回放时将可解码的录音转换为临时双声道音频，两侧播放相同的人声，保留原始录音。「原曲跟唱」回放改用独立解码的原声，处理静音后调回 100% 仍无声的问题。
 
 - 修复 iOS「原曲跟唱」导入时本机 MP3 和 LRC 可能变灰的问题。选择后在本机校验格式，误选不会替换已选文件。
 

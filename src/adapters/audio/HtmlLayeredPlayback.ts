@@ -8,7 +8,11 @@ import {
 } from '@domain'
 import type { PlaybackMix, WebAudioMixer } from './WebAudioMixer'
 
-function audioFromClip(clip: { bytes: ArrayBuffer; mimeType: string }): { audio: HTMLAudioElement; url: string } {
+function audioFromClip(
+  clip: { bytes: ArrayBuffer; mimeType: string },
+  deferSource: boolean,
+): { audio: HTMLAudioElement; url: string | null } {
+  if (deferSource) return { audio: new Audio(), url: null }
   const url = URL.createObjectURL(new Blob([clip.bytes], { type: clip.mimeType }))
   return { audio: new Audio(url), url }
 }
@@ -48,17 +52,17 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
     this.backingStartMs = Math.max(0, request.backing?.startAtMs ?? 0)
     this.durationMs = Math.max(0, request.vocal.clip.durationMs - this.vocalStartMs)
 
-    const vocalSource = this.mixer
-      ? { audio: new Audio(), url: null }
-      : audioFromClip(request.vocal.clip)
+    const vocalSource = audioFromClip(request.vocal.clip, !!this.mixer)
     this.vocal = vocalSource.audio
     this.vocalUrl = vocalSource.url
-    const backingSource = request.backing ? audioFromClip(request.backing.clip) : null
+    const backingSource = request.backing
+      ? audioFromClip(request.backing.clip, !!this.mixer)
+      : null
     this.backing = backingSource?.audio ?? null
     this.backingUrl = backingSource?.url ?? null
 
     const vocal = this.vocal
-    const backing = this.backing
+    let backing = this.backing
     const isCurrent = () => this.vocal === vocal
     vocal.preservesPitch = true
     if (backing) backing.preservesPitch = true
@@ -99,12 +103,25 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
 
     try {
       // Unlock Web Audio during the tap, before waiting for media metadata.
-      this.mix = this.mixer?.connect(vocal, backing)
+      this.mix = this.mixer?.connect(
+        vocal,
+        backing,
+        request.backing?.clip,
+        (this.backingStartMs - this.vocalStartMs) / 1000,
+      )
       if (this.mix) {
         const [blob] = await Promise.all([this.mix.prepare(request.vocal.clip), this.mix.resume()])
         if (!isCurrent() || !blob) return
         this.vocalUrl = URL.createObjectURL(blob)
         vocal.src = this.vocalUrl
+        if (this.mix.bufferedBacking) {
+          this.backing = null
+          backing = null
+        } else if (backing && request.backing) {
+          const { bytes, mimeType } = request.backing.clip
+          this.backingUrl = URL.createObjectURL(new Blob([bytes], { type: mimeType }))
+          backing.src = this.backingUrl
+        }
       }
       const metadata = [
         this.waitForMetadata(vocal),
@@ -126,8 +143,8 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
             : this.backingStartMs + startMs
         backing.currentTime =
           Math.min(this.backingStartMs + startMs, backingLimitMs) / 1000
-        this.applyBackingVolume()
       }
+      this.applyBackingVolume()
       this.emitProgress()
       const vocalPlay = vocal.play()
       const backingPlay = backing?.play()
@@ -292,10 +309,9 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
   }
 
   private applyBackingVolume(): void {
-    if (!this.backing) return
     const volume = this.backingEnabled ? this.backingVolume : 0
     if (this.mix) this.mix.setBackingVolume(volume)
-    else this.backing.volume = volume
+    else if (this.backing) this.backing.volume = volume
   }
 
   private progress(): LayeredProgress {

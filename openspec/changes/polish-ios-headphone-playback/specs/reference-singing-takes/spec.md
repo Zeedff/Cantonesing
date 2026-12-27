@@ -14,3 +14,7 @@ The iOS app SHALL route recorded vocals equally to both headphone channels on pl
 #### Scenario: Replay after switching takes
 - **WHEN** a user stops playback or switches takes while the app is preparing a two-channel vocal
 - **THEN** the previous vocal stays stopped and the original recording remains unchanged
+
+#### Scenario: Restore stereo backing on iPhone
+- **WHEN** the user restores a muted reference to 100% and pauses, resumes or seeks the vocal
+- **THEN** the reference is audible at the corresponding position, with no duplicate or lingering playback after stopping

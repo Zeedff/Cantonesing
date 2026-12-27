@@ -1,17 +1,41 @@
 import type { RecordedClip } from '@domain'
+import { followVocal, requestPlaybackRoute } from './BufferedBacking'
 import { encodeCenteredVocal } from './wav'
 
 // One lazy context for iOS playback. Media elements own timing, seeks and replay.
 export class WebAudioMixer {
   private context?: AudioContext
 
-  connect(vocal: HTMLAudioElement, backing?: HTMLAudioElement | null) {
+  private readonly references = new WeakMap<ArrayBuffer, Promise<AudioBuffer>>()
+
+  private decodeReference(context: AudioContext, bytes: ArrayBuffer) {
+    const cached = this.references.get(bytes)
+    if (cached) return cached
+    const pending = context.decodeAudioData(bytes.slice(0)).catch((error) => {
+      this.references.delete(bytes)
+      throw error
+    })
+    this.references.set(bytes, pending)
+    return pending
+  }
+
+  connect(
+    vocal: HTMLAudioElement,
+    backing?: HTMLAudioElement | null,
+    reference?: RecordedClip,
+    offsetSeconds = 0,
+  ) {
     if (!this.context || this.context.state === 'closed') this.context = new AudioContext()
     const context = this.context
     const nodes: AudioNode[] = []
+    const restoreRoute = requestPlaybackRoute()
+    const decodeReference = reference ? () => this.decodeReference(context, reference.bytes) : null
+    let stopFollowing: (() => void) | undefined
     let stopped = false
     const disconnect = () => {
       stopped = true
+      stopFollowing?.()
+      restoreRoute()
       for (const node of nodes) node.disconnect()
     }
 
@@ -35,6 +59,7 @@ export class WebAudioMixer {
     let level: GainNode | undefined
     return {
       disconnect,
+      get bufferedBacking() { return !!stopFollowing },
       resume: () => context.state === 'running' ? Promise.resolve() : context.resume(),
       async prepare(clip: RecordedClip): Promise<Blob | null> {
         let blob: Blob
@@ -49,12 +74,19 @@ export class WebAudioMixer {
           blob = new Blob([clip.bytes], { type: clip.mimeType })
         }
         if (backing) {
-          const music = context.createMediaElementSource(backing)
-          nodes.push(music)
+          // Avoid routing a second playing media element through WebKit on iOS.
+          const buffer = await decodeReference?.().catch(() => null)
+          if (stopped) return null
           level = context.createGain()
           nodes.push(level)
-          music.connect(level)
           level.connect(context.destination)
+          if (buffer) {
+            stopFollowing = followVocal(context, buffer, level, vocal, offsetSeconds)
+          } else {
+            const music = context.createMediaElementSource(backing)
+            nodes.push(music)
+            music.connect(level)
+          }
         }
         return blob
       },

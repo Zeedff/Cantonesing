@@ -6,7 +6,8 @@
 
 - 用户更正确认上次调整后仍只有左耳能听到录音人声。复测时 Ubuntu 未连接手机，无法独立确认已安装的构建号。第一轮图内测量不足以确认耳机实际输出。
 - iOS 播放前解码录音副本，输出临时双声道 PCM WAV。每帧左右写入同一采样，单侧有声时保留有效侧的音量。媒体元素直接播放该副本，原曲仍独立调节增益。无法解码时回退到第一轮方案，切换或停止后丢弃迟到的结果。原始录音和数据库不变。
-- pnpm verify（167 项测试）、pnpm check:spec（24 项）、iOS 同步和 Android 离线调试包构建通过。桌面 WebKit 模拟 iOS，逐帧比对逐句和整段播放器实际收到的临时 WAV，AAC 测试录音的 530,229 帧左右一致。320、375、1280px 下 MP3 原声 100% → 30% → 静音 → 恢复通过。另测左侧有声 WAV、WebM Opus 与单声道 WebM Opus。待新版 IPA 和真机复测。
+- pnpm verify（167 项测试）、pnpm check:spec（24 项）、iOS 同步和 Android 离线调试包构建通过。桌面 WebKit 模拟 iOS，逐帧比对逐句和整段播放器实际收到的临时 WAV，AAC 测试录音的 530,229 帧左右一致。320、375、1280px 下 MP3 原声 100% → 30% → 静音 → 恢复通过。另测左侧有声 WAV、WebM Opus 与单声道 WebM Opus。[build 5](https://github.com/Zeedff/Cantonesing/actions/runs/52134721166) 编译通过，仅包含人声调整，不作为本轮验收包。
+- 用户补充确认 iPhone 上逐句和跟唱均只有左耳人声，且跟唱原声调回 100% 仍无声。按 [ADR 0008](adr/0008-ios-headphone-playback.md) 调整原声播放。桌面 WebKit 测试禁用旧媒体元素音源，三种宽度下原声 100% → 30% → 0% → 100% 后双侧峰值均恢复，暂停跳转后恢复，关闭后无残留。pnpm verify（169 项测试）、pnpm check:spec（24 项）及 iOS 同步通过。
 
 ### 第一轮
 
