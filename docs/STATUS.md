@@ -9,7 +9,8 @@
 - pnpm verify（167 项测试）、pnpm check:spec（24 项）、iOS 同步和 Android 离线调试包构建通过。桌面 WebKit 模拟 iOS，逐帧比对逐句和整段播放器实际收到的临时 WAV，AAC 测试录音的 530,229 帧左右一致。320、375、1280px 下 MP3 原声 100% → 30% → 静音 → 恢复通过。另测左侧有声 WAV、WebM Opus 与单声道 WebM Opus。[build 5](https://github.com/Zeedff/Cantonesing/actions/runs/52134721166) 编译通过，仅包含人声调整，不作为本轮验收包。
 - 用户补充确认 iPhone 上逐句和跟唱均只有左耳人声，且跟唱原声调回 100% 仍无声。按 [ADR 0008](adr/0008-ios-headphone-playback.md) 调整原声播放。桌面 WebKit 测试禁用旧媒体元素音源，三种宽度下原声 100% → 30% → 0% → 100% 后双侧峰值均恢复，暂停跳转后恢复，关闭后无残留。pnpm verify（169 项测试）、pnpm check:spec（24 项）及 iOS 同步通过。
 - [build 6](https://github.com/Zeedff/Cantonesing/actions/runs/52135729353) 从 `5e7fe95` 构建并下载到 Ubuntu，两个修复都在此包。ZIP、IPA、arm64、5,358 个音节通过校验，5,370 个前端文件与本地同步目录一致，仅离线库署名文件有已知差异。IPA SHA-256 为 `1fe94ac41f41a4727d0b4bcb2eb5e90cc0ae5a57d422e1310aa2d0a2b1a6390b`。Android 离线调试包构建通过。
-- 桌面 WebKit 并行跑构建检查时两次超时，原因未确定。单独重跑三种宽度、同窗口连续三次和 5 分钟录音与原曲的加载及跳转均通过。待真机覆盖安装后，使用旧录音复测逐句与跟唱时的双耳人声，以及原声 0% → 100% 恢复。
+- 桌面 WebKit 并行跑构建检查时两次超时，原因未确定。单独重跑三种宽度、同窗口连续三次和 5 分钟录音与原曲的加载及跳转均通过。
+- 2026-12-28，用户在 build 6 测试后确认 iPhone 双耳均能听到录音人声。跟唱原声从 100% 调至 0% 可静音，再调回 100% 可恢复。两项真机验收通过，已归档。pnpm verify（169 项测试）及归档后 pnpm check:spec（23 项）通过。
 
 ### 第一轮
 
@@ -33,7 +34,7 @@
 - Ubuntu 已通过 iOS 同步、5,358 个音节检查、图标与启动图检查、3 项 IPA 校验器测试、actionlint、pnpm verify（150 项测试）、pnpm check:spec（23 项）和 Android 离线 assembleDebug。
 - 首次 Xcode 26.6 编译成功，修复构建后架构检查并加上 x86_64 拒绝测试。[GitHub Actions build 2](https://github.com/Zeedff/Cantonesing/actions/runs/51640834142) 使用 macos-26-intel 和 Xcode 26.6，从 `d2bb7b2` 生成未签名 iPhoneOS arm64 包。版本 0.8.0 (2)，最低 iOS 18.4。
 - 已下载并校验 ZIP 和 IPA。IPA SHA-256 为 `72705ee94379e6072c6eeb18a720c26e57005c4a22ac05f56bb87e3e43631ae2`，本机副本位于 `ios/App/output/build-2/`。CI 已逐文件比对 dist。本机与 CI 共有 5,368 个相同文件，另一个为离线库署名，本地旧缓存为 ATTRIBUTION-README.md，CI 使用 ATTRIBUTION.txt，已核对来源和许可。
-- build 2 已安装并启动，build 3 的文件导入验收见上。录音跟唱和重启保留已通过，仍需检查耳机回放、离线标准音、系统备份和覆盖升级后的数据保留。CI 有旧版 Actions 的 Node 20 运行时弃用提示，构建已通过。
+- build 2 已安装并启动，build 3 的文件导入验收见上。录音跟唱、重启保留、双耳人声和原声音量恢复已通过，仍需检查离线标准音、系统备份和覆盖升级后的数据保留。CI 有旧版 Actions 的 Node 20 运行时弃用提示，构建已通过。
 
 ## v0.8.0 发布构建 · build 9 · 2026-12-25
 

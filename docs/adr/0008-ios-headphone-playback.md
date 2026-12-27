@@ -1,6 +1,6 @@
 # ADR 0008 · iOS 耳机双声道与跟唱原声
 
-2026-12-28，试用中。沿用现有 AudioPlayback 和 LayeredPlayback 端口。
+2026-12-28，采用。iPhone 真机双耳人声与原声静音、恢复已通过用户验收。沿用现有 AudioPlayback 和 LayeredPlayback 端口。
 
 ## 背景
 
