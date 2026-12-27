@@ -85,7 +85,7 @@ pnpm mobile:sync
 
 ## Known deferred work
 
-- iOS device acceptance, TestFlight and App Store signing
+- iOS system backup and restore testing, TestFlight and App Store signing
 - App-store submission (Google Play / domestic stores) and software copyright/filing
 - Native file/share/backup plugins and data export
 - Native microphone/file-picker plugins if WebView behavior proves insufficient on a target device
@@ -93,7 +93,9 @@ pnpm mobile:sync
 
 ## iOS 测试构建
 
-`ios/` 与 Android 共用 Capacitor 8、`com.cantonesing.app`、`dist` 和业务代码。首轮部署目标为 iOS 18.4，详见 [ADR 0007](adr/0007-ios-foundation.md)。系统备份仍待实测，只使用可丢弃的自有测试素材。
+`ios/` 与 Android 共用 Capacitor 8、`com.cantonesing.app`、`dist` 和业务代码。首轮部署目标为 iOS 18.4，详见 [ADR 0007](adr/0007-ios-foundation.md)。系统备份与恢复仍待实测，测试时只使用可丢弃的自有素材。
+
+2026-12-28，iOS 0.8.0（build 6）完成首轮 iPhone 验收。已确认本地 MP3 与 LRC 导入、播放与歌词高亮、离线粤语标准发音、录音跟唱、双耳人声和原声静音及恢复。重启与覆盖升级后歌曲、原曲和录音均保留。
 
 ### Ubuntu 开发与 macOS 构建
 

@@ -1,5 +1,11 @@
 # CantoneSing Status
 
+## iOS 首轮真机验收完成 · 2026-12-28
+
+- 用户确认离线粤语标准发音正常，覆盖升级后歌曲、原曲和录音均保留。结合此前导入、播放、跟唱及耳机回放结果，`ios-foundation` 全部 7 项任务完成，当前验收包为 0.8.0（build 6）。
+- 已归档 `ios-foundation`。pnpm verify（169 项测试）、3 项 IPA 校验器测试及归档后 pnpm check:spec（22 项）通过。再次核对 build 6 安装包的 SHA-256、arm64 主程序和 5,358 个离线音节。
+- iOS 工作保留在 `feat/ios-foundation`。系统备份与恢复仍未实测，TestFlight 和 App Store 分发不在本轮范围内。
+
 ## iOS 耳机回放 · polish-ios-headphone-playback
 
 ### 第二轮
@@ -34,7 +40,7 @@
 - Ubuntu 已通过 iOS 同步、5,358 个音节检查、图标与启动图检查、3 项 IPA 校验器测试、actionlint、pnpm verify（150 项测试）、pnpm check:spec（23 项）和 Android 离线 assembleDebug。
 - 首次 Xcode 26.6 编译成功，修复构建后架构检查并加上 x86_64 拒绝测试。[GitHub Actions build 2](https://github.com/Zeedff/Cantonesing/actions/runs/51640834142) 使用 macos-26-intel 和 Xcode 26.6，从 `d2bb7b2` 生成未签名 iPhoneOS arm64 包。版本 0.8.0 (2)，最低 iOS 18.4。
 - 已下载并校验 ZIP 和 IPA。IPA SHA-256 为 `72705ee94379e6072c6eeb18a720c26e57005c4a22ac05f56bb87e3e43631ae2`，本机副本位于 `ios/App/output/build-2/`。CI 已逐文件比对 dist。本机与 CI 共有 5,368 个相同文件，另一个为离线库署名，本地旧缓存为 ATTRIBUTION-README.md，CI 使用 ATTRIBUTION.txt，已核对来源和许可。
-- build 2 已安装并启动，build 3 的文件导入验收见上。录音跟唱、重启保留、双耳人声和原声音量恢复已通过，仍需检查离线标准音、系统备份和覆盖升级后的数据保留。CI 有旧版 Actions 的 Node 20 运行时弃用提示，构建已通过。
+- build 2 已安装并启动，build 3 的文件导入验收见上。录音跟唱、重启保留、双耳人声和原声音量恢复已通过。CI 有旧版 Actions 的 Node 20 运行时弃用提示，构建已通过。
 
 ## v0.8.0 发布构建 · build 9 · 2026-12-25
 
