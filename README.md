@@ -131,4 +131,4 @@ Standard character audio uses the [jyutnet Cantonese syllable bank](https://gith
 3. ~~Sing-along recording over the reference with two-layer playback~~ (done in v0.5).
 4. Pitch comparison per line (Web Audio decode + pitch extraction).
 5. Pronunciation overrides and tone-mark display.
-6. ~~Capacitor Android packaging and signed APK distribution~~ (v0.8); iOS device testing and data export/import remain.
+6. ~~Capacitor Android packaging and signed APK distribution~~ (v0.8). The first iOS device tests passed with build 6. Public iOS distribution and data export/import remain.

@@ -4,7 +4,7 @@
 
 - 用户确认离线粤语标准发音正常，覆盖升级后歌曲、原曲和录音均保留。结合此前导入、播放、跟唱及耳机回放结果，`ios-foundation` 全部 7 项任务完成，当前验收包为 0.8.0（build 6）。
 - 已归档 `ios-foundation`。pnpm verify（169 项测试）、3 项 IPA 校验器测试及归档后 pnpm check:spec（22 项）通过。再次核对 build 6 安装包的 SHA-256、arm64 主程序和 5,358 个离线音节。
-- iOS 工作保留在 `feat/ios-foundation`。系统备份与恢复仍未实测，TestFlight 和 App Store 分发不在本轮范围内。
+- `master` 已快进合并 `feat/ios-foundation` 的 13 个提交（截至 `aabb4d1`）。Android 与 iOS 共用主分支，沿用各自的打包流程。应用源码、原生工程及构建脚本与验收包 build 6 的提交 `5e7fe95` 一致。合并后 pnpm verify（169 项测试）、pnpm check:spec（22 项）和 IPA 校验均通过。系统备份与恢复仍未实测，TestFlight 和 App Store 分发不在本轮范围内。
 
 ## iOS 耳机回放 · polish-ios-headphone-playback
 
