@@ -6,6 +6,7 @@ import {
   type LayeredProgress,
   type PlaybackState,
 } from '@domain'
+import type { PlaybackMix, WebAudioMixer } from './WebAudioMixer'
 
 function audioFromClip(clip: { bytes: ArrayBuffer; mimeType: string }): { audio: HTMLAudioElement; url: string } {
   const url = URL.createObjectURL(new Blob([clip.bytes], { type: clip.mimeType }))
@@ -27,9 +28,15 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
   private backingEnabled = true
   private backingVolume = 0.7
   private state: PlaybackState = 'idle'
+  private readonly mixer?: WebAudioMixer
+  private mix?: PlaybackMix
   private readonly pendingCancels = new Set<() => void>()
   private readonly listeners = new Set<(state: PlaybackState) => void>()
   private readonly progressListeners = new Set<(progress: LayeredProgress) => void>()
+
+  constructor(mixer?: WebAudioMixer) {
+    this.mixer = mixer
+  }
 
   async play(request: LayeredPlaybackRequest, options: LayeredPlaybackOptions): Promise<void> {
     this.stop()
@@ -89,7 +96,10 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
     }
 
     try {
+      // Unlock Web Audio during the tap, before waiting for media metadata.
+      this.mix = this.mixer?.connect(vocal, backing)
       const metadata = [
+        this.mix?.resume(),
         this.waitForMetadata(vocal),
         ...(backing ? [this.waitForMetadata(backing)] : []),
       ]
@@ -111,7 +121,6 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
           Math.min(this.backingStartMs + startMs, backingLimitMs) / 1000
         this.applyBackingVolume()
       }
-      vocal.volume = 1
       this.emitProgress()
       const vocalPlay = vocal.play()
       const backingPlay = backing?.play()
@@ -136,6 +145,7 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
     if (!this.vocal) return
     try {
       await Promise.all([
+        this.mix?.resume(),
         this.vocal.play(),
         ...(this.backing ? [this.backing.play()] : []),
       ])
@@ -184,6 +194,8 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
   }
 
   stop(): void {
+    this.mix?.disconnect()
+    this.mix = undefined
     for (const cancel of [...this.pendingCancels]) cancel()
     this.pendingCancels.clear()
     if (this.vocal) {
@@ -274,7 +286,9 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
 
   private applyBackingVolume(): void {
     if (!this.backing) return
-    this.backing.volume = this.backingEnabled ? this.backingVolume : 0
+    const volume = this.backingEnabled ? this.backingVolume : 0
+    if (this.mix) this.mix.setBackingVolume(volume)
+    else this.backing.volume = volume
   }
 
   private progress(): LayeredProgress {

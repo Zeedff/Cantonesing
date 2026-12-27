@@ -1,5 +1,12 @@
 # CantoneSing Status
 
+## iOS 耳机回放 · polish-ios-headphone-playback
+
+- 用户确认 build 3 可以录音跟唱，重启后数据保留。有线耳机回放时，原曲双耳正常，录音人声偏左，拖动原声音量无效。
+- iOS 逐句回放和跟唱回放共用按需创建的 Web Audio 上下文。人声居中输出，原声保留立体声并单独调节增益。已有录音字节、时间轴、独立原曲播放器和存储结构保持不变。
+- 桌面 WebKit 模拟 iOS，用单侧信号的 AAC 录音与立体声 MP3 检查 320、375、1280px 下的整段回放。原声 100% → 30% → 0% → 100% 时人声左右峰值均为 0.25，原声左右峰值从约 0.121/0.243 降到 0.036/0.073，再静音并恢复。无横向溢出。WAV 对照也通过。
+- pnpm verify（160 项测试）、pnpm check:spec（24 项）、iOS 同步及 Android 离线调试包构建通过。待构建新版 IPA，用同一副耳机复测旧录音、逐句和整段回放。
+
 ## iOS 本地文件选择 · polish-ios-file-picker
 
 - 用户反馈 build 2 中「我的 iPhone」内的 MP3 和 LRC 显示灰色。仅在 iOS 原生壳取消系统预筛，选择后校验类型、时间戳与大小。保留原有 Android 和网页筛选。
@@ -14,7 +21,7 @@
 - Ubuntu 已通过 iOS 同步、5,358 个音节检查、图标与启动图检查、3 项 IPA 校验器测试、actionlint、pnpm verify（150 项测试）、pnpm check:spec（23 项）和 Android 离线 assembleDebug。
 - 首次 Xcode 26.6 编译成功，修复构建后架构检查并加上 x86_64 拒绝测试。[GitHub Actions build 2](https://github.com/Zeedff/Cantonesing/actions/runs/51640834142) 使用 macos-26-intel 和 Xcode 26.6，从 `d2bb7b2` 生成未签名 iPhoneOS arm64 包。版本 0.8.0 (2)，最低 iOS 18.4。
 - 已下载并校验 ZIP 和 IPA。IPA SHA-256 为 `72705ee94379e6072c6eeb18a720c26e57005c4a22ac05f56bb87e3e43631ae2`，本机副本位于 `ios/App/output/build-2/`。CI 已逐文件比对 dist。本机与 CI 共有 5,368 个相同文件，另一个为离线库署名，本地旧缓存为 ATTRIBUTION-README.md，CI 使用 ATTRIBUTION.txt，已核对来源和许可。
-- build 2 已安装并启动，build 3 的文件导入验收见上。仍需按真机清单检查离线标准音、录音与跟唱、系统备份和数据保留。CI 有旧版 Actions 的 Node 20 运行时弃用提示，构建已通过。
+- build 2 已安装并启动，build 3 的文件导入验收见上。录音跟唱和重启保留已通过，仍需检查耳机回放、离线标准音、系统备份和覆盖升级后的数据保留。CI 有旧版 Actions 的 Node 20 运行时弃用提示，构建已通过。
 
 ## v0.8.0 发布构建 · build 9 · 2026-12-25
 

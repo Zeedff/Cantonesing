@@ -115,3 +115,7 @@ Real-use feedback rounds. Every round becomes a small `polish-*` OpenSpec change
 ## iOS 文件选择（polish-ios-file-picker）
 
 build 2 真机的系统「文件」把本机 MP3 和 LRC 显示为灰色。两个入口在 iOS 上都改为先选文件、再在应用内校验，保留已选内容及现有大小限制。7 项新增回归测试、21 项原曲跟唱组件测试通过。WebKit 模拟 iOS 平台验证 320、375、1280px 下选取、取消、误选、保存时间轴均正常，无横向溢出。2026-12-27，用户在 iPhone 的 build 3 复测「我的 iPhone → 歌曲」中的原文件，确认两个文件均可选择，保存、播放和歌词高亮正常。本轮完成。
+
+## iOS 有线耳机回放（polish-ios-headphone-playback）
+
+build 3 的录音人声仅左耳有声，原曲双耳正常，回放跟唱时原声音量调节无效。iOS 在播放时将人声居中，原声经独立增益节点输出，既有录音无需重录。新增 3 项回归测试。桌面 WebKit 三种宽度下验证双耳人声、调节、静音及恢复通过。待同一副耳机真机复测。

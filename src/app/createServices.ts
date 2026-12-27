@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core'
 import { HtmlAudioPlayback } from '@adapters/audio/HtmlAudioPlayback'
 import { HtmlLayeredPlayback } from '@adapters/audio/HtmlLayeredPlayback'
+import { WebAudioMixer } from '@adapters/audio/WebAudioMixer'
 import { WebMediaRecorder } from '@adapters/audio/WebMediaRecorder'
 import { ToJyutpingDictionary } from '@adapters/jyutping/ToJyutpingDictionary'
 import { AzureSpeechPronunciationSource } from '@adapters/pronunciation/AzureSpeechPronunciationSource'
@@ -31,6 +32,8 @@ import {
 } from '@application'
 
 export function createServices(): AppServices {
+  const isIOS = Capacitor.getPlatform() === 'ios'
+  const mixer = isIOS ? new WebAudioMixer() : undefined
   const repo = new IdbSongRepository()
   const dictionary = new ToJyutpingDictionary()
   const ids = new CryptoIdGenerator()
@@ -61,11 +64,11 @@ export function createServices(): AppServices {
     }),
     speechSettings,
     recorder: new WebMediaRecorder(),
-    playback: new HtmlAudioPlayback(),
+    playback: new HtmlAudioPlayback(mixer),
     referencePlayback: new HtmlAudioPlayback(),
-    layeredPlayback: new HtmlLayeredPlayback(),
+    layeredPlayback: new HtmlLayeredPlayback(mixer),
     pronunciationPlayback: new HtmlAudioPlayback(),
     // iOS Files can grey out valid files when the provider lacks matching type metadata.
-    filePicker: new BrowserFilePicker({ filterByType: Capacitor.getPlatform() !== 'ios' }),
+    filePicker: new BrowserFilePicker({ filterByType: !isIOS }),
   }
 }

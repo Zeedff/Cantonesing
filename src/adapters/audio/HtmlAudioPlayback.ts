@@ -5,6 +5,7 @@ import {
   type PlaybackState,
   type RecordedClip,
 } from '@domain'
+import type { PlaybackMix, WebAudioMixer } from './WebAudioMixer'
 
 function sameClip(a: RecordedClip, b: RecordedClip): boolean {
   return a.bytes === b.bytes && a.mimeType === b.mimeType
@@ -18,9 +19,15 @@ export class HtmlAudioPlayback implements AudioPlayback {
   private currentTimeMs = 0
   private durationMs: number | null = null
   private pendingSeekMs: number | null = null
+  private readonly mixer?: WebAudioMixer
+  private mix?: PlaybackMix
   private readonly pendingCancels = new Set<() => void>()
   private readonly listeners = new Set<(state: PlaybackState) => void>()
   private readonly progressListeners = new Set<(progress: PlaybackProgress) => void>()
+
+  constructor(mixer?: WebAudioMixer) {
+    this.mixer = mixer
+  }
 
   async load(clip: RecordedClip): Promise<void> {
     this.stop()
@@ -82,7 +89,7 @@ export class HtmlAudioPlayback implements AudioPlayback {
       this.emitProgress()
     }
     try {
-      await audio.play()
+      await this.startAudio(audio)
     } catch (error) {
       if (this.audio !== audio) return
       this.setState('error')
@@ -98,7 +105,7 @@ export class HtmlAudioPlayback implements AudioPlayback {
   async resume(): Promise<void> {
     if (!this.audio) return
     try {
-      await this.audio.play()
+      await this.startAudio(this.audio)
     } catch (error) {
       this.setState('error')
       throw new PlaybackError('无法继续播放这个音频，请重试。', { cause: error })
@@ -128,6 +135,8 @@ export class HtmlAudioPlayback implements AudioPlayback {
   }
 
   stop(): void {
+    this.mix?.disconnect()
+    this.mix = undefined
     for (const cancel of [...this.pendingCancels]) cancel()
     this.pendingCancels.clear()
     if (this.audio) {
@@ -244,6 +253,11 @@ export class HtmlAudioPlayback implements AudioPlayback {
     return audio
   }
 
+  private async startAudio(audio: HTMLAudioElement): Promise<void> {
+    this.mix ??= this.mixer?.connect(audio)
+    await Promise.all([this.mix?.resume(), audio.play()])
+  }
+
   private async playLoaded(
     audio: HTMLAudioElement,
     options: { playbackRate?: number; startAtMs?: number },
@@ -268,7 +282,7 @@ export class HtmlAudioPlayback implements AudioPlayback {
     }
 
     try {
-      await audio.play()
+      await this.startAudio(audio)
     } catch (error) {
       if (this.audio !== audio) return
       this.setState('error')
