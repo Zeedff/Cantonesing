@@ -60,7 +60,11 @@ Signer #1 certificate SHA-256 digest: 7b1c2f1ac5db1269ca1f14c0a413ecf68e139e8481
 
 If the keystore is ever regenerated, this fingerprint changes and existing installs cannot upgrade in place.
 
-## Local publication (v0.8.0)
+## Joint release (2026-12-28)
+
+Use `v0.8.1` for Android build 10 and the web ZIP. Keep the accepted iOS IPA unchanged. Tag its actual build commit `5e7fe95` as `ios-0.8.0-build.6` and attach the unsigned IPA and its checksum to a separate GitHub prerelease with `--latest=false`. Verify the IPA against the version in its own source commit. Mirror both tags and master to Gitee. Verify anonymous downloads and confirm that Latest resolves to the stable release.
+
+## Local publication example (v0.8.0)
 
 Keep the signing key on the build machine. Leave the repository variable `ANDROID_CI_SIGNING` unset. Build and verify as above. On this workstation the cached Gradle fallback is documented in [MOBILE.md](MOBILE.md).
 
@@ -81,7 +85,7 @@ After acceptance, push the verified commit and its annotated tag to both hosts. 
 gh release create v0.8.0 --verify-tag --title "CantoneSing 0.8.0" --notes-file "$out/release-notes.md" "$out/cantonesing-0.8.0.apk" "$out/cantonesing-0.8.0-web.zip" "$out/SHA256SUMS.txt"
 ```
 
-The github-pages environment accepts deployments from master only. The release event uses the tag, so its deployment is rejected. Once the assets are public and the links on master are correct, run `gh workflow run pages.yml --ref master`. Check the resulting run, verify https://zeedff.github.io/Cantonesing/ and compare an anonymous download against the local SHA256SUMS.txt before sharing the QR code.
+The github-pages environment accepts deployments from master only. Deploy manually from master because release events run on tags and cannot deploy to this environment. Once the assets are public and the links on master are correct, run `gh workflow run pages.yml --ref master`. Check the resulting run, verify https://zeedff.github.io/Cantonesing/ and compare an anonymous download against the local SHA256SUMS.txt before sharing the QR code.
 
 ## GitHub Actions release
 

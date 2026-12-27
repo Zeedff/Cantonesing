@@ -1,13 +1,13 @@
 # Distribution Strategy
 
-Last updated: 2026-12-25 (v0.8.0 build 9).
+Last updated: 2026-12-28 (Android 0.8.1 build 10, web 0.8.1, iOS 0.8.0 build 6).
 
 ## Current decision
 
 - License: MIT, free open source.
 - Revenue: donations only. No paywall, accounts, or license server.
 - First channels: GitHub Releases + Gitee Releases + a static download page.
-- iOS device testing uses [unsigned CI artifacts](MOBILE.md#ios-测试构建). Store distribution is deferred.
+- The [iOS test release](https://github.com/Zeedff/Cantonesing/releases/tag/ios-0.8.0-build.6) contains an unsigned IPA and its own SHA256SUMS.txt. [Sign locally before installing](MOBILE.md#下载和真机验收). Store distribution is deferred.
 - Downloads: signed APK for Android 7.0+ (minSdk 24), plus an optional web zip.
 - Copyright stance: the app never bundles, fetches, streams, or distributes lyrics or music. Users import their own files.
 
@@ -19,11 +19,11 @@ Last updated: 2026-12-25 (v0.8.0 build 9).
 | Gitee | Source and tag mirror | The [repository](https://gitee.com/zeedff/cantone-sing) README uses the verified GitHub APK link. Native release attachments are pending. |
 | Download page | Published | [CantoneSing](https://zeedff.github.io/Cantonesing/) deploys from master via Actions. The QR code opens this page. |
 | Obtainium | Supported by design | Users add the GitHub repo URL and track releases; no submission needed |
-| Web app | Optional | GitHub Pages; data is per-browser and not shared with the APK |
+| Web app | Self-hosted ZIP | Serve the extracted dist directory as the site root over HTTPS or localhost. Data stays in the browser for that origin. |
 
 ## What users download
 
-Each release should contain:
+Each stable Android and web release should contain
 
 - `cantonesing-<version>.apk` — signed release build.
 - `cantonesing-<version>-web.zip` — static web build for self-hosting.

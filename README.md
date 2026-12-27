@@ -2,17 +2,24 @@
 
 把喜欢的歌带进来，点一个字听粤语发音，录下一句跟读，再配着自己的原曲练唱。免费开源，无需注册。
 
-iOS 0.8.0（build 6）已通过[首轮 iPhone 真机验收](docs/MOBILE.md#ios-测试构建)。测试包需要另行签名，暂未公开发行。
+**[三端下载页](https://zeedff.github.io/Cantonesing/)** · [网页版 0.8.1 ZIP](https://github.com/Zeedff/Cantonesing/releases/download/v0.8.1/cantonesing-0.8.1-web.zip)（解压后通过 HTTPS 或 localhost 托管 `dist/`）
+
+## 下载 iOS 测试版
+
+**[iOS 0.8.0 build 6 · 未签名 IPA](https://github.com/Zeedff/Cantonesing/releases/download/ios-0.8.0-build.6/cantonesing-0.8.0-ios-build6-unsigned.ipa)** · [校验文件](https://github.com/Zeedff/Cantonesing/releases/download/ios-0.8.0-build.6/SHA256SUMS.txt) · [签名和安装](docs/MOBILE.md#下载和真机验收)
+
+适用于 iOS 18.4 及以上的 iPhone。该包已通过首轮真机验收，需要在电脑上自行签名，无法直接点开安装。已安装 build 6 无需重装。
+
 在 iOS 测试版的「原曲跟唱」中，分别点音频和 LRC 按钮，若弹出菜单请点「选取文件」，再从「我的 iPhone」选择对应文件。应用会在选取后检查文件类型与大小。
 iOS 测试版回放录音时会在本机临时生成左右声道相同的人声副本，保留原始录音。回放逐句或整段跟唱时，拖动「原声」只调整伴奏或原曲，拉到 0% 可单听人声，拉回 100% 恢复原声音量。首次跟唱回放需要在本机解码原曲，长曲可能要稍等。
 
 ## 下载 Android 版
 
-**[直接下载安卓版 APK · v0.8.0](https://github.com/Zeedff/Cantonesing/releases/download/v0.8.0/cantonesing-0.8.0.apk)**　·　[手机扫码下载](https://zeedff.github.io/Cantonesing/)　·　[版本说明](https://github.com/Zeedff/Cantonesing/releases/tag/v0.8.0)
+**[直接下载安卓版 APK · v0.8.1](https://github.com/Zeedff/Cantonesing/releases/download/v0.8.1/cantonesing-0.8.1.apk)**　·　[手机扫码下载](https://zeedff.github.io/Cantonesing/)　·　[版本说明](https://github.com/Zeedff/Cantonesing/releases/tag/v0.8.1)
 
-适用于 Android 7.0 及以上，约 24 MB。点击上方链接从 GitHub 下载 `cantonesing-0.8.0.apk`，无需登录。电脑用户可打开[下载页](https://zeedff.github.io/Cantonesing/)，用手机扫描页面底部的二维码。
+适用于 Android 7.0 及以上，约 24 MB。点击上方链接从 GitHub 下载 `cantonesing-0.8.1.apk`，无需登录。电脑用户可打开[下载页](https://zeedff.github.io/Cantonesing/)，用手机扫描页面底部的二维码。
 
-[校验文件](https://github.com/Zeedff/Cantonesing/releases/download/v0.8.0/SHA256SUMS.txt) · [网页版 ZIP（自行部署）](https://github.com/Zeedff/Cantonesing/releases/download/v0.8.0/cantonesing-0.8.0-web.zip)
+[校验文件](https://github.com/Zeedff/Cantonesing/releases/download/v0.8.1/SHA256SUMS.txt) · [网页版 ZIP（自行部署）](https://github.com/Zeedff/Cantonesing/releases/download/v0.8.1/cantonesing-0.8.1-web.zip)
 
 1. 用手机浏览器下载 APK，按系统提示允许安装。首次录音时允许使用麦克风。
 2. 新建歌曲，输入歌名。在「逐句跟读」粘贴歌词，或在「原曲跟唱」导入自己的音频和 LRC 文件。
@@ -28,7 +35,7 @@ iOS 测试版回放录音时会在本机临时生成左右声道相同的人声�
 
 ## English
 
-A local-first app for learning Cantonese songs. [Download the signed APK](https://github.com/Zeedff/Cantonesing/releases/download/v0.8.0/cantonesing-0.8.0.apk) for Android 7.0+ from GitHub Releases. The web build is for self-hosting. See [distribution](docs/DISTRIBUTION.md).
+A local-first app for learning Cantonese songs. [Download the signed APK](https://github.com/Zeedff/Cantonesing/releases/download/v0.8.1/cantonesing-0.8.1.apk) for Android 7.0+ from GitHub Releases. The web build is for self-hosting. See [distribution](docs/DISTRIBUTION.md).
 
 ## Features
 
@@ -131,4 +138,4 @@ Standard character audio uses the [jyutnet Cantonese syllable bank](https://gith
 3. ~~Sing-along recording over the reference with two-layer playback~~ (done in v0.5).
 4. Pitch comparison per line (Web Audio decode + pitch extraction).
 5. Pronunciation overrides and tone-mark display.
-6. ~~Capacitor Android packaging and signed APK distribution~~ (v0.8). The first iOS device tests passed with build 6. Public iOS distribution and data export/import remain.
+6. ~~Capacitor Android packaging and signed APK distribution~~ (v0.8). The first iOS device tests passed with build 6. The unsigned [iOS test release](https://github.com/Zeedff/Cantonesing/releases/tag/ios-0.8.0-build.6) requires local signing. App Store distribution and data export/import remain.

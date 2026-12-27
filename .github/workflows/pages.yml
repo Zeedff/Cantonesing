@@ -1,8 +1,7 @@
 name: Deploy download page
 
 on:
-  release:
-    types: [published]
+  # The github-pages environment accepts master only. Publish after checking release assets.
   workflow_dispatch:
 
 permissions:

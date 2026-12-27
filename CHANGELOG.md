@@ -4,6 +4,24 @@ All notable changes to CantoneSing are recorded here. The format follows Keep a 
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-28
+
+### Android 与网页版
+
+- 导入本机音频时，如果系统只标记为通用二进制文件，应用会按已知扩展名识别格式。
+
+**Android 7.0 及以上** 请下载 `cantonesing-0.8.1.apk`（约 24 MB，构建号 10）。沿用 0.8.0 正式版签名，请直接覆盖更新。调试包签名不同，无法直接覆盖，卸载会删除本机数据。
+
+**网页版** 请下载 `cantonesing-0.8.1-web.zip`，解压后将 `dist/` 作为静态站点根目录，通过 HTTPS 或 localhost 访问。继续使用原浏览器及站点地址可访问已有数据。
+
+APK 签名证书 SHA-256 为 `7b1c2f1ac5db1269ca1f14c0a413ecf68e139e848122a249c1ae3cddd37bfad8`。
+
+两个文件均可用附件 `SHA256SUMS.txt` 校验。无需账号，歌曲和录音保存在本机。应用不附带歌曲和歌词。只有主动配置并使用 Azure 自然语音时才会向 Microsoft 发送当前行文本。
+
+[三端下载页](https://zeedff.github.io/Cantonesing/) · [iOS 0.8.0 build 6 未签名测试版](https://github.com/Zeedff/Cantonesing/releases/tag/ios-0.8.0-build.6) · [隐私政策](https://github.com/Zeedff/Cantonesing/blob/master/PRIVACY.md) · [第三方署名](https://github.com/Zeedff/Cantonesing/blob/master/NOTICE.md)
+
+## [iOS 0.8.0 build 6] - 2026-12-28
+
 - iOS 回放时将可解码的录音转换为临时双声道音频，两侧播放相同的人声，保留原始录音。「原曲跟唱」回放改用独立解码的原声，处理静音后调回 100% 仍无声的问题。
 
 - 修复 iOS「原曲跟唱」导入时本机 MP3 和 LRC 可能变灰的问题。选择后在本机校验格式，误选不会替换已选文件。
