@@ -4,7 +4,9 @@
 
 - 用户反馈 build 2 中「我的 iPhone」内的 MP3 和 LRC 显示灰色。仅在 iOS 原生壳取消系统预筛，选择后校验类型、时间戳与大小。保留原有 Android 和网页筛选。
 - pnpm verify（157 项测试）、pnpm check:spec（24 项）、iOS 同步通过。WebKit 模拟 iOS 平台，在 320、375、1280px 下使用文件替身检查选择、取消、误选和时间轴保存。WebKit 测试不包含 iPhone 系统「文件」界面。Android 调试 APK 构建通过，5,369 个网页资源与本机 iOS 同步目录一致。
-- [iOS build 3](https://github.com/Zeedff/Cantonesing/actions/runs/51725036592) 已从 `2e5247d` 构建。ZIP、未签名 IPA、arm64 主程序、5,358 个音节和前端资源校验通过。IPA SHA-256 为 `bd942a6525cd3d07727b89843d907c63d90bb5b5910e4ba315598ede6bd0a48f`。待用户覆盖安装并确认本机 MP3 和 LRC 可选、保存、播放及高亮。
+- [iOS build 3](https://github.com/Zeedff/Cantonesing/actions/runs/51725036592) 已从 `2e5247d` 构建。ZIP、未签名 IPA、arm64 主程序、5,358 个音节和前端资源校验通过。IPA SHA-256 为 `bd942a6525cd3d07727b89843d907c63d90bb5b5910e4ba315598ede6bd0a48f`。
+- 2026-12-27，Ubuntu 虚拟机通过 USB 配对并读取到已安装的 0.8.0（build 3）。用户在 iPhone 的「原曲跟唱」确认「我的 iPhone → 歌曲」中的 MP3 和 LRC 均可选择，保存参考音、播放和逐句高亮正常。此项已归档。复跑 pnpm verify（157 项测试）及归档后 pnpm check:spec（23 项）均通过。
+- 另用 build 3 的网页资源在桌面 WebKit 模拟 iOS，导入磁盘上的静音 MP3 和两句 LRC。320、375、1280px 下两个入口都没有类型筛选，保存、播放、切换高亮和宽度检查通过。
 
 ## iOS 测试工程 · ios-foundation
 
@@ -12,7 +14,7 @@
 - Ubuntu 已通过 iOS 同步、5,358 个音节检查、图标与启动图检查、3 项 IPA 校验器测试、actionlint、pnpm verify（150 项测试）、pnpm check:spec（23 项）和 Android 离线 assembleDebug。
 - 首次 Xcode 26.6 编译成功，修复构建后架构检查并加上 x86_64 拒绝测试。[GitHub Actions build 2](https://github.com/Zeedff/Cantonesing/actions/runs/51640834142) 使用 macos-26-intel 和 Xcode 26.6，从 `d2bb7b2` 生成未签名 iPhoneOS arm64 包。版本 0.8.0 (2)，最低 iOS 18.4。
 - 已下载并校验 ZIP 和 IPA。IPA SHA-256 为 `72705ee94379e6072c6eeb18a720c26e57005c4a22ac05f56bb87e3e43631ae2`，本机副本位于 `ios/App/output/build-2/`。CI 已逐文件比对 dist。本机与 CI 共有 5,368 个相同文件，另一个为离线库署名，本地旧缓存为 ATTRIBUTION-README.md，CI 使用 ATTRIBUTION.txt，已核对来源和许可。
-- 用户已确认 build 2 在 iPhone 上安装并启动。标准音、录音、跟唱、系统备份和数据保留仍待检查。CI 有旧版 Actions 的 Node 20 运行时弃用提示，构建已通过。
+- build 2 已安装并启动，build 3 的文件导入验收见上。仍需按真机清单检查离线标准音、录音与跟唱、系统备份和数据保留。CI 有旧版 Actions 的 Node 20 运行时弃用提示，构建已通过。
 
 ## v0.8.0 发布构建 · build 9 · 2026-12-25
 

@@ -145,8 +145,8 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | D9 | 发布 v0.8.0 至 GitHub、Gitee 和下载页，归档 `v0.8-distribution` | 两站标签已核对。GitHub 已发布并验证匿名下载，Gitee 首页使用相同直链，独立附件待上传 |
 | I1 | iOS 原生工程、同步、麦克风说明、品牌资源及版本校验 | 已完成本地同步及 Android 调试包回归 |
 | I2 | GitHub macOS 真机 IPA 与 SHA-256 | 已完成 [build 2](https://github.com/Zeedff/Cantonesing/actions/runs/51640834142)，真机 arm64、资源、ZIP 及 IPA 校验通过 |
-| I3 | 本地签名及 iPhone 真机验收 | 用户确认 build 2 可安装和启动。音频导入、录音和持久化待验收 |
-| P-ios-files | iOS 本机音频和 LRC 灰显（polish-ios-file-picker） | 本地测试、WebKit 三宽度检查和 build 3 IPA 校验通过，待真机复测 |
+| I3 | 本地签名及 iPhone 真机验收 | Ubuntu 虚拟机已连接 iPhone，build 3 启动、音频导入和播放通过。离线标准音、录音跟唱和持久化待验收 |
+| P-ios-files | iOS 本机音频和 LRC 灰显（polish-ios-file-picker） | 完成。WebKit 三宽度检查通过，用户确认 build 3 真机可选择 MP3 和 LRC、保存、播放并逐句高亮 |
 
 ### 体验打磨清单（持续，每个阶段之间）
 

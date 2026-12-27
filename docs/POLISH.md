@@ -114,4 +114,4 @@ Real-use feedback rounds. Every round becomes a small `polish-*` OpenSpec change
 
 ## iOS 文件选择（polish-ios-file-picker）
 
-build 2 真机的系统「文件」把本机 MP3 和 LRC 显示为灰色。两个入口在 iOS 上都改为先选文件、再在应用内校验，保留已选内容及现有大小限制。7 项新增回归测试、21 项原曲跟唱组件测试通过。WebKit 模拟 iOS 平台验证 320、375、1280px 下选取、取消、误选、保存时间轴均正常，无横向溢出。待用户在 iPhone 复测原文件。
+build 2 真机的系统「文件」把本机 MP3 和 LRC 显示为灰色。两个入口在 iOS 上都改为先选文件、再在应用内校验，保留已选内容及现有大小限制。7 项新增回归测试、21 项原曲跟唱组件测试通过。WebKit 模拟 iOS 平台验证 320、375、1280px 下选取、取消、误选、保存时间轴均正常，无横向溢出。2026-12-27，用户在 iPhone 的 build 3 复测「我的 iPhone → 歌曲」中的原文件，确认两个文件均可选择，保存、播放和歌词高亮正常。本轮完成。
