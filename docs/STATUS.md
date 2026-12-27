@@ -4,7 +4,9 @@
 
 - Android 0.8.1（versionCode 10）与网页自部署 ZIP 已构建。iOS 沿用已验收的 0.8.0 build 6（提交 `5e7fe95`），未签名。工程版本同步到 0.8.1 供后续构建使用。
 - pnpm verify（169 项测试）、pnpm check:spec（23 项）、3 项 IPA 校验器测试通过。APK 正式签名证书与 build 9 一致，两个新包分别核对 5,369 个网页文件。WebKit 验证下载页和以 dist 为站点根目录的网页包在 320、375、1280 像素下加载且无横向溢出。
-- 待发布两组附件并核验匿名下载，镜像标签和源码，从 master 手动部署下载页。Android build 10 尚未实机覆盖测试，iOS 系统备份恢复待验证。
+- 已发布 [Android 与网页版 0.8.1](https://github.com/Zeedff/Cantonesing/releases/tag/v0.8.1)（最新稳定版，提交 `5d71eae`）和 [iOS 0.8.0 build 6](https://github.com/Zeedff/Cantonesing/releases/tag/ios-0.8.0-build.6)（预发布）。从 GitHub 匿名下载了全部三个包和两份校验文件，SHA-256 均与本地一致。Gitee 已镜像源码与标签，下载链接指向 GitHub。旧版 v0.8.0 保留。
+- [GitHub Verify](https://github.com/Zeedff/Cantonesing/actions/runs/52140525014) 和 [Pages 部署](https://github.com/Zeedff/Cantonesing/actions/runs/52140734869) 通过。已核对[下载页](https://zeedff.github.io/Cantonesing/)与二维码和本地文件逐字节一致。后续从 master 手动发布下载页。联合发布变更已归档，归档后 pnpm check:spec 通过（22 项）。
+- 下一轮收集实际使用反馈。Android build 10 尚未实机覆盖测试，iOS 系统备份恢复待验证。
 
 ## iOS 首轮真机验收完成 · 2026-12-28
 
