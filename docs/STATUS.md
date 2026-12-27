@@ -8,6 +8,8 @@
 - iOS 播放前解码录音副本，输出临时双声道 PCM WAV。每帧左右写入同一采样，单侧有声时保留有效侧的音量。媒体元素直接播放该副本，原曲仍独立调节增益。无法解码时回退到第一轮方案，切换或停止后丢弃迟到的结果。原始录音和数据库不变。
 - pnpm verify（167 项测试）、pnpm check:spec（24 项）、iOS 同步和 Android 离线调试包构建通过。桌面 WebKit 模拟 iOS，逐帧比对逐句和整段播放器实际收到的临时 WAV，AAC 测试录音的 530,229 帧左右一致。320、375、1280px 下 MP3 原声 100% → 30% → 静音 → 恢复通过。另测左侧有声 WAV、WebM Opus 与单声道 WebM Opus。[build 5](https://github.com/Zeedff/Cantonesing/actions/runs/52134721166) 编译通过，仅包含人声调整，不作为本轮验收包。
 - 用户补充确认 iPhone 上逐句和跟唱均只有左耳人声，且跟唱原声调回 100% 仍无声。按 [ADR 0008](adr/0008-ios-headphone-playback.md) 调整原声播放。桌面 WebKit 测试禁用旧媒体元素音源，三种宽度下原声 100% → 30% → 0% → 100% 后双侧峰值均恢复，暂停跳转后恢复，关闭后无残留。pnpm verify（169 项测试）、pnpm check:spec（24 项）及 iOS 同步通过。
+- [build 6](https://github.com/Zeedff/Cantonesing/actions/runs/52135729353) 从 `5e7fe95` 构建并下载到 Ubuntu，两个修复都在此包。ZIP、IPA、arm64、5,358 个音节通过校验，5,370 个前端文件与本地同步目录一致，仅离线库署名文件有已知差异。IPA SHA-256 为 `1fe94ac41f41a4727d0b4bcb2eb5e90cc0ae5a57d422e1310aa2d0a2b1a6390b`。Android 离线调试包构建通过。
+- 桌面 WebKit 并行跑构建检查时两次超时，原因未确定。单独重跑三种宽度、同窗口连续三次和 5 分钟录音与原曲的加载及跳转均通过。待真机覆盖安装后，使用旧录音复测逐句与跟唱时的双耳人声，以及原声 0% → 100% 恢复。
 
 ### 第一轮
 

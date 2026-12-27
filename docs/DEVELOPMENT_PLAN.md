@@ -146,7 +146,7 @@ v1 不做：LRC/时间轴、原曲或伴奏播放、音准比对、整段录音�
 | I1 | iOS 原生工程、同步、麦克风说明、品牌资源及版本校验 | 已完成本地同步及 Android 调试包回归 |
 | I2 | GitHub macOS 真机 IPA 与 SHA-256 | 已完成 [build 2](https://github.com/Zeedff/Cantonesing/actions/runs/51640834142)，真机 arm64、资源、ZIP 及 IPA 校验通过 |
 | I3 | 本地签名及 iPhone 真机验收 | Ubuntu 虚拟机已连接 iPhone，build 3 启动、音频导入和播放通过。录音跟唱和重启保留已通过，离线标准音与覆盖升级后保留待验收 |
-| P-ios-audio | iOS 耳机人声居中与跟唱原声音量（polish-ios-headphone-playback） | 真机反馈仅左耳人声且 100% 原声无声。临时双声道 WAV 与独立解码的原声通过 WebKit 三宽度复测，待 iPhone 听感确认 |
+| P-ios-audio | iOS 耳机人声居中与跟唱原声音量（polish-ios-headphone-playback） | 真机反馈仅左耳人声且 100% 原声无声。临时双声道 WAV 与独立解码的原声通过 WebKit 三宽度复测，build 6 IPA 校验通过，待 iPhone 听感确认 |
 | P-ios-files | iOS 本机音频和 LRC 灰显（polish-ios-file-picker） | 完成。WebKit 三宽度检查通过，用户确认 build 3 真机可选择 MP3 和 LRC、保存、播放并逐句高亮 |
 
 ### 体验打磨清单（持续，每个阶段之间）
