@@ -48,7 +48,9 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
     this.backingStartMs = Math.max(0, request.backing?.startAtMs ?? 0)
     this.durationMs = Math.max(0, request.vocal.clip.durationMs - this.vocalStartMs)
 
-    const vocalSource = audioFromClip(request.vocal.clip)
+    const vocalSource = this.mixer
+      ? { audio: new Audio(), url: null }
+      : audioFromClip(request.vocal.clip)
     this.vocal = vocalSource.audio
     this.vocalUrl = vocalSource.url
     const backingSource = request.backing ? audioFromClip(request.backing.clip) : null
@@ -98,8 +100,13 @@ export class HtmlLayeredPlayback implements LayeredPlayback {
     try {
       // Unlock Web Audio during the tap, before waiting for media metadata.
       this.mix = this.mixer?.connect(vocal, backing)
+      if (this.mix) {
+        const [blob] = await Promise.all([this.mix.prepare(request.vocal.clip), this.mix.resume()])
+        if (!isCurrent() || !blob) return
+        this.vocalUrl = URL.createObjectURL(blob)
+        vocal.src = this.vocalUrl
+      }
       const metadata = [
-        this.mix?.resume(),
         this.waitForMetadata(vocal),
         ...(backing ? [this.waitForMetadata(backing)] : []),
       ]

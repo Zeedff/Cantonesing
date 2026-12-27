@@ -5,7 +5,7 @@ import {
   type PronunciationTarget,
   type RecordedClip,
 } from '@domain'
-import { encodeMonoWav } from './wav'
+import { encodeMonoWav } from '../audio/wav'
 
 
 const SILENCE_THRESHOLD = 0.008

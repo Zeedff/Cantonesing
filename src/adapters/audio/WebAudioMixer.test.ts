@@ -22,6 +22,7 @@ function setup() {
   const level = { ...node(), gain: { value: 1 } }
   const context = {
     state: 'suspended',
+    decodeAudioData: vi.fn().mockRejectedValue(new Error('unsupported container')),
     resume: vi.fn().mockResolvedValue(undefined),
     destination: node(),
     createMediaElementSource: vi.fn().mockReturnValueOnce(voice).mockReturnValueOnce(music),
@@ -51,6 +52,66 @@ afterEach(() => {
 })
 
 describe('iOS headphone playback', () => {
+  const leftOnly = {
+    numberOfChannels: 2,
+    sampleRate: 48000,
+    getChannelData: (channel: number) => new Float32Array(channel === 0 ? [0.5, -0.5] : [0, 0]),
+  }
+
+  it('uses a stereo WAV for the vocal and only routes the backing through Web Audio', async () => {
+    const { context, mixer, mono: gain } = setup()
+    context.decodeAudioData.mockResolvedValue(leftOnly)
+    const player = new HtmlLayeredPlayback(mixer)
+    await player.play({ vocal, backing }, { backingEnabled: true, backingVolume: 0.7 })
+    expect(context.decodeAudioData).toHaveBeenCalledOnce()
+    expect(context.decodeAudioData.mock.calls[0][0]).not.toBe(clip.bytes)
+    expect(context.createMediaElementSource).toHaveBeenCalledOnce()
+    expect(context.createChannelMerger).not.toHaveBeenCalled()
+    const sources = vi.mocked(URL.createObjectURL).mock.calls.map(([source]) => source as Blob)
+    expect(sources.map((source) => source.type)).toEqual(['audio/mpeg', 'audio/wav'])
+    expect(sources[1].size).toBe(52)
+    player.setBackingVolume(0)
+    expect(gain.gain.value).toBe(0)
+    player.setBackingVolume(0.3)
+    expect(gain.gain.value).toBe(0.3)
+    player.stop()
+    expect(URL.revokeObjectURL).toHaveBeenCalledTimes(2)
+  })
+
+  it('prepares line playback once and releases the temporary stereo copy', async () => {
+    const { context, mixer } = setup()
+    context.decodeAudioData.mockResolvedValue(leftOnly)
+    const player = new HtmlAudioPlayback(mixer)
+    await player.play(clip)
+    player.pause()
+    await player.resume()
+    await player.play(clip)
+    expect(context.decodeAudioData).toHaveBeenCalledOnce()
+    expect(context.createMediaElementSource).not.toHaveBeenCalled()
+    expect(URL.createObjectURL).toHaveBeenCalledWith(expect.objectContaining({ type: 'audio/wav' }))
+    player.stop()
+    expect(URL.revokeObjectURL).toHaveBeenCalledOnce()
+  })
+
+  it('ignores a stale decode after switching from one take to another', async () => {
+    const { context, mixer } = setup()
+    let complete!: (audio: typeof leftOnly) => void
+    context.decodeAudioData.mockReturnValueOnce(new Promise((resolve) => { complete = resolve }))
+      .mockResolvedValueOnce(leftOnly)
+    const player = new HtmlLayeredPlayback(mixer)
+    const options = { backingEnabled: true, backingVolume: 0.7 }
+    const first = player.play({ vocal, backing }, options)
+    await player.play({ vocal: { ...vocal, startAtMs: 1500 }, backing }, options)
+    complete(leftOnly)
+    await first
+    expect(player.getCurrentTimeMs()).toBe(0)
+    expect(player.getDurationMs()).toBe(3500)
+    expect(context.createMediaElementSource).toHaveBeenCalledOnce()
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(3)
+    player.stop()
+    expect(URL.revokeObjectURL).toHaveBeenCalledTimes(3)
+  })
+
   it('centers an existing vocal and controls only the stereo reference during playback', async () => {
     const { context, mono, stereo, voice, music, level, mixer } = setup()
     const player = new HtmlLayeredPlayback(mixer)

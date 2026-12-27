@@ -34,6 +34,16 @@ export class HtmlAudioPlayback implements AudioPlayback {
     this.setState('loading')
     const audio = this.createAudio(clip)
     audio.preload = 'metadata'
+    if (this.mixer) {
+      try {
+        await this.prepareAudio(audio, clip)
+      } catch (error) {
+        if (this.audio !== audio) return
+        this.stop()
+        throw new PlaybackError('无法准备录音回放。', { cause: error })
+      }
+      if (this.audio !== audio) return
+    }
 
     const metadata = new Promise<void>((resolve, reject) => {
       const onLoaded = () => {
@@ -73,7 +83,7 @@ export class HtmlAudioPlayback implements AudioPlayback {
     clip: RecordedClip,
     options: { playbackRate?: number; startAtMs?: number } = {},
   ): Promise<void> {
-    if (this.audio && this.loadedClip && sameClip(this.loadedClip, clip)) {
+    if (this.audio && this.url && this.loadedClip && sameClip(this.loadedClip, clip)) {
       await this.playLoaded(this.audio, options)
       return
     }
@@ -89,7 +99,11 @@ export class HtmlAudioPlayback implements AudioPlayback {
       this.emitProgress()
     }
     try {
-      await this.startAudio(audio)
+      if (this.mixer) {
+        await this.prepareAudio(audio, clip)
+        if (this.audio !== audio) return
+      }
+      await audio.play()
     } catch (error) {
       if (this.audio !== audio) return
       this.setState('error')
@@ -195,11 +209,8 @@ export class HtmlAudioPlayback implements AudioPlayback {
   }
 
   private createAudio(clip: RecordedClip): HTMLAudioElement {
-    const blob = new Blob([clip.bytes], { type: clip.mimeType })
-    const url = URL.createObjectURL(blob)
-    this.url = url
-
-    const audio = new Audio(url)
+    this.url = this.mixer ? null : URL.createObjectURL(new Blob([clip.bytes], { type: clip.mimeType }))
+    const audio = this.url ? new Audio(this.url) : new Audio()
     this.audio = audio
     this.loadedClip = clip
     audio.preservesPitch = true
@@ -253,8 +264,16 @@ export class HtmlAudioPlayback implements AudioPlayback {
     return audio
   }
 
+  private async prepareAudio(audio: HTMLAudioElement, clip: RecordedClip): Promise<void> {
+    if (!this.mixer) return
+    this.mix = this.mixer.connect(audio)
+    const [blob] = await Promise.all([this.mix.prepare(clip), this.mix.resume()])
+    if (this.audio !== audio || !blob) return
+    this.url = URL.createObjectURL(blob)
+    audio.src = this.url
+  }
+
   private async startAudio(audio: HTMLAudioElement): Promise<void> {
-    this.mix ??= this.mixer?.connect(audio)
     await Promise.all([this.mix?.resume(), audio.play()])
   }
 
